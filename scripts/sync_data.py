@@ -3,6 +3,7 @@ import datetime as dt, hashlib, html, json, os, re, sys, time
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit, unquote
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 ROOT=Path(__file__).resolve().parents[1]
 TODAY=dt.datetime.now(ZoneInfo("Asia/Seoul")).date()
@@ -37,23 +38,43 @@ def date(v):
     s=re.sub(r"[^0-9]","",str(v or ""))
     try:return dt.datetime.strptime(s[:8],"%Y%m%d").date()
     except ValueError:return None
+class ApiError(RuntimeError):
+    pass
 def req(url,params):
-    if not KEY:raise RuntimeError("DATA_GO_KR_API_KEY is not configured")
+    if not KEY:raise ApiError("DATA_GO_KR_API_KEY is not configured")
     query=dict(params,serviceKey=KEY)
-    for attempt in range(3):
+    last="unknown error"
+    for attempt in range(2):
+        print("Request",urlsplit(url).netloc,urlsplit(url).path,"page",params.get("pageNo",params.get("page",1)),"attempt",attempt+1,flush=True)
         try:
-            with urlopen(Request(url+"?"+urlencode(query),headers={"User-Agent":"Slmamsaeng-DataSync/1.0","Accept":"application/json"}),timeout=45) as f:
-                return json.load(f)
-        except Exception:
-            if attempt==2:raise RuntimeError("API request failed; verify activation, permissions and quota") from None
-            time.sleep(2**attempt)
+            with urlopen(Request(url+"?"+urlencode(query),headers={"User-Agent":"Slmamsaeng-DataSync/1.0","Accept":"application/json"}),timeout=20) as f:
+                raw=f.read().decode("utf-8-sig")
+            try:
+                result=json.loads(raw)
+            except ValueError:
+                known=next((s for s in ("SERVICE_KEY_IS_NOT_REGISTERED_ERROR","SERVICE_KEY_IS_NOT_REGISTERED","SERVICE_ACCESS_DENIED_ERROR","LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR","INVALID_REQUEST_PARAMETER_ERROR") if s in raw),"non-JSON response")
+                raise ApiError(known) from None
+            if not isinstance(result,dict):raise ApiError("Expected JSON object")
+            return result
+        except HTTPError as exc:
+            last="HTTP "+str(exc.code)
+            if exc.code not in (408,429,500,502,503,504):raise ApiError(last) from None
+        except ApiError:
+            raise
+        except (TimeoutError,URLError) as exc:
+            last="Network "+type(getattr(exc,"reason",exc)).__name__
+        except Exception as exc:
+            last=type(exc).__name__
+        print("Request failed:",last,flush=True)
+        if attempt==0:time.sleep(2)
+    raise ApiError(last)
 def standard_rows(url,extra=None,size=500,max_pages=100):
     out=[]
     for n in range(1,max_pages+1):
         j=req(url,{"pageNo":n,"numOfRows":size,**({"type":"json"} if not extra or "_type" not in extra else {}),**(extra or {})})
         response=j.get("response",{})
         header=response.get("header",{})
-        if str(header.get("resultCode","")) not in ("0","00","0000"):raise RuntimeError("API returned an unsuccessful result code")
+        if str(header.get("resultCode","")) not in ("0","00","0000"):raise ApiError("API resultCode="+re.sub(r"[^A-Za-z0-9_-]","",str(header.get("resultCode","missing")))[:40])
         b=response.get("body",{})
         items=b.get("items") or []
         if isinstance(items,dict):items=items.get("item",[])
@@ -105,14 +126,15 @@ def main():
     cache=load_cache();status={};seen=set();total=0
     jobs=[("event","공연행사",lambda:standard_rows(EVENTS),norm_event),("festival","문화축제",lambda:standard_rows(FESTIVAL),lambda r:norm_event(r,True)),("tour","관광정보",lambda:tourism_rows("areaBasedList2",{"contentTypeId":"12","arrange":"A"}),norm_tour),("benefit","육아지원",benefit_rows,norm_benefit)]
     for code,label,fetch,normalize in jobs:
+        print(label,"수집 시작",flush=True)
         try:
             rows=fetch();data=[v for r in rows if (v:=normalize(r))]
             cache[code]={"updated":str(TODAY),"records":data}
             status[label]=str(TODAY)
             print(label,"수집 완료",len(data),"건")
-        except Exception:
+        except Exception as exc:
             status[label]=cache.get(code,{}).get("updated","미수집")+" (갱신 실패)"
-            print("::warning::"+label+" 수집 실패: API 활성화 또는 응답 확인 필요")
+            print("::warning::"+label+" 수집 실패: "+(str(exc) if isinstance(exc,ApiError) else type(exc).__name__),flush=True)
     records=[]
     for src in cache.values():
         for e in src.get("records",[]):
