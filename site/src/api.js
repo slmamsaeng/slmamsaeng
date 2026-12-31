@@ -25,7 +25,7 @@ export const SCHEMA = [
 `CREATE TABLE IF NOT EXISTS sm_left(h TEXT PRIMARY KEY, at INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_settings(k TEXT PRIMARY KEY, v INTEGER NOT NULL)`
 ];
-const DEFAULTS = { join: 100, att: 10, streak: 50, game: 10, review: 100, lose: 10, monthMax: 3, dayMax: 30000, auto: 0, r1: 1000, r2: 500, r3: 100 };
+const DEFAULTS = { join: 100, att: 10, streak: 50, game: 10, review: 100, lose: 10, dayMax: 30000, auto: 0, r1: 1000, r2: 500, r3: 100 };
 
 /* 게임별로 그 시간에 낼 수 있는 점수의 넉넉한 한계. 넘으면 조작으로 보고 받지 않는다. [기본, 초당, 최소 초, 최대 초] */
 const GAMES = { merge: [300, 40, 3, 86400], toy: [2500, 0, 25, 86400], hush: [60, 30, 1, 86400], block: [400, 150, 1, 86400] };
@@ -221,15 +221,14 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         const res = await db.batch([
           q(`INSERT OR IGNORE INTO sm_orders(id,uid,product,name,code,cost,price,phone,phone_h,at)
              SELECT ?,?,id,name,code,cost,price,?,?,? FROM sm_products WHERE id=? AND shown=1 AND stock>0
-             AND price<=(SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=?)
-             AND (SELECT COUNT(*) FROM sm_orders WHERE uid=? AND price>0 AND status<>'reject' AND at>=?) < ?`, id, uid, p, h, now, pid, uid, uid, monthStart(now), set.monthMax),
+             AND price<=(SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=?)`, id, uid, p, h, now, pid, uid),
           q(`INSERT OR IGNORE INTO sm_ledger(uid,amt,why,k,at) SELECT uid,-price,name||' 교환','buy:'||id,? FROM sm_orders WHERE id=? AND uid=?`, now, id, uid),
           q('UPDATE sm_products SET stock=stock-1 WHERE id=? AND changes()>0', pid)
         ]);
         const made = res[0].meta.changes;
         if (!made && !await one('SELECT 1 x FROM sm_orders WHERE id=? AND uid=?', id, uid)) {
           const pr = await one('SELECT * FROM sm_products WHERE id=?', pid);
-          no(!pr?.shown || pr.stock < 1 ? '지금은 품절이에요.' : await balance() < pr.price ? '포인트가 모자라요.' : `한 달에 ${set.monthMax}번까지 교환할 수 있어요.`);
+          no(!pr?.shown || pr.stock < 1 ? '지금은 품절이에요.' : await balance() < pr.price ? '포인트가 모자라요.' : '교환하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
         }
         if (made && set.auto && connected) await deliver(id).catch(x => { if (!(x instanceof Oops)) throw x });
       } else if (a === 'review') {
@@ -333,7 +332,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         else await run('UPDATE sm_partners SET status=? WHERE id=?', ['new', 'talk', 'done'].includes(b.status) ? b.status : no('잘못된 요청이에요.'), id);
       }
       else if (a === 'settings') {
-        const lim = { join: 5000, att: 1000, streak: 5000, game: 1000, review: 5000, lose: 1000, monthMax: 100, dayMax: 1e7, auto: 1, r1: 100000, r2: 100000, r3: 100000 };
+        const lim = { join: 5000, att: 1000, streak: 5000, game: 1000, review: 5000, lose: 1000, dayMax: 1e7, auto: 1, r1: 100000, r2: 100000, r3: 100000 };
         await db.batch(Object.keys(lim).map(k => q('INSERT INTO sm_settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', k, int(b[k], 0, lim[k], '설정값'))));
         Object.keys(lim).forEach(k => set[k] = Number(b[k]));
       }
@@ -345,7 +344,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
       const r = await one(`SELECT r.*, p.name, p.kind, (SELECT COUNT(*) FROM sm_entries WHERE round=r.id) total, (SELECT COALESCE(SUM(won),0) FROM sm_entries WHERE round=r.id) wins FROM sm_rounds r JOIN sm_products p ON p.id=r.product ORDER BY r.id DESC LIMIT 1`);
       const { monthMax, dayMax, auto, r1, r2, r3, ...rules } = set, month = day(now).slice(0, 7), prev = lastMonth(month);
       const S = {
-        signed: !!uid, uid: uid || '', admin: !!user?.admin, member: m, nick: mm?.nick || '', rules: { ...rules, monthMax }, round: r || null,
+        signed: !!uid, uid: uid || '', admin: !!user?.admin, member: m, nick: mm?.nick || '', rules, round: r || null,
         shop: await all('SELECT id,name,brand,kind,price,stock FROM sm_products WHERE shown=1 ORDER BY price'),
         feed: await all(`SELECT o.id, m.nick, o.name, o.review FROM sm_orders o JOIN sm_members m ON m.uid=o.uid WHERE o.published=1 AND o.review<>'' ORDER BY o.at DESC LIMIT 50`),
         baby: null, points: 0, week: 0, did: {}, ledger: [], entries: [], orders: []

@@ -23,7 +23,7 @@ id=rid();await call(U,{action:'buy',id,product:1,...tel});mode='sent';await Prom
 await call(U,{action:'review',id,review:'굿'});assert.equal((await call(null)).feed.length,0);await call(A,{action:'admin.moderate',id,publish:true,review:'굿'});r=await call(U);assert.equal(r.points,210);assert.equal(r.feed.length,1);
 let wins=0,ws=[];for(let i=0;i<25;i++){const u={id:'m'+i};await call(u,{action:'join',nick:'회원'+i,agree:true});await call(u,{action:'draw',round:1,follow:true,like:true});const x=await call(u,{action:'draw',round:1,follow:true,like:true});if(i<20){assert.equal(x.entries.length,1);if(x.entries[0].won){wins++;ws.push([u,x.entries[0].id])}else assert.equal(x.points,110)}else assert(x.error)}
 assert.equal(wins,3);await call(ws[0][0],{action:'claim',id:ws[0][1],...tel});assert.match((await call(ws[1][0],{action:'claim',id:ws[1][1],...tel})).error,/번호/);assert(( await call(U,{action:'claim',id:ws[2][1],...tel})).error);
-const base={join:100,att:10,streak:50,game:10,review:100,lose:10,monthMax:3,dayMax:5000,auto:0,r1:1000,r2:500,r3:100};await call(A,{action:'admin.settings',...base});id=(await call(ws[0][0])).orders[0].id;assert.match((await call(A,{action:'admin.approve',id})).error,/한도/);assert.match((await call(A,{action:'admin.approve',id},{env:{PHONE_SALT:'s'}})).error,/키/);
+const base={join:100,att:10,streak:50,game:10,review:100,lose:10,dayMax:5000,auto:0,r1:1000,r2:500,r3:100};await call(A,{action:'admin.settings',...base});id=(await call(ws[0][0])).orders[0].id;assert.match((await call(A,{action:'admin.approve',id})).error,/한도/);assert.match((await call(A,{action:'admin.approve',id},{env:{PHONE_SALT:'s'}})).error,/키/);
 await call(A,{action:'admin.done',id});assert.equal((await call(ws[0][0])).orders[0].status,'sent');
 assert((await call(A,{action:'admin.grant',nick:'초록맘',amt:-9999,why:'x',id:'1'})).error);await call(A,{action:'admin.grant',nick:'초록맘',amt:5,why:'x',id:'2'});assert.equal((await call(U)).points,215);
 await call(A,{action:'admin.block',nick:'초록맘',block:true});assert((await call(U,{action:'attend'})).error);
@@ -80,3 +80,8 @@ const p0=(await call(M)).points;y=await go({action:'admin.cancel',id:oid},{code:
 y=await go({action:'admin.cancel',id:oid},{code:'0000',message:'정상'});assert(!y.error,y.error);assert.equal((await st1()).status,'reject');assert.equal((await call(M)).points,p0+1500);assert.equal((await call(A)).A.products.at(-1).stock,3);
 assert.equal((await go({action:'admin.money'},{code:'0000',balance:'10'})).money,10);assert.equal((await call(M,{action:'admin.money'})).s,403);}
 console.log('서버 테스트 모두 통과',(await call(A)).A.sum);
+
+{ // 포인트만 있으면 한 달에 몇 번이든 교환된다. 모자라면 막힌다.
+const W={id:'many'};await call(W,{action:'join',nick:'많이바꿔',agree:true});await call(A,{action:'admin.product',name:'젤리',brand:'편의점',kind:'간식',code:'G9',cost:10,price:20,stock:50,shown:1});
+const pid=(await call(W)).shop.find(x=>x.name==='젤리').id;for(let i=0;i<5;i++)assert(!(await call(W,{action:'buy',id:rid(),product:pid,phone:'010-7777-1234',agree:true})).error);
+const z=await call(W);assert.equal(z.points,0);assert.equal(z.orders.length,5);assert.match((await call(W,{action:'buy',id:rid(),product:pid,phone:'010-7777-1234',agree:true})).error,/모자라/);}
