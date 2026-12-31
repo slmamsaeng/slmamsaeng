@@ -68,7 +68,7 @@ def req(url,params):
     for attempt in range(3):
         print("Request",urlsplit(url).netloc,urlsplit(url).path,"page",params.get("pageNo",params.get("page",1)),"attempt",attempt+1,flush=True)
         try:
-            with urlopen(Request(url+"?"+urlencode(query),headers={"User-Agent":"Slmamsaeng-DataSync/1.0","Accept":"application/json"}),timeout=20) as f:
+            with urlopen(Request(url+"?"+urlencode(query),headers={"User-Agent":"Slmamsaeng-DataSync/1.0","Accept":"application/json"}),timeout=60) as f:
                 raw=f.read().decode("utf-8-sig")
             try:
                 result=json.loads(raw)
@@ -89,12 +89,17 @@ def req(url,params):
         print("Request failed:",last,flush=True)
         if attempt<2:time.sleep(3*(attempt+1))
     raise ApiError(last)
+def shape(v,depth=0):
+    """값은 빼고 항목 이름만 보여준다."""
+    if isinstance(v,dict) and depth<3:return "{"+",".join(re.sub(r"[^\w가-힣]","",str(k))[:24]+shape(x,depth+1) for k,x in list(v.items())[:6])+"}"
+    return "[]" if isinstance(v,list) else ""
 def standard_rows(url,extra=None,size=500,max_pages=100):
     out=[]
     for n in range(1,max_pages+1):
         j=req(url,{"pageNo":n,"numOfRows":size,**({"type":"json"} if not extra or "_type" not in extra else {}),**(extra or {})})
-        response=j.get("response",{})
-        header=response.get("header",{})
+        response=j.get("response") or j          # 바깥 response 없이 바로 header, body 를 주는 곳도 있다
+        header=response.get("header") or {}
+        if not header and not isinstance(response.get("body"),dict):raise ApiError("다른 응답 형식: "+shape(j))
         if str(header.get("resultCode","")) not in ("0","00","0000"):raise ApiError("API resultCode="+re.sub(r"[^A-Za-z0-9_-]","",str(header.get("resultCode","missing")))[:40])
         b=response.get("body",{})
         items=b.get("items") or []
@@ -105,7 +110,7 @@ def standard_rows(url,extra=None,size=500,max_pages=100):
         total=int(b.get("totalCount",len(out)))
         if len(out)>=total or not items:return out
     raise RuntimeError("Pagination limit reached; previous successful records retained")
-def tourism_rows(endpoint,params,size=500,max_pages=100):
+def tourism_rows(endpoint,params,size=200,max_pages=100):
     return standard_rows(TOUR+"/"+endpoint,{"MobileOS":"ETC","MobileApp":"SLMAMSAENG","_type":"json",**params},size,max_pages)
 def benefit_rows():
     out=[]
