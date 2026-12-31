@@ -7,7 +7,15 @@ from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 ROOT=Path(__file__).resolve().parents[1]
 TODAY=dt.datetime.now(ZoneInfo("Asia/Seoul")).date()
-KEY=unquote(os.environ.get("DATA_GO_KR_API_KEY","").strip())
+KEY_FORM=r"[0-9a-fA-F]{64}|[A-Za-z0-9+/]{86}=="
+def tidy_key(raw):
+    """붙여넣다가 섞인 빈칸, 줄바꿈, 앞뒤 글자를 걷어내고 인증키만 남긴다."""
+    text=unquote(raw.strip());parts=text.split()
+    for t in parts+["".join(parts)]:
+        if re.fullmatch(KEY_FORM,t):return t
+    found=re.search(r"(?<![0-9A-Za-z+/])(?:"+KEY_FORM+r")(?![0-9A-Za-z+/=])",text)
+    return found.group(0) if found else text
+KEY=tidy_key(os.environ.get("DATA_GO_KR_API_KEY",""))
 REGIONS={"서울특별시":"서울","서울":"서울","경기도":"경기","경기":"경기","인천광역시":"인천","인천":"인천","부산광역시":"부산","부산":"부산","대구광역시":"대구","대구":"대구","대전광역시":"대전","대전":"대전","광주광역시":"광주","광주":"광주","울산광역시":"울산","울산":"울산","세종특별자치시":"세종","세종":"세종","강원특별자치도":"강원","강원도":"강원","강원":"강원","충청북도":"충북","충북":"충북","충청남도":"충남","충남":"충남","전북특별자치도":"전북","전라북도":"전북","전북":"전북","전라남도":"전남","전남":"전남","경상북도":"경북","경북":"경북","경상남도":"경남","경남":"경남","제주특별자치도":"제주","제주도":"제주","제주":"제주"}
 EVENTS="https://api.data.go.kr/openapi/tn_pubr_public_pblprfr_event_info_api"
 FESTIVAL="https://api.data.go.kr/openapi/tn_pubr_public_cltur_fstvl_api"
@@ -49,8 +57,8 @@ def reason(exc):
 def key_shape():
     """인증키 값 대신 모양만 확인한다."""
     if not KEY:return "비어 있음"
-    if re.search(r"\s",KEY):return "중간에 빈칸이나 줄바꿈이 있음"
-    if re.fullmatch(r"[0-9a-fA-F]{64}",KEY) or re.fullmatch(r"[A-Za-z0-9+/]{86}==",KEY):return "정상"
+    if re.search(r"\s",KEY):return "빈칸으로 나뉜 "+str(len(KEY.split()))+"조각이고, 글자 수는 "+", ".join(str(len(x)) for x in KEY.split()[:6])
+    if re.fullmatch(KEY_FORM,KEY):return "정상"
     if "=" in KEY[:-2] or ":" in KEY or KEY.startswith("DATA_GO"):return "키가 아닌 다른 글자가 섞인 것으로 보임"
     return "공공데이터포털 인증키 모양과 다름 (일부만 복사됐을 수 있음)"
 def req(url,params):

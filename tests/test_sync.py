@@ -1,7 +1,11 @@
 import unittest
 from datetime import timedelta
-from scripts.sync_data import TODAY, norm_event, norm_benefit, norm_tour, region, safeurl
+from scripts.sync_data import TODAY, norm_event, norm_benefit, norm_tour, region, safeurl, tidy_key
 class TestData(unittest.TestCase):
+    def test_key(self):
+        k="ab12"*16;b="aB3+"*21+"xy=="
+        for raw in (k,k[:30]+"\n"+k[30:],k+" "+k,"인증키: "+k," "+k+"\r\n"):self.assertEqual(tidy_key(raw),k)
+        self.assertEqual(tidy_key(b.replace("+","%2B").replace("=","%3D")+"\n"+b),b)
     def test_region(self):self.assertEqual(region("경상북도 구미시 옥계북로 51"),("경북","구미시"))
     def test_invalid_url(self):self.assertEqual(safeurl("javascript:alert(1)","https://www.data.go.kr"),"https://www.data.go.kr")
     def test_event(self):
