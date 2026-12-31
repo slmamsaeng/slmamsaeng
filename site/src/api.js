@@ -403,7 +403,7 @@ export async function sendGift(o, env, f = fetch) {
   const tr_id = o.tr || o.id, who = { tr_id, user_id: env.GIFTISHOW_USER };
   let j;
   try {
-    j = await gift('send', '0204', { ...who, goods_code: o.code, phone_no: o.phone, callback_no: env.GIFTISHOW_CALLBACK || '15886474', mms_title: '슬맘생 선물', mms_msg: `슬맘생에서 ${o.name} 교환권을 보내드려요. 유효기간 안에 꼭 사용해 주세요.`, gubun: 'N' }, env, f);
+    j = await gift('send', '0204', { ...who, goods_code: o.code, phone_no: o.phone, callback_no: env.GIFTISHOW_CALLBACK || '15886474', mms_title: '슬맘생 선물 도착', mms_msg: `슬맘생에서 준비한 선물이 도착했어요. ${o.name} 교환권이에요. 유효기간 안에 꼭 사용해 주세요. 슬맘생 홈페이지에 후기를 남기면, 확인 후 공개될 때 포인트를 드려요.`, gubun: 'N' }, env, f);
   } catch {
     // 응답을 못 받으면 이미 발행됐을 수 있어, 규격서대로 같은 거래번호로 취소를 요청한다.
     try { const [out, inn] = layers(await gift('cancel', '0202', who, env, f)), c = out || inn; if (!c || GONE.includes(c)) return { state: 'wait', fresh: true, message: '응답이 없어서 자동으로 취소했어요. 다시 보내 주세요.' } } catch {}
