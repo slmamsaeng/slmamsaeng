@@ -254,6 +254,7 @@ dialog{border:0;border-radius:26px;padding:30px 26px 26px;width:min(440px,calc(1
 dialog h2{font-size:28px;margin:0 40px 12px 0}dialog .x{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;border-radius:12px;background:#f1f5f2;font-size:22px;line-height:1}
 dialog .btn{width:100%;margin-top:12px}dialog ol{padding-left:22px;margin:0 0 14px}dialog li{margin-bottom:8px}dialog .box{background:#fff3c4;border-radius:14px;padding:14px 16px;margin:12px 0;font-size:15px}
 dialog input[type=text],dialog textarea{display:block;width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0;background:#fff;font-size:16px}
+.more2{margin:0 0 6px}.more2 dt{font-weight:700;font-size:14px;color:var(--green);margin-top:12px}.more2 dd{margin:2px 0 0;white-space:pre-line;overflow-wrap:anywhere}
 dialog .big{display:block;width:170px;margin:4px auto 10px}dialog .rec{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 2px;text-align:left}
 .err{color:#b3261e;font-weight:600;margin-top:10px}
 </style>
@@ -371,6 +372,8 @@ const D={
  review:o=>`<h2 id="dt">한 줄 후기</h2><form id="fr" data-id="${esc(o.id)}"><textarea id="rtext" rows="4" maxlength="180" required aria-label="후기" placeholder="오늘의 휴식은 어땠나요?">${esc(o.review)}</textarea><p class="fine">실명이나 연락처는 남기지 마세요. 운영자가 확인해 공개하면 ${won(S.rules.review)}P를 드려요.</p><button class="btn">후기 저장</button>${o.review?`<button class="btn line" type="button" data-act="wipe" data-id="${esc(o.id)}">후기 삭제</button>`:''}</form>`,
  who:w=>`<h2 id="dt">${esc(w.nick)}님</h2><div class="box">이름 ${esc(w.name)}<br>휴대폰 ${esc(w.phone)}<br>생년월일 ${esc(w.birth)}</div><p class="fine">교환권 발송과 문의 응대에만 써 주세요.</p><button class="btn" data-act="close">닫기</button>`,
  grant:g=>`<h2 id="dt">${esc(g.nick)}님 포인트 조정</h2><p>지금 ${won(g.has)}P를 가지고 있어요.</p><form id="fg"><div style="display:flex;gap:22px;margin:6px 0"><label class="tick"><input type="radio" name="gs" value="1" checked>더하기</label><label class="tick"><input type="radio" name="gs" value="-1">빼기</label></div><label for="gamt">포인트</label><input type="text" id="gamt" inputmode="numeric" maxlength="9" required placeholder="예) 100"><p class="fine" style="margin-bottom:10px">한 번에 100,000P까지 조정할 수 있어요.</p><label for="gwhy">이유</label><input type="text" id="gwhy" maxlength="40" required placeholder="예) 카페 이벤트 참여"><p class="fine">이유는 회원의 포인트 내역에도 보여요.</p><p id="gsum" style="font-weight:700;margin-top:10px"></p><button class="btn">적용하기</button></form>`,
+ trip:e=>{const out=e[4]==='가족 나들이',L=v=>esc(String(v||'').replaceAll('||',', ')).replace(/\s*[○●▶□■]\s*/g,'\n').replace(/\s+(※|-\s|·\s)/g,'\n$1').replace(/^\s+/,'').replace(/\n{2,}/g,'\n'),r=out?[['주소',e[9]],['안내','운영일과 요금은 방문 전에 전화나 지도에서 확인해 주세요.']]:[['내용',e[9]],['비용·지원',e[5]],['대상',e[6]],[isEvent(e)?'기간':'일정',e[7]],[isCare(e)?'신청 방법':'예약·신청',e[8]]];
+  return`<p class="fine" style="color:var(--green);font-weight:700;margin-right:50px">${esc([e[1],e[2],e[4]].filter(Boolean).join(' · '))}</p><h2 id="dt">${esc(e[3])}</h2><dl class="more2">${r.filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${L(x[1])}</dd>`).join('')}</dl>${/^https?:/.test(e[10])?`<a class="btn" href="${esc(e[10])}" target="_blank" rel="noopener">${e[10].startsWith('https://map.naver.com')?'네이버 지도에서 보기':'공식 안내 · 신청 확인'}</a>`:''}`},
  ask:q=>`<h2 id="dt">${esc(q.t)}</h2><p>${esc(q.d)}</p>${q.input?`<label for="askin" style="display:block;margin-top:12px">${esc(q.input)}</label><input type="text" id="askin" maxlength="40">`:''}<button class="btn" data-act="askok">${esc(q.ok)}</button><button class="btn line" data-act="close">그만두기</button>`
 };
 function show(k,arg){cur=[k,arg];$('#dbody').innerHTML=D[k](arg)+'<p class="err" role="alert"></p>';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -508,7 +511,10 @@ function when(e){
   return[2,'상설','일정 확인'];
 }
 const sorted=l=>l.map(e=>[e,when(e)]).sort((a,b)=>a[1][0]-b[1][0]||String(a[0][12]||'9').localeCompare(b[0][12]||'9'));
-const trip=([e,w])=>`<a class="trip${w[0]===3?' shut':''}" href="${/^https?:/.test(e[10])?esc(e[10]):'#town'}" target="_blank" rel="noopener"><div class="stub${w[3]?' hot':''}" style="--c:${tone[e[4]]||'#e3dbf7'}"><b>${w[1]}</b>${w[2]}</div><div><p class="where">${esc(e[1])} ${esc(e[2])} · ${esc(e[5])}</p><h3>${esc(e[3])}</h3><p>${e[4]==='가족 나들이'?esc(e[9])+'<br>방문 전에 운영일과 요금을 확인해 주세요':e[4]==='지역축제'?esc(e[7])+'<br>'+esc(e[9]):`대상 ${esc(e[6])}<br>일정 ${esc(e[7])}<br>신청 ${esc(String(e[8]).replaceAll("||",", "))}`}</p></div></a>`;
+const plain=v=>String(v||'').replaceAll('||',', ').replace(/[○●▶◦□■※*]+/g,' ').replace(/\s+/g,' ').replace(/^[-·\s]+/,'').replace(/^지원\s?대상\s*:?\s*/,'').trim(),cut=(v,n)=>{const t=plain(v);return t.length>n?t.slice(0,n).trim()+'…':t};
+const brief=e=>isCare(e)?[cut(e[6],40),cut(e[8],24)]:isEvent(e)?[e[7],cut(e[9],36)]:e[4]==='가족 나들이'?[cut(e[9],40)]:[cut(e[7],30),cut(e[6],24)];
+const trip=([e,w])=>`<a class="trip${w[0]===3?' shut':''}" href="${/^https?:/.test(e[10])?esc(e[10]):'#town'}" data-trip="${esc(e[0])}"><div class="stub${w[3]?' hot':''}" style="--c:${tone[e[4]]||'#e3dbf7'}"><b>${w[1]}</b>${w[2]}</div><div><p class="where">${esc([e[1],e[2]].filter(Boolean).join(' '))} · ${esc(e[4])}</p><h3>${esc(e[3])}</h3><p>${brief(e).filter(Boolean).map(esc).join('<br>')}</p></div></a>`;
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-trip]');if(a&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();show('trip',rows.find(e=>e[0]===a.dataset.trip))}});
 let region=store.get('slmam-region')||'';
 function town(){
   const n={};const all=rows.filter(e=>isCare(e)===care),near=e=>!region||e[1]===region||e[1]==='전국';all.forEach(e=>{if(e[1]!=='전국')n[e[1]]=(n[e[1]]||0)+1});if(region&&!n[region])region='';

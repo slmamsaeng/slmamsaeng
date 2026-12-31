@@ -22,7 +22,7 @@ FESTIVAL="https://api.data.go.kr/openapi/tn_pubr_public_cltur_fstvl_api"
 TOUR="https://apis.data.go.kr/B551011/KorService2"
 WELFARE="https://api.odcloud.kr/api/gov24/v3"
 ADULT=re.compile(r"모주|막걸리|전통주|와이너리|와인|맥주|양조|교사$|성지$|사지구")
-FARM=re.compile(r"한우|젖소|가축|축산|사육|농업|농가|농기계|어업|양식|창업|귀농|종자|소상공인|기업|노인|어르신|보훈|유공")
+FARM=re.compile(r"한우|젖소|가축|축산|사육|농업|농가|농기계|어업|양식|창업|귀농|종자|소상공인|기업|노인|어르신|보훈|유공|성폭력|성매매|학대|인신매매|스토킹|범죄|피해|진폐|기능보강|실내환경|운영 지원|기관 운영|기관 안내")
 PARENT=re.compile(r"임산부|임신|출산|난임|신생아|영유아|유아|육아|보육|다자녀|한부모")
 UNKNOWN={}
 CHILD=re.compile(r"어린이|아동|유아|영유아|초등(?!대)|가족|키즈|동화|인형극|청소년|체험|가정|육아|출산|임신|부모|아이돌봄|보육")
@@ -96,12 +96,12 @@ def req(url,params):
             last=type(exc).__name__
         print("Request failed:",last,flush=True)
         if attempt<3:time.sleep(4*(attempt+1))
-    raise ApiError(last)
+    raise ApiError(last+" (page "+str(params.get("pageNo",params.get("page",1)))+")")
 def shape(v,depth=0):
     """값은 빼고 항목 이름만 보여준다."""
     if isinstance(v,dict) and depth<3:return "{"+",".join(re.sub(r"[^\w가-힣]","",str(k))[:24]+shape(x,depth+1) for k,x in list(v.items())[:6])+"}"
     return "[]" if isinstance(v,list) else ""
-def standard_rows(url,extra=None,size=200,max_pages=200):
+def standard_rows(url,extra=None,size=100,max_pages=400):
     out=[]
     for n in range(1,max_pages+1):
         j=req(url,{"pageNo":n,"numOfRows":size,**({"type":"json"} if not extra or "_type" not in extra else {}),**(extra or {})})
