@@ -38,6 +38,8 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 .tabs a:hover{background:var(--mint)}.tabs a[aria-current]{color:var(--green);background:var(--mint)}
 .tabs svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #me{border:0;background:none;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;white-space:nowrap}
+.who{display:flex;align-items:center;gap:6px}#edit{border:0;background:none;min-height:44px;padding:0 10px;color:var(--soft);font-weight:600;white-space:nowrap}#edit:hover{color:var(--green)}#me span{display:inline-block;max-width:7em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#me b{color:var(--orange);margin-left:4px}
+@media(max-width:1040px){#edit{display:none}}
 @media(max-width:820px){
  .top .in{height:58px;justify-content:space-between}
  .tabs{position:fixed;inset:auto 0 0;z-index:6;margin:0;gap:0;background:#fff;border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
@@ -55,7 +57,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 <a href="#game"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M9 5l1-2 11 3-3 12-4 0"/></svg>간식게임</a>
 <a href="#shop"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 17V7h3a3 3 0 0 1 0 6h-3"/></svg>포인트샵</a>
 </nav>
-<button id="me" type="button">로그인</button>
+<div class="who"><button id="edit" type="button" hidden>내 정보 수정</button><button id="me" type="button">로그인</button></div>
 </div></header>
 
 <main>
@@ -236,7 +238,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 <h2>모으는 정보와 쓰는 곳</h2><p>가입할 때 카카오 회원번호, 닉네임, 이름, 휴대폰 번호, 생년월일을 받아요. 이용하는 동안 출석, 뽑기, 포인트, 교환권, 후기 기록이 쌓여요.</p><p>본인을 구분하고 중복 가입을 막는 일, 만 14세 이상인지 확인하는 일, 교환권을 보내고 문의에 답하는 일에만 써요. 만 14세 미만은 가입할 수 없어요.</p>
 <h2>보관 기간과 삭제</h2><p>탈퇴하면 가입 정보와 포인트 내역을 바로 지워요. 뽑기와 교환권 기록은 누구의 것인지 알 수 없게 바꿔 숫자 집계에만 남겨요. 탈퇴와 가입을 반복하는 부정 참여를 막기 위해, 회원번호와 휴대폰 번호를 알아볼 수 없게 바꾼 값을 30일 동안 보관한 뒤 가입 확인에 쓰지 않고 지워요.</p>
 <h2>정보를 맡기거나 전달하는 곳</h2><p>교환권을 보낼 때 휴대폰 번호를 기프티쇼 비즈(㈜케이티알파)에 전달해요. 신청할 때 따로 동의를 받아요. 발송이 끝난 신청 기록에는 번호 뒤 4자리만 남겨요.</p><p>홈페이지와 회원 정보는 미국 회사 Cloudflare, Inc.의 서비스에 보관하며, 서버가 해외에 있을 수 있어요. 가입하거나 이용할 때 인터넷으로 전송돼요. 이 밖에는 법에 따른 경우가 아니면 다른 곳에 넘기지 않아요.</p>
-<h2>회원의 권리</h2><p>화면 오른쪽 위 포인트 버튼을 누르면 내 정보를 보고 고치거나 탈퇴할 수 있어요. 가입 동의는 거부할 수 있지만, 필수 정보라서 동의하지 않으면 가입할 수 없어요.</p>
+<h2>회원의 권리</h2><p>화면 오른쪽 위 닉네임 버튼을 누르면 내 정보를 보고 고치거나 탈퇴할 수 있어요. 가입 동의는 거부할 수 있지만, 필수 정보라서 동의하지 않으면 가입할 수 없어요.</p>
 <h2>쿠키</h2><p>로그인을 유지하는 데 필요한 쿠키만 써요. 최대 30일 동안 유지되고, 로그아웃하면 지워져요.</p>
 <h2>문의</h2><p>개인정보 보호책임자: 유디에이치 대표<br>문의: <a href="https://naver.me/FZoH9bGF" target="_blank" rel="noopener">슬맘생 네이버 카페</a></p>
 </div></section>
@@ -325,7 +327,7 @@ const KIND={
 const kind=k=>KIND[k]||KIND['기타'],pic=k=>`<div class="pic" style="--c:${kind(k)[0]}"><svg viewBox="0 0 92 92" aria-hidden="true">${kind(k)[1]}</svg></div>`;
 function paint(){
   const d=$('#draw'),r=S?.round;
-  $('#me').textContent=S?.member?won(S.points)+'P':S?.signed?'회원가입':'로그인';
+  $('#me').innerHTML=S?.member?`<span>${esc(S.member.nick)}</span>님 <b>${won(S.points)}P</b>`:S?.signed?'회원가입':'로그인';$('#edit').hidden=!S?.member;
   if(!S){d.textContent=err?'다시 연결하기':'불러오는 중';d.disabled=!err;$('#seats').textContent=err;return}
   d.disabled=busy||(shut()&&!mine());
   d.textContent=mine()?'내 결과 보기':!r?'준비 중이에요':shut()?(r.paused?'잠시 쉬는 중이에요':'이번 회차 마감'):'캡슐 돌리기';
@@ -356,14 +358,14 @@ const again=()=>LIVE?'':'<button class="btn line" data-act="again">다시 돌려
 const D={
  rules:()=>`<h2 id="dt">참여 방법</h2><ol><li>인스타그램에서 슬맘생을 팔로우하고 이벤트 릴스에 좋아요를 눌러요.</li><li>카카오로 로그인하고 회원가입을 해요.</li><li>두 가지를 체크하고 캡슐을 돌려요.</li><li>당첨되면 받을 번호를 적어요. 운영자가 확인한 뒤 문자로 보내드려요.</li></ol>${S?.round?`<div class="box">${won(S.round.capacity)}자리 중 ${won(S.round.prizes)}자리가 당첨이고, 남은 자리에서 무작위로 뽑아요.<br>${esc(S.round.name)} · 한 계정에 한 번 · 참여비 없음</div>`:''}<p class="fine">인스타그램 계정은 조회하지 않아요. Instagram이 후원하거나 운영하는 이벤트가 아니에요.</p><button class="btn" data-act="close">확인했어요</button>`,
  login:()=>`<h2 id="dt">로그인하고 시작하기</h2><p>포인트와 뽑기 기록을 지키려면 로그인이 필요해요. 처음 한 번만 가입 정보를 적으면 돼요.</p>${LIVE?`<a class="btn" style="background:#fee500;color:#191919" href="/login?to=${want}">카카오로 로그인</a>`:'<button class="btn" data-act="signin">로그인 (미리보기)</button>'}<button class="btn line" data-act="close">조금 더 둘러볼게요</button>`,
- join:()=>{const m=S.member||{};return`<h2 id="dt">${S.member?'내 정보 고치기':'회원가입'}</h2><form id="fj"><label for="nick">닉네임</label><input type="text" id="nick" maxlength="12" minlength="2" required placeholder="예) 초록맘" autocomplete="off" value="${esc(m.nick||S.nick||'')}"><p class="fine" style="margin-bottom:10px">다른 회원에게 보여요. 한글, 영문, 숫자, 밑줄로 2~12자.</p><label for="name">이름</label><input type="text" id="name" maxlength="30" minlength="2" required autocomplete="name" value="${esc(m.name||'')}"><label for="phone">휴대폰 번호</label><input type="text" id="phone" inputmode="numeric" autocomplete="tel" maxlength="13" required placeholder="010-0000-0000" value="${esc(m.phone||'')}"><label for="birth">생년월일</label><input type="text" id="birth" inputmode="numeric" autocomplete="bday" maxlength="10" required placeholder="예) 19900101" value="${esc(m.birth||'')}"><p class="fine">이름, 번호, 생년월일은 다른 회원에게 보이지 않아요.</p><div class="box">${policy}</div><label class="tick"><input type="checkbox" id="agree" required>[필수] 개인정보 수집·이용에 동의해요</label><p class="fine"><a href="#privacy" target="_blank">개인정보처리방침 보기</a></p><button class="btn">${S.member?'저장하기':`가입하고 ${won(S.rules.join)}P 받기`}</button></form>`},
+ join:()=>{const m=S.member||{};return`<h2 id="dt">${S.member?'내 정보 수정':'회원가입'}</h2><form id="fj"><label for="nick">닉네임</label><input type="text" id="nick" maxlength="12" minlength="2" required placeholder="예) 초록맘" autocomplete="off" value="${esc(m.nick||S.nick||'')}"><p class="fine" style="margin-bottom:10px">다른 회원에게 보여요. 한글, 영문, 숫자, 밑줄로 2~12자.</p><label for="name">이름</label><input type="text" id="name" maxlength="30" minlength="2" required autocomplete="name" value="${esc(m.name||'')}"><label for="phone">휴대폰 번호</label><input type="text" id="phone" inputmode="numeric" autocomplete="tel" maxlength="13" required placeholder="010-0000-0000" value="${esc(m.phone||'')}"><label for="birth">생년월일</label><input type="text" id="birth" inputmode="numeric" autocomplete="bday" maxlength="10" required placeholder="예) 19900101" value="${esc(m.birth||'')}"><p class="fine">이름, 번호, 생년월일은 다른 회원에게 보이지 않아요.</p><div class="box">${policy}</div><label class="tick"><input type="checkbox" id="agree" required>[필수] 개인정보 수집·이용에 동의해요</label><p class="fine"><a href="#privacy" target="_blank">개인정보처리방침 보기</a></p><button class="btn">${S.member?'저장하기':`가입하고 ${won(S.rules.join)}P 받기`}</button></form>`},
  draw:()=>`<h2 id="dt">돌리기 전에 확인해요</h2><p>제${S.round.id}회 뽑기는 한 번만 참여할 수 있어요.</p><form id="fd"><label class="tick"><input type="checkbox" id="fol" required>슬맘생을 팔로우했어요</label><label class="tick"><input type="checkbox" id="lik" required>이벤트 릴스에 좋아요를 눌렀어요</label><button class="btn">캡슐 돌리기</button></form>`,
  result:e=>{const o=orderOf(e);return e.won?o?`<h2 id="dt">${o.status==='sent'?'교환권을 보냈어요':o.status==='reject'?'신청이 취소됐어요':'신청을 받았어요'}</h2>${giftSvg}<p>${esc(o.name)} · 번호 끝 ${esc(o.tel)}</p><p class="fine">${o.status==='reject'?'궁금한 점은 네이버 카페로 문의해 주세요.':'운영자가 확인하고 문자로 보내드려요.'}</p><button class="btn" data-act="shop">내 교환권 보기</button><button class="btn line" data-act="comment">릴스 댓글 문구 복사</button>${again()}`
    :`<h2 id="dt">캡슐 당첨!</h2>${giftSvg}<p><b>${esc(S.round.name)}</b>이 나왔어요. 받을 번호를 적어 주세요.</p><form id="fc" data-id="${esc(e.id)}">${phoneBox()}<button class="btn">교환권 받기</button></form>${again()}`
   :`<h2 id="dt">이번엔 꽝이에요</h2>${openSvg}<p>대신 ${won(S.rules.lose)}P를 넣어드렸어요. 모은 포인트는 교환권으로 바꿀 수 있어요.</p><button class="btn" data-act="shop">포인트샵 가기</button><button class="btn line" data-act="game">간식게임 한 판</button>${again()}`},
  buy:id=>{const p=S.shop.find(p=>p.id===id);return`<h2 id="dt">${esc(p.name)}</h2><p>${won(p.price)}P를 쓰고 ${won(S.points-p.price)}P가 남아요.</p><form id="fb" data-id="${p.id}">${phoneBox()}<button class="btn">${won(p.price)}P로 바꾸기</button></form><p class="fine" style="margin-top:10px">교환권은 유효기간을 늘리거나 환불할 수 없어요. 받은 문자의 날짜를 꼭 확인해 주세요.</p>`},
  bought:()=>`<h2 id="dt">신청을 받았어요</h2>${giftSvg}<p>운영자가 확인하고 문자로 보내드려요. 진행 상태는 내 교환권에서 볼 수 있어요.</p><button class="btn" data-act="close">확인했어요</button>`,
- account:()=>`<h2 id="dt">${esc(S.member.nick)}님</h2><p class="jua" style="font-size:40px;color:var(--orange)">${won(S.points)}P</p><button class="btn" data-act="shop">포인트샵과 내 교환권</button>${S.admin?'<button class="btn line" data-act="admin">관리자 페이지</button>':''}${LIVE?'<a class="btn line" href="/logout">로그아웃</a>':''}<p style="text-align:center;margin-top:14px"><button type="button" data-act="edit" style="border:0;background:none;text-decoration:underline;color:var(--soft);min-height:44px;margin-right:18px">내 정보 고치기</button><button type="button" data-act="leave" style="border:0;background:none;text-decoration:underline;color:var(--soft);min-height:44px">회원 탈퇴</button></p>`,
+ account:()=>`<h2 id="dt">${esc(S.member.nick)}님</h2><p>보유 포인트</p><p class="jua" style="font-size:40px;color:var(--orange)">${won(S.points)}P</p><button class="btn line" data-act="edit">내 정보 수정</button><button class="btn" data-act="shop">포인트샵과 내 교환권</button>${S.admin?'<button class="btn line" data-act="admin">관리자 페이지</button>':''}${LIVE?'<a class="btn line" href="/logout">로그아웃</a>':''}<p style="text-align:center;margin-top:14px"><button type="button" data-act="leave" style="border:0;background:none;text-decoration:underline;color:var(--soft);min-height:44px">회원 탈퇴</button></p>`,
  review:o=>`<h2 id="dt">한 줄 후기</h2><form id="fr" data-id="${esc(o.id)}"><textarea id="rtext" rows="4" maxlength="180" required aria-label="후기" placeholder="오늘의 휴식은 어땠나요?">${esc(o.review)}</textarea><p class="fine">실명이나 연락처는 남기지 마세요. 운영자가 확인해 공개하면 ${won(S.rules.review)}P를 드려요.</p><button class="btn">후기 저장</button>${o.review?`<button class="btn line" type="button" data-act="wipe" data-id="${esc(o.id)}">후기 삭제</button>`:''}</form>`,
  who:w=>`<h2 id="dt">${esc(w.nick)}님</h2><div class="box">이름 ${esc(w.name)}<br>휴대폰 ${esc(w.phone)}<br>생년월일 ${esc(w.birth)}</div><p class="fine">교환권 발송과 문의 응대에만 써 주세요.</p><button class="btn" data-act="close">닫기</button>`,
  ask:q=>`<h2 id="dt">${esc(q.t)}</h2><p>${esc(q.d)}</p>${q.input?`<label for="askin" style="display:block;margin-top:12px">${esc(q.input)}</label><input type="text" id="askin" maxlength="40">`:''}<button class="btn" data-act="askok">${esc(q.ok)}</button><button class="btn line" data-act="close">그만두기</button>`
@@ -378,7 +380,7 @@ function flow(){
   hide();if(want==='attend'&&!S.did.att)return api({action:'attend'});if(want==='account')show('account');
 }
 const start=w=>{if(!busy){want=w;flow()}};
-$('#draw').onclick=()=>start('draw');$('#me').onclick=()=>start('account');
+$('#draw').onclick=()=>start('draw');$('#me').onclick=()=>start('account');$('#edit').onclick=()=>{want='account';show('join')};
 dlg.addEventListener('click',async ev=>{
   if(ev.target===dlg)return hide();
   const b=ev.target.closest('[data-act]');if(!b||busy)return;const a=b.dataset.act;
@@ -388,7 +390,7 @@ dlg.addEventListener('click',async ev=>{
   if(a==='again'){await api({action:'again'});hide();location.hash='home';$('#machine').scrollIntoView({block:'center'})}
   if(a==='wipe'){await api({action:'review',id:b.dataset.id,review:''})?hide():failed()}
   if(a==='comment')copy('오늘 슬맘생에서 행운 캡슐을 뽑았어요',b);
-  if(a==='edit')show('join');
+  if(a==='edit'){want='account';show('join')}
   if(a==='leave')show('ask',{t:'탈퇴할까요?',d:`이름, 전화번호 같은 가입 정보와 모은 ${won(S.points)}P가 지워지고 되돌릴 수 없어요. 30일 동안은 다시 가입할 수 없어요.`,ok:'탈퇴하기',body:()=>({action:'leave'}),then:()=>{if(LIVE)location.href='/logout'}});
   if(a==='askok'){const then=cur[1].then;await api(cur[1].body($('#askin')?.value.trim()||''))?(hide(),then?.()):failed()}
 });
