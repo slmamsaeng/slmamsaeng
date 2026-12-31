@@ -21,6 +21,7 @@ export const SCHEMA = [
 `CREATE TABLE IF NOT EXISTS sm_scores(month TEXT NOT NULL, uid TEXT NOT NULL, game TEXT NOT NULL, score INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(month, uid, game))`,
 `CREATE TABLE IF NOT EXISTS sm_awards(month TEXT NOT NULL, place INTEGER NOT NULL, uid TEXT NOT NULL, amt INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(month, place))`,
 `CREATE TABLE IF NOT EXISTS sm_baby(uid TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, date TEXT NOT NULL, region TEXT NOT NULL, city TEXT NOT NULL, agreed INTEGER NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS sm_tries(id TEXT PRIMARY KEY, n INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_left(h TEXT PRIMARY KEY, at INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_settings(k TEXT PRIMARY KEY, v INTEGER NOT NULL)`
 ];
@@ -57,13 +58,13 @@ export function standings(rows) {
 const newId = () => 'sm' + crypto.randomUUID().replaceAll('-', '').slice(0, 20);          // 기프티쇼 tr_id 는 25자 이하
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 
-export async function handle(request, { db, user, env = {}, now = Date.now(), send = sendGift }) {
+export async function handle(request, { db, user, env = {}, now = Date.now(), send = sendGift, net = fetch }) {
   const q = (sql, ...a) => db.prepare(sql).bind(...a);
   const all = async (sql, ...a) => (await q(sql, ...a).all()).results;
   const one = (sql, ...a) => q(sql, ...a).first();
   const run = async (sql, ...a) => (await q(sql, ...a).run()).meta.changes;
   const reply = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store' } });
-  const connected = !!(env.GIFTISHOW_CODE && env.GIFTISHOW_TOKEN && env.GIFTISHOW_USER && env.GIFTISHOW_CALLBACK);
+  const connected = !!(env.GIFTISHOW_CODE && env.GIFTISHOW_TOKEN && env.GIFTISHOW_USER);
   const uid = user?.id;
 
   try {
@@ -77,14 +78,20 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
     const round = await one('SELECT * FROM sm_rounds ORDER BY id DESC LIMIT 1');
     const earn = (who, amt, why, k) => q('INSERT OR IGNORE INTO sm_ledger(uid,amt,why,k,at) SELECT ?,?,?,?,? WHERE ?<>0', who, amt, why, k, now, amt);
 
+    /* 거래번호(TR_ID)는 한 번 쓰면 다시 못 쓴다. 취소가 확인된 뒤 다시 보낼 때만 번호를 바꾼다. */
+    const trOf = async id => { const t = await one('SELECT n FROM sm_tries WHERE id=?', id); return id + (t ? 'r' + t.n.toString(36) : '') };
+    const newTr = id => run('INSERT INTO sm_tries(id,n) VALUES(?,1) ON CONFLICT(id) DO UPDATE SET n=n+1', id);
+    const linked = () => { if (!connected) no('기프티쇼 비즈 키가 아직 등록되지 않았어요.') };
+
     /* 주문 1건 발송. 상태를 먼저 sending 으로 바꾼 요청만 보낼 수 있어 중복 발송되지 않는다. */
     async function deliver(id) {
       if (!connected) no('기프티쇼 비즈 키가 아직 등록되지 않았어요. 직접 보낸 뒤 “직접 보냈어요”를 눌러 주세요.');
       const took = await run(`UPDATE sm_orders SET status='sending', err='', sent_at=? WHERE id=? AND status='wait' AND cost + (SELECT COALESCE(SUM(cost),0) FROM sm_orders WHERE status IN ('sending','check','sent') AND sent_at>=?) <= ?`, now, id, dayStart(now), set.dayMax);
       if (!took) no((await one('SELECT status FROM sm_orders WHERE id=?', id))?.status === 'wait' ? '하루 발송 한도를 넘어요. 한도를 올리거나 내일 보내 주세요.' : '이미 처리한 신청이에요.');
       const o = await one('SELECT * FROM sm_orders WHERE id=?', id);
-      let r;
+      let r; o.tr = await trOf(id);
       try { r = await send(o, env) } catch { r = { state: 'check', message: '응답을 받지 못했어요. 기프티쇼 비즈 발송내역을 먼저 확인해 주세요.' } }
+      if (r.fresh) await newTr(id);
       if (r.state === 'sent') await run(`UPDATE sm_orders SET status='sent', phone=substr(phone,-4), gift=? WHERE id=?`, String(r.gift || ''), id);
       else await run('UPDATE sm_orders SET status=?, err=? WHERE id=?', r.state === 'wait' ? 'wait' : 'check', String(r.message).slice(0, 200), id);
       return r;
@@ -258,10 +265,24 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
       if (a === 'approve') { const r = await deliver(String(b.id)); if (r.state !== 'sent') no(r.message) }
       else if (a === 'done') { if (!await run(`UPDATE sm_orders SET status='sent', phone=substr(phone,-4), sent_at=COALESCE(sent_at,?), err='' WHERE id=? AND status IN ('wait','check')`, now, String(b.id))) no('이미 처리한 신청이에요.') }
       else if (a === 'retry') { if (!await run(`UPDATE sm_orders SET status='wait' WHERE id=? AND status='check'`, String(b.id))) no('이미 처리한 신청이에요.') }
-      else if (a === 'reject') {
-        const id = String(b.id);
+      else if (a === 'check') {
+        linked(); const id = String(b.id);
+        if (!await one(`SELECT 1 x FROM sm_orders WHERE id=? AND status='check'`, id)) no('이미 처리한 신청이에요.');
+        const r = await lookup(await trOf(id), env, net);
+        if (r.state === 'sent') await run(`UPDATE sm_orders SET status='sent', phone=substr(phone,-4), err='' WHERE id=? AND status='check'`, id);
+        else if (r.state === 'wait') { await newTr(id); await run(`UPDATE sm_orders SET status='wait', err=? WHERE id=? AND status='check'`, r.message, id) }
+        else no(r.message);
+      }
+      else if (a === 'money') { linked(); extra.money = await bizMoney(env, net) }
+      else if (a === 'goods') { linked(); extra.goods = await goodsInfo(text(b.code, 20, '상품코드'), env, net) }
+      else if (a === 'reject' || a === 'cancel') {
+        const id = String(b.id), from = a === 'cancel' ? `'sent'` : `'wait','check'`;
+        if (a === 'cancel') {
+          linked(); if (!await one(`SELECT 1 x FROM sm_orders WHERE id=? AND status='sent' AND gift<>''`, id)) no('홈페이지에서 보낸 교환권만 취소할 수 있어요.');
+          await cancelGift(await trOf(id), env, net);
+        }
         const res = await db.batch([
-          q(`UPDATE sm_orders SET status='reject', phone=substr(phone,-4), err=? WHERE id=? AND status IN ('wait','check')`, String(b.why || '').slice(0, 100), id),
+          q(`UPDATE sm_orders SET status='reject', phone=substr(phone,-4), err=? WHERE id=? AND status IN (${from})`, String(b.why || '').slice(0, 100), id),
           q(`INSERT OR IGNORE INTO sm_ledger(uid,amt,why,k,at) SELECT uid,price,name||' 취소 환급','refund:'||id,? FROM sm_orders WHERE id=? AND status='reject' AND price>0`, now, id),
           q(`UPDATE sm_products SET stock=stock+1 WHERE id=(SELECT product FROM sm_orders WHERE id=?) AND changes()>0`, id)
         ]);
@@ -338,9 +359,10 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         S.entries = await all('SELECT e.id, e.round, e.won, e.at, o.id "order" FROM sm_entries e LEFT JOIN sm_orders o ON o.entry=e.id WHERE e.uid=? ORDER BY e.at DESC LIMIT 30', uid);
         S.orders = await all(`SELECT id, name, price, status, substr(phone,-4) tel, at, review, published FROM sm_orders WHERE uid=? ORDER BY at DESC LIMIT 30`, uid);
       }
+      if (wantAdmin && user?.admin) await run(`UPDATE sm_orders SET status='check', err='보내는 중에 연결이 끊겼어요. 기프티쇼에서 확인해 주세요.' WHERE status='sending' AND sent_at<?`, now - 12e4);
       if (wantAdmin && user?.admin) S.A = {
         connected, settings: set, who, found,
-        orders: await all(`SELECT o.id, m.nick, o.name, o.code, o.cost, o.price, o.phone, o.status, o.err, o.at, o.review, o.published FROM sm_orders o JOIN sm_members m ON m.uid=o.uid ORDER BY o.status IN ('wait','check','sending') DESC, o.at DESC LIMIT 200`),
+        orders: await all(`SELECT o.id, m.nick, o.name, o.code, o.cost, o.price, o.phone, o.status, o.err, o.at, o.sent_at, o.gift<>'' viaApi, o.review, o.published FROM sm_orders o JOIN sm_members m ON m.uid=o.uid ORDER BY o.status IN ('wait','check','sending') DESC, o.at DESC LIMIT 200`),
         products: await all('SELECT * FROM sm_products ORDER BY id'),
         rank: { month, prev, paid: !!await one('SELECT 1 x FROM sm_awards WHERE month=?', prev), ...Object.fromEntries(await Promise.all([['now', month], ['last', prev]].map(async ([k, m]) => { const t = await table(m); return [k, t.all.slice(0, 10).map(w => ({ nick: w.nick, total: w.total, games: Object.fromEntries(Object.keys(GAMES).map(g => [g, t.boards[g]?.find(r => r.uid === w.uid)?.score || 0])) }))] }))) },
         partners: await all(`SELECT id,company,person,phone,email,kind,area,link,body,status,at FROM sm_partners ORDER BY status='new' DESC, at DESC LIMIT 300`),
@@ -357,17 +379,65 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
   }
 }
 
-/* 기프티쇼 비즈 쿠폰 발송 요청 (API 0204, 공식 블로그 예시 기준).
-   응답 코드와 나머지 규격은 승인 후 받는 연동규격서로 다시 확인한다. */
+/* 기프티쇼 비즈 연동 (연동규격서 v1.06 기준) ------------------------------------- */
+const WHY = { E0008: '인증 키가 맞지 않아요. 상용 키인지 확인해 주세요.', E0009: '인증 토큰이 맞지 않아요. 상용 키인지 확인해 주세요.', E0010: '비즈머니가 부족해요. 충전한 뒤 다시 보내 주세요.', ERR0300: '기프티쇼 비즈 아이디를 확인해 주세요.', ERR0301: 'API 서비스 가입 정보가 없어요.', ERR0401: '없는 상품코드예요. 상품코드를 확인해 주세요.', 'COUPON.0011': '없는 상품코드예요. 상품코드를 확인해 주세요.', ERR0817: '받는 휴대폰 번호가 올바르지 않아요.', ERR0827: '기프티쇼 비즈에 정해 둔 발송 한도를 넘었어요.', ERR0829: '승인되지 않은 발신번호예요.' };
+const DUP = ['ERR0215', 'COUPON.0015'], GONE = ['ERR0808', 'COUPON.0008'];
+const why = (c, m) => WHY[c] || `기프티쇼 응답 ${c}: ${m || '내용 없음'}`;
+async function gift(path, code, o, env, f) {
+  const r = await f('https://bizapi.giftishow.com/bizApi/' + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(15000),
+    body: new URLSearchParams({ api_code: code, custom_auth_code: env.GIFTISHOW_CODE, custom_auth_token: env.GIFTISHOW_TOKEN, dev_yn: 'N', ...o })
+  });
+  const j = await r.json(); if (!j || typeof j.code !== 'string') throw Error('모르는 응답'); return j;
+}
+/* 응답은 code 가 여러 겹이다. 바깥이 0000 이어도 안쪽이 0000 이 아니면 실패다. [바깥 실패 코드, 안쪽 실패 코드, 설명, 맨 안쪽 값] */
+function layers(j) {
+  if (j.code !== '0000') return [j.code, '', j.message, {}];
+  let x = j.result, last = x || {};
+  while (x && typeof x === 'object' && !Array.isArray(x)) { if (x.code && x.code !== '0000') return ['', x.code, x.message, x]; last = x; x = x.result }
+  return ['', '', '', last];
+}
+/* 결과: sent 발송됨 / wait 나가지 않은 것이 확실해 다시 보낼 수 있음(fresh 면 새 거래번호) / check 사람이 확인해야 함 */
 export async function sendGift(o, env, f = fetch) {
   if (!o.code) return { state: 'wait', message: '이 상품에 기프티쇼 상품코드가 없어요.' };
-  const r = await f('https://bizapi.giftishow.com/bizApi/send', {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(15000),
-    body: new URLSearchParams({ api_code: '0204', custom_auth_code: env.GIFTISHOW_CODE, custom_auth_token: env.GIFTISHOW_TOKEN, dev_yn: 'N', user_id: env.GIFTISHOW_USER,
-      goods_code: o.code, tr_id: o.id, phone_no: o.phone, callback_no: env.GIFTISHOW_CALLBACK, mms_title: '슬맘생 선물', mms_msg: `슬맘생에서 ${o.name} 교환권을 보내드려요.`, gubun: 'N' })
-  });
-  const j = await r.json(), inner = j.result;
-  if (j.code === '0000' && (inner?.code ?? '0000') === '0000') return { state: 'sent', gift: inner?.result?.orderNo || inner?.orderNo || '' };
-  // 실패라고 와도 같은 tr_id 로 이미 나갔을 수 있으니 관리자가 확인한 뒤 다시 보낸다.
-  return { state: 'check', message: `기프티쇼 응답 ${j.code !== '0000' ? j.code : inner?.code}: ${j.message || inner?.message || '내용 없음'}` };
+  const tr_id = o.tr || o.id, who = { tr_id, user_id: env.GIFTISHOW_USER };
+  let j;
+  try {
+    j = await gift('send', '0204', { ...who, goods_code: o.code, phone_no: o.phone, callback_no: env.GIFTISHOW_CALLBACK || '15886474', mms_title: '슬맘생 선물', mms_msg: `슬맘생에서 ${o.name} 교환권을 보내드려요. 유효기간 안에 꼭 사용해 주세요.`, gubun: 'N' }, env, f);
+  } catch {
+    // 응답을 못 받으면 이미 발행됐을 수 있어, 규격서대로 같은 거래번호로 취소를 요청한다.
+    try { const [out, inn] = layers(await gift('cancel', '0202', who, env, f)), c = out || inn; if (!c || GONE.includes(c)) return { state: 'wait', fresh: true, message: '응답이 없어서 자동으로 취소했어요. 다시 보내 주세요.' } } catch {}
+    return { state: 'check', message: '응답을 받지 못했어요. 기프티쇼에서 확인을 눌러 주세요.' };
+  }
+  const [out, inn, msg, last] = layers(j);
+  if (DUP.includes(out || inn)) return { state: 'check', message: '이미 요청한 거래번호예요. 기프티쇼에서 확인을 눌러 주세요.' };
+  if (out) return { state: 'wait', message: why(out, msg) };                                   // 돈이 나가지 않은 실패
+  if (inn) {                                                                                  // 돈은 나갔는데 쿠폰이 없는 실패: 발송실패 취소(0205)로 돌려받는다
+    try { const [o2, i2] = layers(await gift('sendFail/cancel', '0205', who, env, f)); if (!o2 && !i2) return { state: 'wait', fresh: true, message: why(inn, msg) + ' 비즈머니는 돌려받았어요.' } } catch {}
+    return { state: 'check', message: why(inn, msg) + ' 비즈머니가 빠졌을 수 있으니 기프티쇼 비즈에서 확인해 주세요.' };
+  }
+  if (!last.orderNo) return { state: 'check', message: '주문번호를 받지 못했어요. 기프티쇼에서 확인을 눌러 주세요.' };
+  return { state: 'sent', gift: last.orderNo };
+}
+const ask = async (...a) => { let j; try { j = await gift(...a) } catch { no('기프티쇼 비즈가 응답하지 않아요. 잠시 뒤 다시 해 주세요.') } return j };
+export async function lookup(tr_id, env, f = fetch) {
+  const j = await ask('coupons', '0201', { tr_id }, env, f); if (j.code !== '0000') no(why(j.code, j.message));
+  const c = [].concat(j.result || [])[0]?.couponInfoList?.[0];
+  if (!c) return { state: 'check', message: '기프티쇼에 이 거래의 교환권이 없어요. 비즈머니가 빠지지 않았는지 보고 “안 나갔어요”를 눌러 주세요.' };
+  if (c.pinStatusCd === '07') return { state: 'wait', message: '기프티쇼에서 취소된 교환권이에요. 다시 보낼 수 있어요.' };
+  if (['01', '02'].includes(c.pinStatusCd) && c.sendStatusCd === '발송완료') return { state: 'sent' };
+  return { state: 'check', message: `기프티쇼 상태: ${c.pinStatusNm || c.pinStatusCd || '모름'}, ${c.sendStatusCd || '발송 상태 모름'}. 기프티쇼 비즈 발송내역을 확인해 주세요.` };
+}
+export async function cancelGift(tr_id, env, f = fetch) {
+  const j = await ask('cancel', '0202', { tr_id, user_id: env.GIFTISHOW_USER }, env, f), [out, inn, msg] = layers(j), c = out || inn;
+  if (c && !GONE.includes(c)) no(c === 'COUPON.0007' ? '이미 사용한 교환권이라 취소할 수 없어요.' : why(c, msg));
+}
+export async function bizMoney(env, f = fetch) {
+  const j = await ask('bizmoney', '0301', { user_id: env.GIFTISHOW_USER }, env, f); if (j.code !== '0000') no(why(j.code, j.message));
+  return Number(j.balance ?? j.result?.balance) || 0;
+}
+export async function goodsInfo(code, env, f = fetch) {
+  if (!/^[A-Za-z0-9]{5,20}$/.test(code)) no('상품코드는 G로 시작하는 영문과 숫자예요.');
+  const j = await ask('goods/' + code, '0111', { goods_code: code }, env, f), g = j.result?.goodsDetail; if (j.code !== '0000' || !g) no(j.code === '0000' ? '없는 상품코드예요.' : why(j.code, j.message));
+  return { code, name: String(g.goodsName || '').slice(0, 40), brand: String(g.brandName || '').slice(0, 20), type: String(g.goodsTypeDtlNm || ''), cost: Number(g.discountPrice) || 0, retail: Number(g.salePrice) || 0, days: Number(g.limitDay) || 0, on: g.goodsStateCd === 'SALE' };
 }

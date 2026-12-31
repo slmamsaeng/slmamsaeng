@@ -1,4 +1,4 @@
-import {DatabaseSync} from 'node:sqlite';import {handle,SCHEMA,sendGift} from '../src/api.js';import assert from 'node:assert';
+import {DatabaseSync} from 'node:sqlite';import {handle,SCHEMA,sendGift,lookup,goodsInfo,bizMoney} from '../src/api.js';import assert from 'node:assert';
 const d=new DatabaseSync(':memory:');SCHEMA.forEach(s=>d.exec(s));
 const st=(sql,a=[])=>({bind:(...x)=>st(sql,x),_r(){const r=d.prepare(sql).run(...a);const c=/^\s*(INSERT|UPDATE|DELETE)/i.test(sql)?Number(r.changes):0;return{meta:{changes:c}}},async run(){return this._r()},async all(){return{results:d.prepare(sql).all(...a).map(o=>({...o}))}},async first(){const r=d.prepare(sql).get(...a);return r?{...r}:null}});
 const db={prepare:s=>st(s),async batch(l){d.exec('BEGIN');try{const r=l.map(s=>s._r());d.exec('COMMIT');return r}catch(e){d.exec('ROLLBACK');throw e}}};
@@ -58,4 +58,25 @@ for(const x of[{date:'2026-02-30'},{date:'1990-01-01'},{kind:'x'},{name:'가'.re
 assert.deepEqual((await c(B,ok1)).baby,{name:'콩이',kind:'baby',date:'2026-09-01',region:'경기',city:'수원시'});assert.equal((await c(U)).baby,null);assert(!JSON.stringify((await c(A)).A).includes('콩이"'));
 await c(B,{action:'baby',remove:true});assert.equal((await c(B)).baby,null);await c(B,ok1);await c(B,{action:'leave'});assert.equal(d.prepare("SELECT COUNT(*) n FROM sm_baby").get().n,0);}
 let body;const ok=await sendGift({id:'t',code:'G',phone:'010',name:'n'},env,async(u,x)=>{body=x.body;return new Response('{"code":"0000","result":{"code":"0000","result":{"orderNo":"9"}}}')});assert.equal(ok.state,'sent');assert.equal(ok.gift,'9');assert.equal(body.get('api_code'),'0204');
+{ // 규격서 v1.06 응답
+const R=o=>new Response(JSON.stringify(o)),O={id:'t',code:'G',phone:'010',name:'n'},seq=(...l)=>{const calls=[];const f=async(u,x)=>{calls.push([u.split('bizApi/')[1],Object.fromEntries(x.body)]);const v=l.shift();if(v==='x')throw Error('시간 초과');return R(v)};f.calls=calls;return f};
+const E2={GIFTISHOW_CODE:'a',GIFTISHOW_TOKEN:'b',GIFTISHOW_USER:'c'},OK={code:'0000',message:'정상'};
+let f=seq({code:'0000',result:{code:'0000',result:{orderNo:'1',code:'ERR0999',message:'매체에 등록된 상품이 없습니다.'}}},{code:'0000',result:{code:'0000',result:null}}),x=await sendGift(O,E2,f);
+assert.equal(x.state,'wait');assert(x.fresh);assert.match(x.message,/돌려받/);assert.deepEqual(f.calls.map(c=>[c[0],c[1].api_code]),[['send','0204'],['sendFail/cancel','0205']]);assert.equal(f.calls[0][1].callback_no,'15886474');assert(f.calls[0][1].mms_title.length<=10);
+x=await sendGift(O,E2,seq({code:'0000',result:{code:'0000',result:{orderNo:'1',code:'ERR0999'}}},{code:'ERR0805'}));assert.equal(x.state,'check');
+x=await sendGift(O,E2,seq({code:'E0010',message:'x',result:null}));assert.equal(x.state,'wait');assert(!x.fresh);assert.match(x.message,/충전/);
+f=seq('x',OK);x=await sendGift({...O,tr:'t1'},E2,f);assert.equal(x.state,'wait');assert(x.fresh);assert.equal(f.calls[1][0],'cancel');assert.equal(f.calls[1][1].tr_id,'t1');
+assert.equal((await sendGift(O,E2,seq('x',{code:'ERR0214'}))).state,'check');assert.equal((await sendGift(O,E2,seq('x','x'))).state,'check');assert.equal((await sendGift(O,E2,seq({code:'ERR0215'}))).state,'check');
+const cp=(p,s)=>({code:'0000',result:[{couponInfoList:[{pinStatusCd:p,sendStatusCd:s}],resCode:'0000'}]});
+assert.equal((await lookup('t',E2,seq(cp('01','발송완료')))).state,'sent');assert.equal((await lookup('t',E2,seq(cp('07','발송완료')))).state,'wait');assert.equal((await lookup('t',E2,seq({code:'0000',result:[]}))).state,'check');
+assert.equal(await bizMoney(E2,seq({code:'0000',message:'',balance:'250000'})),250000);const g=await goodsInfo('G00000280811',E2,seq({code:'0000',result:{goodsDetail:{goodsName:'비타',brandName:'세븐',discountPrice:750,salePrice:800,limitDay:30,goodsStateCd:'SALE',goodsTypeDtlNm:'편의점'}}}));assert.equal(g.cost,750);assert(g.on);
+// 실패 → 새 거래번호로 재발송 → 발송 취소와 포인트 환급
+const M={id:'gg1'},EV={...E2,PHONE_SALT:'s'},go=(b,...l)=>{const n=seq(...l);return call(A,b,{env:EV,send:(o,e)=>sendGift(o,e,n),net:n}).then(r=>({...r,calls:n.calls}))};now=Date.parse('2027-08-10T03:00:00Z');
+await call(M,{action:'join',nick:'선물맘',agree:true});await call(A,{action:'admin.grant',nick:'선물맘',amt:5000,why:'시험',id:rid()});await call(A,{action:'admin.product',name:'빵',brand:'빵집',kind:'빵',code:'G2',cost:1000,price:1500,stock:3,shown:1});
+const pid=(await call(A)).A.products.at(-1).id,oid=rid();await call(M,{action:'buy',id:oid,product:pid,...tel});const st1=async()=>(await call(A)).A.orders.find(o=>o.id===oid);
+let y=await go({action:'admin.approve',id:oid},{code:'0000',result:{code:'0000',result:{orderNo:'1',code:'ERR0999'}}},{code:'0000'});assert(y.error);assert.equal((await st1()).status,'wait');assert.equal(y.calls[0][1].tr_id,oid);
+y=await go({action:'admin.approve',id:oid},{code:'0000',result:{code:'0000',result:{orderNo:'77'}}});assert(!y.error,y.error);assert.equal((await st1()).status,'sent');assert.equal(y.calls[0][1].tr_id,oid+'r1');assert(y.calls[0][1].tr_id.length<=25);
+const p0=(await call(M)).points;y=await go({action:'admin.cancel',id:oid},{code:'COUPON.0007'});assert.match(y.error,/사용한/);assert.equal((await st1()).status,'sent');
+y=await go({action:'admin.cancel',id:oid},{code:'0000',message:'정상'});assert(!y.error,y.error);assert.equal((await st1()).status,'reject');assert.equal((await call(M)).points,p0+1500);assert.equal((await call(A)).A.products.at(-1).stock,3);
+assert.equal((await go({action:'admin.money'},{code:'0000',balance:'10'})).money,10);assert.equal((await call(M,{action:'admin.money'})).s,403);}
 console.log('서버 테스트 모두 통과',(await call(A)).A.sum);

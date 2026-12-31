@@ -6,7 +6,7 @@
 - 시험: `npm test`
 
 ## Cloudflare 비밀값 (코드에 적지 않는다)
-`KAKAO_REST_KEY`, `KAKAO_SECRET`, `ADMIN_IDS`, 기프티쇼 비즈 승인 후 `GIFTISHOW_CODE` `GIFTISHOW_TOKEN` `GIFTISHOW_USER` `GIFTISHOW_CALLBACK`
+`KAKAO_REST_KEY`, `KAKAO_SECRET`, `ADMIN_IDS`, 기프티쇼 비즈 승인 후 `GIFTISHOW_CODE` `GIFTISHOW_TOKEN` `GIFTISHOW_USER` (`GIFTISHOW_CALLBACK` 은 선택. 비우면 규격서의 공용 번호 15886474)
 
 ## 도메인을 연결할 때
 1. Cloudflare 에서 도메인을 이 Worker 에 연결한다.
