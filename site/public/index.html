@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="live">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>슬맘생 · 육아하다 잠깐</title>
+<meta name="robots" content="noindex"><!-- 정식으로 열 때 이 줄을 지운다 -->
+<link rel="icon" href="/favicon.svg">
+<meta name="description" content="우리동네 어린이 체험, 짧은 육아정보, 매일 모으는 출석 포인트와 캡슐 뽑기. 육아하는 엄마 아빠의 쉼터 슬맘생이에요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{--ink:#17352a;--soft:#4c6358;--green:#176d4c;--deep:#0f4a35;--yellow:#ffd850;--orange:#d9431f;--mint:#e2f4e8;--line:#dbe5de;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;color-scheme:light;background:var(--white);color:var(--ink);font:400 16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Pretendard Variable","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,38px)}p{margin:0}a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.in{max-width:1160px;margin:auto;padding-inline:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;border:0;border-radius:14px;background:var(--green);color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.btn:hover:not(:disabled){background:var(--deep)}
+.btn.line{background:#fff;color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.more{font-weight:700;color:var(--green);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+.view[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:9px;font:400 25px Jua,sans-serif;text-decoration:none;color:var(--green)}
+.logo svg{width:36px;flex:none}
+.tabs{display:flex;gap:4px;margin-inline:auto}
+.tabs a{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:12px;text-decoration:none;font-weight:600;color:var(--soft)}
+.tabs a:hover{background:var(--mint)}.tabs a[aria-current]{color:var(--green);background:var(--mint)}
+.tabs svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#me{border:0;background:none;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;white-space:nowrap}
+@media(max-width:820px){
+ .top .in{height:58px;justify-content:space-between}
+ .tabs{position:fixed;inset:auto 0 0;z-index:6;margin:0;gap:0;background:#fff;border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+ .tabs a{flex:1;flex-direction:column;gap:2px;justify-content:center;padding:4px 0;font-size:13px;min-height:52px}
+ .tabs a[aria-current]{background:none}.tabs svg{display:block}
+ body{padding-bottom:66px}
+}
+</style>
+<header class="top"><div class="in">
+<a class="logo" href="#home"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 41C18 31 1 33 3 20Q4 11 14 14Q9 2 20 2Q29 1 28 12Q41 6 42 19Q42 30 32 28Q38 39 22 41Z" fill="#176d4c"/><circle cx="16" cy="21" r="2" fill="#fff"/><circle cx="28" cy="21" r="2" fill="#fff"/><path d="M18 26Q22 31 26 26" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>슬맘생</a>
+<nav class="tabs" aria-label="메뉴">
+<a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>홈</a>
+<a href="#town"><svg viewBox="0 0 24 24"><path d="M12 21c5-5 7-8 7-11a7 7 0 0 0-14 0c0 3 2 6 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>우리동네</a>
+<a href="#info"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zm0 0v14"/></svg>육아정보</a>
+<a href="#game"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M9 5l1-2 11 3-3 12-4 0"/></svg>간식게임</a>
+<a href="#shop"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 17V7h3a3 3 0 0 1 0 6h-3"/></svg>포인트샵</a>
+</nav>
+<button id="me" type="button">로그인</button>
+</div></header>
+
+<main>
+<section class="view" id="v-home">
+<style>
+.hero{background:var(--yellow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-150px;height:230px;border-radius:50%;background:#7cc995}
+.hero .in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:24px;align-items:center;padding-block:34px 26px}
+.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.1}
+.hero .lead{font-size:18px;margin:16px 0 22px;max-width:28em}
+.ticket{background:#fff;border-radius:20px;padding:20px 22px;max-width:450px}
+.ticket .row{display:flex;justify-content:space-between;align-items:baseline;gap:2px 10px;flex-wrap:wrap}@media(max-width:820px){.ticket{padding:16px 18px}.ticket .jua{font-size:20px}.ticket .n{font-size:15px}}
+.ticket .jua{font-size:23px}.ticket .n{color:var(--orange);font-weight:700}
+.seat{height:12px;border-radius:9px;background:#efe9d2;margin:12px 0 6px;overflow:hidden}.seat i{display:block;height:100%;background:var(--orange);border-radius:9px}
+.ticket .btn{width:100%;margin-top:14px;min-height:58px;font-size:19px}
+.ticket small,.fine{font-size:14px;color:var(--soft)}.ticket small{display:block;margin-top:10px;text-align:center}
+.machine svg{display:block;width:100%;max-width:440px;max-height:560px;margin:auto}
+.spin #knob{animation:turn 1.4s ease-in-out;transform-origin:200px 342px}.spin #pile{animation:shake .28s linear 5}
+.drop{opacity:0}.spin .drop{animation:drop 1.4s ease-in}
+@keyframes turn{to{transform:rotate(360deg)}}@keyframes shake{25%{transform:translate(-5px,-7px)}75%{transform:translate(5px,-3px)}}@keyframes drop{0%,65%{opacity:0;transform:translateY(-24px)}80%,100%{opacity:1;transform:none}}
+@media(max-width:820px){.hero .in{grid-template-columns:1fr;gap:6px;padding-top:26px;text-align:center}.hero .lead{margin:10px auto 0}.hero .machine{grid-row:2}.machine svg{height:clamp(200px,31vh,290px)}.ticket{margin:auto;width:100%;text-align:left}.hero .txt{display:contents}.hero .head{grid-row:1}.hero .ticket{grid-row:3}}
+</style>
+<div class="hero"><div class="in">
+<div class="txt"><div class="head"><h1>육아하다 잠깐,<br>캡슐 하나 돌려요</h1><p class="lead">곰돌이 기계를 돌려 교환권을 뽑고, 매일 포인트도 모아보세요.</p></div>
+<div class="ticket"><div class="row"><span class="jua" id="prize">간식 교환권</span><span class="n" id="left"></span></div>
+<div class="seat"><i id="seat"></i></div><p class="fine" id="seats"></p>
+<button class="btn" id="draw" type="button">캡슐 돌리기</button>
+<small>참여비 없이 무료예요. <a href="#rules" data-open="rules">참여 방법</a></small></div></div>
+<div class="machine" id="machine">
+<svg viewBox="0 0 400 430" role="img" aria-label="캡슐이 가득 든 주황색 곰돌이 뽑기 기계">
+<defs><clipPath id="cut"><rect x="65" y="70" width="270" height="196" rx="62"/></clipPath>
+<g id="cap"><circle r="32" fill="#fffdf0"/><path d="M-32 0A32 32 0 0 1 32 0Q0 8-32 0" fill="currentColor"/><path d="M-20-15Q-14-24-3-25" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><circle r="32" fill="none" stroke="#17352a" stroke-opacity=".16" stroke-width="2"/></g></defs>
+<ellipse cx="200" cy="410" rx="178" ry="15" fill="#3f9763"/>
+<rect x="62" y="66" width="276" height="212" rx="66" fill="#d8f3f5" stroke="#fff" stroke-width="8"/>
+<g clip-path="url(#cut)"><g id="pile">
+<use href="#cap" transform="translate(112 142) rotate(24)" color="#ff7d6b"/><use href="#cap" transform="translate(183 150) rotate(-30)" color="#45b27a"/><use href="#cap" transform="translate(258 138) rotate(36)" color="#4fb0dd"/><use href="#cap" transform="translate(318 170)" color="#ffc02e"/><use href="#cap" transform="translate(74 196) rotate(28)" color="#a583e6"/><use href="#cap" transform="translate(139 204) rotate(-29)" color="#ffc02e"/><use href="#cap" transform="translate(207 206) rotate(26)" color="#ff7d6b"/><use href="#cap" transform="translate(275 200) rotate(-25)" color="#45b27a"/><use href="#cap" transform="translate(334 232) rotate(12)" color="#a583e6"/><use href="#cap" transform="translate(100 258) rotate(-15)" color="#4fb0dd"/><use href="#cap" transform="translate(170 262) rotate(33)" color="#45b27a"/><use href="#cap" transform="translate(238 262) rotate(-19)" color="#ffc02e"/><use href="#cap" transform="translate(303 262) rotate(28)" color="#ff7d6b"/></g></g>
+<path d="M88 190V146Q90 118 112 104" fill="none" stroke="#fff" stroke-width="12" opacity=".85" stroke-linecap="round"/>
+<path d="M96 384h52v26H96zM252 384h52v26h-52z" fill="#a8301a"/>
+<path d="M86 262H314L345 372Q350 398 318 400H82Q50 398 55 372Z" fill="#f0623a"/><path d="M55 372L58 361H342L345 372Q350 398 318 400H82Q50 398 55 372Z" fill="#d74c26"/>
+<rect x="60" y="252" width="280" height="28" rx="14" fill="#fff0b8"/>
+<rect x="74" y="304" width="68" height="66" rx="16" fill="#a8301a"/><rect x="82" y="312" width="52" height="50" rx="11" fill="#4b1d18"/>
+<g transform="translate(108 340) scale(.62)" color="#ffc02e"><use href="#cap" class="drop"/></g>
+<circle cx="200" cy="342" r="50" fill="#fff0b8"/><circle cx="200" cy="342" r="38" fill="#ffc02e"/><g id="knob"><rect x="150" y="327" width="100" height="30" rx="15" fill="#fff" stroke="#c98a10" stroke-width="3" transform="rotate(-28 200 342)"/></g>
+<rect x="272" y="306" width="40" height="64" rx="18" fill="#ffb18f"/><rect x="287" y="317" width="10" height="42" rx="5" fill="#6d2517"/>
+<path d="M78 88Q96 36 200 40Q306 36 322 88Z" fill="#f0623a"/><rect x="60" y="74" width="280" height="25" rx="12" fill="#fff0b8"/>
+<g fill="#fff6dd" stroke="#8a4a2c" stroke-width="3"><circle cx="154" cy="28" r="19"/><circle cx="246" cy="28" r="19"/><rect x="137" y="12" width="126" height="90" rx="45"/></g><g fill="#ffb18f"><circle cx="154" cy="27" r="8"/><circle cx="246" cy="27" r="8"/><ellipse cx="160" cy="69" rx="10" ry="6"/><ellipse cx="240" cy="69" rx="10" ry="6"/></g><rect x="140" y="15" width="120" height="50" rx="30" fill="#fff6dd"/>
+<g fill="#47231b"><ellipse cx="177" cy="55" rx="5" ry="7"/><ellipse cx="223" cy="55" rx="5" ry="7"/><ellipse cx="200" cy="65" rx="7" ry="5"/></g><path d="M190 73Q200 83 210 73" fill="none" stroke="#47231b" stroke-width="3" stroke-linecap="round"/>
+<use href="#cap" transform="translate(42 386) rotate(32) scale(.85)" color="#4fb0dd"/><use href="#cap" transform="translate(357 384) rotate(-38) scale(.95)" color="#ffc02e"/>
+</svg></div>
+</div></div>
+<style>
+.daily{background:var(--deep);color:#fff}.daily .in{display:grid;grid-template-columns:auto minmax(0,360px) auto auto;gap:14px 28px;align-items:center;justify-content:space-between;padding-block:18px}.daily .jua{font-size:24px}.daily .dots{margin:0}.daily .btn{background:var(--yellow);color:var(--ink)}.daily .btn:hover:not(:disabled){background:#ffe791}.daily a{font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:820px){.daily .in{grid-template-columns:1fr auto;gap:12px 16px}.daily .dots{grid-column:1/-1;grid-row:2}.daily .btn{grid-column:1/-1}.daily a{grid-column:2;grid-row:1}}
+</style>
+<div class="daily"><div class="in"><p class="jua">매일 출석 포인트</p><div class="dots" data-dots></div><button class="btn" type="button" data-attend>출석하기</button><a href="#shop">포인트샵</a></div></div>
+
+<style>
+.band{padding-block:56px}.bandhead{display:flex;justify-content:space-between;align-items:end;gap:12px 24px;flex-wrap:wrap;margin-bottom:20px}.bandhead p{color:var(--soft);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chips button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#f1f5f2;font-weight:600}.chips button:hover{background:var(--mint)}.chips button[aria-pressed=true]{background:var(--green);color:#fff}
+.chips span{font-weight:400;opacity:.75;margin-left:4px}
+.trips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.trip{display:grid;grid-template-columns:98px minmax(0,1fr);border-radius:18px;text-decoration:none;background:#fff;box-shadow:0 0 0 1px var(--line);overflow:hidden;transition:box-shadow .15s}
+.trip:hover{box-shadow:0 0 0 2px var(--green)}
+.stub{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 6px;background:var(--c);border-right:2px dashed #fff;font-size:13px;line-height:1.35}
+.stub b{font:400 24px/1.15 Jua,sans-serif}.stub.hot{background:var(--orange);color:#fff}
+.trip>div:last-child{padding:16px 18px}.trip h3{font:700 18px/1.35 "Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;margin:2px 0 6px}
+.trip p{font-size:15px;color:var(--soft)}.trip .where{font-size:14px;color:var(--green);font-weight:700}.trip.shut{opacity:.6}
+.none{padding:28px;border-radius:18px;background:var(--mint);grid-column:1/-1}
+@media(max-width:820px){.trips{grid-template-columns:1fr}.band{padding-block:42px}.trip{grid-template-columns:84px minmax(0,1fr)}.homechips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}.homechips button{flex:none}}
+</style>
+<div class="band"><div class="in">
+<div class="bandhead"><div><h2>아이랑 어디로 갈까요?</h2><p>접수가 곧 끝나는 체험부터 보여드려요.</p></div><a class="more" href="#town">우리동네 전체 보기</a></div>
+<div class="chips homechips" data-chips></div><div class="trips" id="homeTrips"></div>
+</div></div>
+
+<style>
+.read{background:var(--mint)}
+.read .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 56px;align-items:center}
+.memo{background:#fff;border-radius:6px 6px 30px 6px;padding:26px 28px;transform:rotate(-1.5deg);box-shadow:0 14px 30px #17352a1f;max-width:460px}
+.memo .jua{font-size:23px;margin-bottom:8px}.memo dl{margin:0}.memo dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1.5px dashed #cfdcd3}.memo dt{color:var(--soft)}.memo dd{margin:0;font-weight:700;text-align:right}
+.memo a{margin-top:10px}
+.list a{display:block;text-decoration:none;padding:16px 0;border-bottom:1.5px solid #bcdcc8}.list a:hover b{color:var(--green)}
+.list b{display:block;font-size:19px;line-height:1.4}.list span{font-size:15px;color:var(--soft)}.list i{font-style:normal;font-size:14px;font-weight:700;color:var(--green)}
+@media(max-width:820px){.read .in{grid-template-columns:1fr}}
+</style>
+<div class="band read"><div class="in">
+<div><h2 style="margin-bottom:26px">오늘 바로 써먹는<br>짧은 육아정보</h2>
+<div class="memo"><p class="jua">교대할 때 나눌 메모</p><dl><div><dt>마지막 수유</dt><dd>2시 10분</dd></div><div><dt>낮잠에서 깬 때</dt><dd>3시 30분</dd></div><div><dt>다시 교대할 시간</dt><dd>6시</dd></div></dl><p class="fine" style="margin-top:8px">작성 예시</p><a class="more" href="#info-handover">우리 집 메모 만들기</a></div></div>
+<div class="list" id="homeInfo"></div>
+</div></div>
+
+<style>
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.duo>div{padding:46px max(20px,calc((100vw - 1160px)/2 + 20px)) 46px 40px}.duo>div:first-child{padding:46px 40px 46px max(20px,calc((100vw - 1160px)/2 + 20px));background:#ffcfbf}
+.duo>div:last-child{background:var(--deep);color:#fff}.duo p{margin:10px 0 20px;max-width:26em}
+.fan{display:flex;gap:10px;margin-bottom:22px}.fan span{width:74px;height:88px;border-radius:14px;background:#fff;display:grid;place-items:center}.fan span:nth-child(2n){transform:translateY(8px)}.fan svg{width:52px}
+.duo .talk{display:grid;gap:8px;margin-bottom:22px;font-size:15px;justify-items:start}.duo .talk span{background:#fff;color:var(--ink);padding:10px 16px;border-radius:16px 16px 16px 4px}.duo .talk span:nth-child(2){background:var(--yellow);border-radius:16px 16px 4px 16px;margin-left:36px}
+@media(max-width:820px){.duo{grid-template-columns:1fr}.duo>div,.duo>div:first-child{padding:40px 20px}}
+</style>
+<div class="duo"><div><div class="fan" id="fan"></div><h2>간식 짝 맞추기</h2><p>아이 낮잠 자는 동안 한 판. 누구나 할 수 있고, 회원은 하루 한 번 포인트를 받아요.</p><a class="btn" href="#game">게임 하고 포인트 받기</a></div>
+<div><div class="talk"><span>다녀온 체험 후기</span><span>동네 육아 이야기</span></div><h2>이야기는 카페에서 이어져요</h2><p>슬맘생 네이버 카페에서 후기를 나누고, 궁금한 걸 물어보세요.</p><a class="btn" style="background:var(--yellow);color:var(--ink)" href="https://naver.me/FZoH9bGF" target="_blank" rel="noopener">네이버 카페 가기</a></div></div>
+</section>
+
+<style>.page{padding-block:40px 64px}.page h1{font-size:clamp(34px,5vw,48px)}.page .sub{color:var(--soft);margin:8px 0 24px;font-size:17px}</style>
+<section class="view in page" id="v-town" hidden>
+<style>
+.find{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.find input[type=search]{flex:1 1 260px;height:52px;border:2px solid var(--green);border-radius:14px;padding:0 18px;background:#fff}
+.tick{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:600}.tick input{width:22px;height:22px;accent-color:var(--green);flex:none}
+.out{margin-top:26px;background:var(--yellow);border-radius:20px;padding:24px 26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.out .jua{font-size:23px}
+</style>
+<h1>우리동네 체험</h1><p class="sub">전국 어린이 체험과 나들이 장소를 공식 안내 페이지로 바로 연결해요.</p>
+<div class="find"><input type="search" id="q" aria-label="체험 검색" placeholder="체험 이름, 지역, 대상으로 찾기"><label class="tick"><input type="checkbox" id="free">무료만 보기</label></div>
+<div class="chips" data-chips></div>
+<p class="fine" id="count" role="status" style="margin-bottom:12px"></p>
+<div class="trips" id="trips"></div>
+<div class="out"><div><p class="jua">우리 지역이 안 보이나요?</p><p>시·군·구까지 골라 지원금, 보육 정보도 함께 찾아보세요.</p></div><a class="btn" id="townlink" href="https://slmamsaeng.github.io/slmamsaeng/#find">우리동네 육아정보 열기</a></div>
+</section>
+
+<section class="view in page" id="v-info" hidden>
+<style>
+.arts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.arts a{display:flex;flex-direction:column;gap:8px;text-decoration:none;border-radius:22px;padding:28px;background:var(--c);min-height:210px}.arts a:hover b{text-decoration:underline;text-underline-offset:5px}
+.arts i{font-style:normal;font-weight:700;font-size:15px}.arts b{font:400 26px/1.25 Jua,sans-serif;margin-top:auto}
+.art{max-width:680px;margin:auto}.art h2{font-size:25px;margin:34px 0 8px}.art p{font-size:17px;line-height:1.8}.art .first{font-size:19px;color:var(--soft);margin-top:14px}
+.note{background:var(--yellow);border-radius:20px;padding:22px;margin:36px 0 26px}.note label{font:400 22px Jua,sans-serif}.note textarea{display:block;width:100%;margin:12px 0;border:0;border-radius:12px;padding:16px;background:#fff;font-size:16px;line-height:1.9;resize:vertical}
+@media(max-width:820px){.arts{grid-template-columns:1fr}.arts a{min-height:0;padding:24px}}
+</style>
+<div id="infoBody"></div></section>
+
+<section class="view in page" id="v-game" hidden>
+<style>
+.play{max-width:620px;margin:auto;text-align:center}.score{display:flex;justify-content:center;gap:28px;margin-bottom:18px}.score b{font:400 26px Jua,sans-serif;color:var(--orange);margin-left:6px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:#ffcfbf;padding:14px;border-radius:24px;margin-bottom:18px}
+.board button{aspect-ratio:1;border:0;border-radius:16px;background:var(--green);display:grid;place-items:center;padding:0}.board button.on{background:#fff}.board button.ok{background:var(--yellow)}.board svg{width:64%}
+</style>
+<div class="play"><h1>간식 짝 맞추기</h1><p class="sub">두 장씩 열어 같은 간식 여섯 쌍을 찾아보세요.</p>
+<div class="score"><span>찾은 짝<b id="gPair">0</b></span><span>시도<b id="gTry">0</b></span><span>최고 기록<b id="gBest">-</b></span></div>
+<div class="board" id="board"></div><p id="gMsg" role="status" style="min-height:28px;font-weight:700"></p>
+<button class="btn" id="gNew" type="button">다시 섞기</button><p class="fine" style="margin-top:14px">게임 결과는 뽑기 확률에 영향을 주지 않아요.</p></div></section>
+
+<section class="view" id="v-shop" hidden>
+<style>
+.purse{background:var(--deep);color:#fff}.purse .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 48px;align-items:center;padding-block:36px}
+.purse h1{font-size:20px;font-family:inherit;font-weight:700}.pt{font:400 clamp(52px,8vw,80px)/1.05 Jua,sans-serif;color:var(--yellow)}.purse p{opacity:.9}
+.att{background:#fff;color:var(--ink);border-radius:22px;padding:22px}.att .jua{font-size:22px}
+.dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0}.dots span{aspect-ratio:1;border-radius:50%;background:#f1f5f2;display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--soft)}.dots .on{background:var(--yellow);color:var(--ink)}.dots span:last-child:not(.on){box-shadow:inset 0 0 0 2px var(--orange);color:var(--orange)}
+.att .btn{width:100%}
+.goods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.good{border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column}.pic{background:var(--c);display:grid;place-items:center;height:140px}.pic svg{width:92px;height:92px}
+.good div:last-child{padding:16px;display:flex;flex-direction:column;flex:1}.good .fine{line-height:1.4}.good b{font-size:17px;line-height:1.35}.good strong{font:400 25px Jua,sans-serif;color:var(--orange);margin-top:auto;padding-top:8px}.good .btn{min-height:46px;margin-top:8px;padding:8px;font-size:16px}
+.ways{display:flex;flex-wrap:wrap;gap:10px 34px;margin:0;padding:0;list-style:none;font-size:17px}.ways b{font:400 22px Jua,sans-serif;color:var(--green);margin-left:8px}
+.my{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px}.my h2{font-size:25px;margin-bottom:8px}.ln{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}.ln small{display:block;color:var(--soft);font-size:14px}.ln>:last-child{text-align:right;flex:none;font-weight:700}.ln button{border:0;background:none;color:var(--green);font-weight:700;text-decoration:underline;min-height:44px;padding:0}
+.plus{color:var(--green)}
+@media(max-width:820px){.purse .in,.my{grid-template-columns:1fr}.goods{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pic{height:110px}.good div:last-child{padding:12px}.purse .in{padding-block:26px}}
+</style>
+<div class="purse"><div class="in"><div><h1>내 포인트</h1><p class="pt" id="pt">0P</p><p id="ptmsg"></p></div>
+<div class="att"><p class="jua" id="attT">오늘 출석</p><div class="dots" data-dots></div><button class="btn" type="button" data-attend>출석하기</button></div></div></div>
+<div class="band"><div class="in"><div class="bandhead"><div><h2>포인트로 바꾸기</h2><p id="shopmsg"></p></div></div><div class="goods" id="goods"></div></div></div>
+<div class="band" style="background:var(--mint);padding-block:36px"><div class="in"><h2 style="font-size:26px;margin-bottom:14px">포인트 모으는 방법</h2><ul class="ways" id="ways"></ul><p class="fine" style="margin-top:14px">포인트는 활동으로만 모을 수 있고, 사고팔거나 현금으로 바꿀 수 없어요.</p></div></div>
+<div class="band" id="mybox"><div class="in my"><div><h2>내 교환권</h2><div id="myOrders"></div></div><div><h2>포인트 내역</h2><div id="myLedger"></div></div></div></div>
+</section>
+
+<section class="view in page" id="v-admin" hidden>
+<style>
+#v-admin h1{font-size:34px}#v-admin h2{font-size:23px;margin:0 0 12px}.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 22px}.sum div{background:var(--mint);border-radius:16px;padding:14px 18px;font-size:14px;color:var(--soft)}.sum b{display:block;font:400 28px/1.3 Jua,sans-serif;color:var(--ink)}.sum .hot{background:var(--yellow)}
+.warn{background:#ffe1d6;border-radius:14px;padding:12px 16px;margin-bottom:18px}
+.atabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:20px;border-bottom:2px solid var(--line);scrollbar-width:none}.atabs button{flex:none;border:0;background:none;min-height:48px;padding:0 14px;font-weight:700;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px}.atabs [aria-pressed=true]{color:var(--green);border-color:var(--green)}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.job b{font-size:17px}.job p{font-size:15px;color:var(--soft)}.job .bad{color:#b3261e;font-weight:600}.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sb{border:0;border-radius:11px;min-height:44px;padding:0 15px;font-weight:700;background:#eaf0ec}.sb.go{background:var(--green);color:#fff}.pill{display:inline-block;border-radius:8px;padding:1px 9px;font-size:14px;font-weight:700;background:#eaf0ec;margin-left:6px;vertical-align:2px}.pill.w{background:var(--yellow)}.pill.c{background:#ffe1d6;color:#8c1d10}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}.fields label{font-weight:600;font-size:15px}.fields input,.fields select,#aq{display:block;width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;margin-top:5px;font-size:16px;color:inherit}.fields .tick{height:48px}.fields .tick input{width:22px;height:22px;margin:0}
+.box2{background:#f5f8f6;border-radius:18px;padding:20px;margin-bottom:22px}
+#aq{max-width:340px;margin:0 0 10px}
+@media(max-width:820px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.job{grid-template-columns:1fr}.acts{justify-content:flex-start}}
+</style>
+<div id="adm"></div>
+</section>
+<section class="view in page" id="v-review" hidden><style>.rv{max-width:680px;margin:auto}.say{background:var(--mint);border-radius:20px 20px 20px 4px;padding:18px 22px;margin-bottom:12px}.say b{font-size:15px;color:var(--green)}.empty{text-align:center;padding:26px 20px}.empty svg{width:150px}</style>
+<div class="rv"><h1>교환권 후기</h1><p class="sub">간식과 함께한 짧은 휴식 이야기예요. 누구나 읽을 수 있어요.</p><div id="feed"></div></div></section>
+</main>
+
+<style>
+footer{background:#f1f5f2;color:var(--soft);font-size:14px}footer .in{padding-block:26px;display:flex;justify-content:space-between;gap:10px 30px;flex-wrap:wrap}footer a{margin-right:16px;display:inline-block}
+dialog{border:0;border-radius:26px;padding:30px 26px 26px;width:min(440px,calc(100vw - 32px));max-height:88vh;color:var(--ink);background:#fff}dialog::backdrop{background:#0f4a35b8}
+dialog h2{font-size:28px;margin:0 40px 12px 0}dialog .x{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;border-radius:12px;background:#f1f5f2;font-size:22px;line-height:1}
+dialog .btn{width:100%;margin-top:12px}dialog ol{padding-left:22px;margin:0 0 14px}dialog li{margin-bottom:8px}dialog .box{background:#fff3c4;border-radius:14px;padding:14px 16px;margin:12px 0;font-size:15px}
+dialog input[type=text],dialog textarea{display:block;width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0;background:#fff;font-size:16px}
+dialog .big{display:block;width:170px;margin:4px auto 10px}dialog .rec{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 2px;text-align:left}
+.err{color:#b3261e;font-weight:600;margin-top:10px}
+</style>
+<footer><div class="in"><p>슬맘생 · 임신부터 육아까지 함께해요<br><span id="mode"></span></p><p><a href="https://slmamsaeng.github.io/slmamsaeng/">우리동네 육아정보</a><a href="https://naver.me/FZoH9bGF" target="_blank" rel="noopener">네이버 카페</a><a href="#rules" data-open="rules">참여 방법</a><a href="#review">후기</a><a href="#admin" id="admlink" hidden>관리자 페이지</a></p></div></footer>
+<dialog id="dlg" aria-labelledby="dt"><button class="x" type="button" aria-label="닫기" data-act="close">×</button><div id="dbody"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+/* 이벤트 서버 -----------------------------------------------------------
+   <html data-mode="preview"> 이면 브라우저 안의 연습용 데이터로 움직이고, "live" 로 바꾸면 /api/slmam 을 부른다. */
+const LIVE=document.documentElement.dataset.mode==='live';
+const won=n=>Number(n).toLocaleString('ko-KR'),date=t=>new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const newId=()=>'sm'+Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join('');
+const demoApi=(()=>{
+  const T=Date.now(),H=36e5,DEF={join:100,att:10,streak:50,game:10,review:100,lose:10,monthMax:3,dayMax:30000,auto:0};
+  const P=[['편의점 1,000원권','편의점',930,1000,30],['아이스크림 1개','편의점',1300,1400,20],['편의점 2,000원권','편의점',1860,2000,30],['아메리카노 1잔','커피',3990,4700,20],['크림빵 1개','빵',2700,3000,10],['치킨 1마리','치킨',19500,22000,3]].map(([name,kind,cost,price,stock],i)=>({id:i+1,name,brand:'예시 상품',kind:i===1?'아이스크림':kind,code:'',cost,price,stock,shown:1}));
+  const D={signed:false,me:null,points:0,week:0,did:{},ledger:[],entries:[],orders:[],R:{id:1,product:3,capacity:100,prizes:10,paused:0,total:38,wins:4},old:[],set:DEF,P,
+   M:[{nick:'예시_하늘맘',points:1240,got:1,blocked:0,at:T-90*H},{nick:'예시_도도아빠',points:380,got:0,blocked:0,at:T-60*H},{nick:'예시_봄이맘',points:2110,got:1,blocked:0,at:T-30*H}],
+   O:[{id:'x1',nick:'예시_도도아빠',name:'편의점 2,000원권',code:'',cost:1860,price:0,phone:'01000000001',status:'wait',err:'',at:T-2*H,review:'',published:0},{id:'x2',nick:'예시_봄이맘',name:'아메리카노 1잔',code:'',cost:3990,price:4700,phone:'01000000002',status:'check',err:'응답을 받지 못했어요. 기프티쇼 비즈 발송내역을 먼저 확인해 주세요.',at:T-5*H,review:'',published:0},{id:'x3',nick:'예시_하늘맘',name:'편의점 2,000원권',code:'',cost:1860,price:2000,phone:'0003',status:'sent',err:'',at:T-30*H,review:'낮잠 시간에 잘 썼어요',published:0}]};
+  let n=0;
+  const no=m=>{throw Error(m)},add=(amt,why)=>{if(amt){D.points+=amt;D.ledger.unshift({amt,why,at:Date.now()})}},find=id=>D.O.find(o=>o.id===id),prod=id=>P.find(p=>p.id===+id);
+  const order=(b,p,price,x={})=>{if(!/^01[016789]\d{7,8}$/.test(b.phone.replace(/\D/g,'')))no('휴대폰 번호를 다시 확인해 주세요.');const o={id:b.oid||b.id,nick:D.me,name:p.name,code:p.code,cost:p.cost,price,phone:b.phone.replace(/\D/g,''),status:'wait',err:'',at:Date.now(),review:'',published:0,mine:1,pid:p.id,...x};D.O.unshift(o);return o};
+  const sent=o=>{o.status='sent';o.phone=o.phone.slice(-4);o.err=''};
+  const acts={
+   signin(){D.signed=true},join(b){if(!/^[가-힣A-Za-z0-9_]{2,12}$/.test(b.nick))no('닉네임은 한글, 영문, 숫자, 밑줄로 2~12자까지 쓸 수 있어요.');D.me=b.nick;add(D.set.join,'가입 축하')},
+   attend(){if(D.did.att)no('오늘은 이미 출석했어요.');D.did.att=1;D.week++;add(D.set.att,'출석')},game(){if(!D.did.game){D.did.game=1;add(D.set.game,'간식게임 완료')}},
+   draw(){const w=n++%2===0;D.entries=[{id:'e'+n,round:D.R.id,won:+w,at:Date.now(),order:null}];D.R.total++;D.R.wins+=+w;if(!w)add(D.set.lose,'뽑기 참여')},again(){D.entries=[]},leave(){if(D.O.some(o=>o.mine&&'wait check'.includes(o.status)))no('준비 중인 교환권이 있어요. 발송이 끝난 뒤 탈퇴할 수 있어요.');Object.assign(D,{signed:false,me:null,points:0,week:0,did:{},ledger:[],entries:[]});D.O=D.O.filter(o=>!o.mine)},
+   claim(b){const e=D.entries.find(e=>e.id===b.id),o=order({...b,oid:newId()},prod(D.R.product),0);e.order=o.id},
+   buy(b){const p=prod(b.product);if(p.stock<1)no('지금은 품절이에요.');if(D.points<p.price)no('포인트가 모자라요.');order(b,p,p.price);p.stock--;add(-p.price,p.name+' 교환')},
+   review(b){const o=find(b.id);o.review=b.review;o.published=0},
+   'admin.approve'(){no('기프티쇼 비즈 키가 아직 등록되지 않았어요. 직접 보낸 뒤 “직접 보냈어요”를 눌러 주세요.')},'admin.done'(b){sent(find(b.id))},'admin.retry'(b){find(b.id).status='wait'},
+   'admin.reject'(b){const o=find(b.id);o.status='reject';o.phone=o.phone.slice(-4);if(o.mine&&o.price){add(o.price,o.name+' 취소 환급');prod(o.pid).stock++}},
+   'admin.product'(b){const v={name:b.name,brand:b.brand,kind:b.kind,code:b.code,cost:+b.cost,price:+b.price,stock:+b.stock,shown:+!!b.shown};b.id?Object.assign(prod(b.id),v):P.push({id:P.length+1,...v})},
+   'admin.pause'(b){D.R.paused=+b.pause},'admin.round'(b){if(!D.R.paused&&D.R.total<D.R.capacity)no('지금 회차를 먼저 멈춰 주세요.');D.old.unshift(D.R);D.R={id:b.id,product:+b.product,capacity:+b.capacity,prizes:+b.prizes,paused:0,total:0,wins:0};D.entries=[]},
+   'admin.grant'(b){if(b.nick===D.me){if(D.points+b.amt<0)no('가진 포인트보다 많이 뺄 수 없어요.');add(b.amt,b.why)}else D.M.find(m=>m.nick===b.nick).points+=b.amt},'admin.block'(b){const m=D.M.find(m=>m.nick===b.nick);if(m)m.blocked=+b.block},
+   'admin.moderate'(b){const o=find(b.id);if(b.publish&&!o.paid&&o.mine){o.paid=1;add(D.set.review,'후기 공개')}o.published=+b.publish},'admin.settings'(b){const{action,...s}=b;D.set=s}
+  };
+  return b=>{
+   if(b)acts[b.action](b);const r=x=>({...x,name:prod(x.product).name,kind:prod(x.product).kind}),members=[...(D.me?[{nick:D.me,points:D.points,got:D.O.filter(o=>o.mine&&o.status==='sent').length,blocked:0,at:T}]:[]),...D.M],{dayMax,auto,...rules}=D.set;
+   return structuredClone({signed:D.signed,admin:true,member:D.me&&{nick:D.me},rules,points:D.points,week:D.week,did:D.did,ledger:D.ledger,entries:D.entries,round:r(D.R),shop:P.filter(p=>p.shown).sort((a,b)=>a.price-b.price),orders:D.O.filter(o=>o.mine).map(o=>({...o,tel:o.phone.slice(-4)})),feed:D.O.filter(o=>o.published&&o.review),
+    A:{connected:false,settings:D.set,orders:D.O,products:P,members,rounds:[D.R,...D.old].map(r),sum:{members:members.length,owed:members.reduce((s,m)=>s+m.points,0),spent:D.O.filter(o=>o.status==='sent').reduce((s,o)=>s+o.cost,0),waiting:D.O.filter(o=>'wait check'.includes(o.status)).length}}});
+  };
+})();
+let S=null,busy=false,err='';
+const inAdmin=()=>location.hash==='#admin';
+async function api(body){
+  if(busy)return null;busy=true;err='';paint();
+  try{
+    if(!LIVE)S=demoApi(body);
+    else{
+      const r=await fetch('/api/slmam'+(inAdmin()?'?view=admin':''),body?{method:'POST',headers:{'Content-Type':'application/json','X-Slmam':'1'},body:JSON.stringify(body)}:{cache:'no-store'}),j=await r.json();
+      if(!r.ok)throw Error(j.error);S=j;
+    }
+    return S;
+  }catch(e){err=/[가-힣]/.test(e?.message||'')?e.message:'연결을 확인하고 다시 시도해 주세요.';return null}
+  finally{busy=false;paint()}
+}
+const mine=()=>S?.entries.find(e=>e.round===S.round?.id);
+const shut=()=>!S?.round||S.round.paused||S.round.total>=S.round.capacity;
+const orderOf=e=>S.orders.find(o=>o.id===e.order);
+const STATE={wait:'발송 준비 중',sending:'발송 준비 중',check:'발송 준비 중',sent:'발송 완료',reject:'취소됨'};
+const KIND={
+ '커피':['#ffe791','<path d="M22 34h48l-5 48H27z" fill="#fff"/><path d="M24 50h44l-2 18H26z" fill="#176d4c"/><path d="M18 24h56v10H18z" fill="#6d3b1c"/><path d="M26 15h40l4 9H22z" fill="#8a4a2c"/>'],
+ '편의점':['#c5e6f7','<path d="M14 38h64v42H14z" fill="#fff"/><path d="M10 20h72l4 18H6z" fill="#d9431f"/><path d="M22 20h12l-2 18H18zM46 20h12l2 18H46z" fill="#fff"/><path d="M22 48h22v20H22z" fill="#c5e6f7" stroke="#176d4c" stroke-width="3"/><path d="M52 48h18v32H52z" fill="#176d4c"/>'],
+ '빵':['#ffcfbf','<path d="M12 50c0-20 16-30 34-30s34 10 34 30c0 6-4 9-8 9v17H20V59c-4 0-8-3-8-9z" fill="#d99a55"/><path d="M21 50c0-13 11-21 25-21s25 8 25 21l-7 2v16H28V52z" fill="#ffe7c2"/>'],
+ '아이스크림':['#c4ead3','<path d="M30 46h32L46 86z" fill="#d99a55"/><circle cx="35" cy="38" r="16" fill="#ff9ebb"/><circle cx="57" cy="38" r="16" fill="#fff"/><circle cx="46" cy="24" r="16" fill="#8a4a2c"/>'],
+ '치킨':['#e3dbf7','<path d="M50 60L74 80" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="77" cy="76" r="6" fill="#fff"/><circle cx="71" cy="83" r="6" fill="#fff"/><path d="M58 62C44 74 16 66 14 42 12 22 32 10 48 18c18 8 24 30 10 44z" fill="#c9702c"/><path d="M24 40q2-12 14-14" stroke="#f0a765" stroke-width="5" fill="none" stroke-linecap="round"/>'],
+ '기타':['#ffe791','<path d="M18 42h56v38H18z" fill="#fff"/><path d="M13 30h66v14H13zM41 30h10v50H41z" fill="#d9431f"/>']};
+const kind=k=>KIND[k]||KIND['기타'],pic=k=>`<div class="pic" style="--c:${kind(k)[0]}"><svg viewBox="0 0 92 92" aria-hidden="true">${kind(k)[1]}</svg></div>`;
+function paint(){
+  const d=$('#draw'),r=S?.round;
+  $('#me').textContent=S?.member?won(S.points)+'P':S?.signed?'회원가입':'로그인';
+  if(!S){d.textContent=err?'다시 연결하기':'불러오는 중';d.disabled=!err;$('#seats').textContent=err;return}
+  d.disabled=busy||(shut()&&!mine());
+  d.textContent=mine()?'내 결과 보기':!r?'준비 중이에요':shut()?(r.paused?'잠시 쉬는 중이에요':'이번 회차 마감'):'캡슐 돌리기';
+  if(r){$('#prize').textContent=r.name;$('#left').textContent='당첨 '+(r.prizes-r.wins)+'개 남음';$('#seat').style.width=Math.max(2,r.total/r.capacity*100)+'%';
+   $('#seats').textContent='제'+r.id+'회 · '+won(r.capacity)+'자리 중 '+won(r.total)+'자리 참여 · 한 계정에 한 번'}
+  const R=S.rules,att=S.did.att;
+  $$('[data-dots]').forEach(e=>e.innerHTML=[1,2,3,4,5,6,7].map(i=>`<span class="${i<=S.week?'on':''}">${i<7?i+'일':'+'+won(R.streak)}</span>`).join(''));
+  $$('[data-attend]').forEach(b=>{b.disabled=busy||!!att;b.textContent=att?'오늘 출석 완료':`출석하고 ${won(R.att)}P 받기`});
+  $('#attT').textContent=S.week?S.week+'일 연속 출석 중':'7일 연속이면 보너스';
+  $('#pt').textContent=won(S.points)+'P';$('#ptmsg').textContent=S.member?S.member.nick+'님, 오늘도 고생 많았어요.':'로그인하면 가입 축하 '+won(R.join)+'P부터 시작해요.';
+  $('#shopmsg').textContent=`교환권은 휴대폰 문자로 보내드려요. 한 달에 ${R.monthMax}번까지 바꿀 수 있어요.`;
+  $('#goods').innerHTML=S.shop.map(p=>{const lack=p.price-S.points;return`<div class="good">${pic(p.kind)}<div><span class="fine">${esc(p.brand)}</span><b>${esc(p.name)}</b><strong>${won(p.price)}P</strong><button class="btn${S.member&&lack>0?' line':''}" type="button" data-buy="${p.id}" ${p.stock<1||S.member&&lack>0?'disabled':''}>${p.stock<1?'품절':S.member&&lack>0?won(lack)+'P 부족해요':'바꾸기'}</button></div></div>`}).join('')||'<p>교환 상품을 준비하고 있어요.</p>';
+  $('#ways').innerHTML=[['매일 출석',R.att],['7일 연속 출석',R.streak],['간식게임 하루 한 번',R.game],['뽑기에서 꽝',R.lose],['후기 공개',R.review]].filter(x=>x[1]).map(x=>`<li>${x[0]}<b>+${won(x[1])}P</b></li>`).join('');
+  $('#mybox').hidden=!S.member;
+  $('#myOrders').innerHTML=S.orders.map(o=>`<div class="ln"><div>${esc(o.name)}<small>${date(o.at)} · 번호 끝 ${esc(o.tel)}</small></div><div>${STATE[o.status]}${o.status==='sent'?`<br><button type="button" data-write="${esc(o.id)}">${o.review?'후기 고치기':'후기 쓰기'}</button>`:''}</div></div>`).join('')||'<p class="fine">아직 신청한 교환권이 없어요.</p>';
+  $('#myLedger').innerHTML=S.ledger.map(l=>`<div class="ln"><div>${esc(l.why)}<small>${date(l.at)}</small></div><div class="${l.amt>0?'plus':''}">${l.amt>0?'+':''}${won(l.amt)}P</div></div>`).join('')||'<p class="fine">아직 내역이 없어요.</p>';
+  $('#admlink').hidden=!S.admin;feed();adminPaint();
+}
+
+/* 대화창 */
+const dlg=$('#dlg');let cur=null,want='draw',buyId='';
+const giftSvg='<svg class="big" viewBox="0 0 120 110" aria-hidden="true"><path d="M60 38C4 38 30-10 60 34 90-10 116 38 60 38" fill="none" stroke="#d9431f" stroke-width="9"/><rect x="20" y="48" width="80" height="56" rx="9" fill="#ffd850"/><rect x="12" y="36" width="96" height="20" rx="6" fill="#ffe791"/><rect x="51" y="36" width="18" height="68" fill="#d9431f"/></svg>';
+const openSvg='<svg class="big" viewBox="0 0 120 110" aria-hidden="true"><path d="M18 62a42 42 0 0 0 84 0z" fill="#fffdf0" stroke="#17352a" stroke-opacity=".25" stroke-width="3"/><path d="M24 46A42 42 0 0 1 100 22Q66 44 24 46" fill="#4fb0dd"/><circle cx="48" cy="78" r="3.5"/><circle cx="72" cy="78" r="3.5"/><path d="M54 90q6-6 12 0" fill="none" stroke="#17352a" stroke-width="3" stroke-linecap="round"/></svg>';
+const phoneBox=()=>`<label for="phone">받을 휴대폰 번호</label><input type="text" id="phone" inputmode="numeric" autocomplete="tel" maxlength="13" required placeholder="010-0000-0000"><div class="box">번호는 교환권 발송에만 쓰고, 보내기 위해 기프티쇼 비즈(케이티알파)에 전달해요. 보낸 뒤에는 뒤 4자리만 남겨요.</div><label class="tick"><input type="checkbox" id="agree" required>위 내용에 동의해요</label>`;
+const again=()=>LIVE?'':'<button class="btn line" data-act="again">다시 돌려보기 (미리보기)</button>';
+const D={
+ rules:()=>`<h2 id="dt">참여 방법</h2><ol><li>인스타그램에서 슬맘생을 팔로우하고 이벤트 릴스에 좋아요를 눌러요.</li><li>로그인하고 닉네임을 만들어요.</li><li>두 가지를 체크하고 캡슐을 돌려요.</li><li>당첨되면 받을 번호를 적어요. 운영자가 확인한 뒤 문자로 보내드려요.</li></ol>${S?.round?`<div class="box">${won(S.round.capacity)}자리 중 ${won(S.round.prizes)}자리가 당첨이고, 남은 자리에서 무작위로 뽑아요.<br>${esc(S.round.name)} · 한 계정에 한 번 · 참여비 없음</div>`:''}<p class="fine">인스타그램 계정은 조회하지 않아요. Instagram이 후원하거나 운영하는 이벤트가 아니에요.</p><button class="btn" data-act="close">확인했어요</button>`,
+ login:()=>`<h2 id="dt">로그인하고 시작하기</h2><p>포인트와 뽑기 기록을 지키려면 로그인이 필요해요. 처음 한 번만 닉네임을 만들면 돼요.</p>${LIVE?`<a class="btn" style="background:#fee500;color:#191919" href="/login?to=${want}">카카오로 로그인</a>`:'<button class="btn" data-act="signin">로그인 (미리보기)</button>'}<button class="btn line" data-act="close">조금 더 둘러볼게요</button>`,
+ join:()=>`<h2 id="dt">닉네임 만들기</h2><form id="fj"><label for="nick">닉네임</label><input type="text" id="nick" maxlength="12" minlength="2" required placeholder="예) 초록맘" autocomplete="off"><p class="fine">한글, 영문, 숫자, 밑줄로 2~12자. 실명과 연락처는 적지 마세요.</p><div class="box">중복 참여를 막고 포인트를 관리하기 위해 계정 식별자, 닉네임, 참여·포인트 기록을 저장해요. 공개된 후기는 닉네임과 함께 보여요. 탈퇴하면 지우고, 반복 가입을 막기 위해 알아볼 수 없게 바꾼 값만 30일 보관해요.</div><label class="tick"><input type="checkbox" id="agree" required>회원 정보 저장에 동의해요</label><button class="btn">가입하고 ${won(S.rules.join)}P 받기</button></form>`,
+ draw:()=>`<h2 id="dt">돌리기 전에 확인해요</h2><p>제${S.round.id}회 뽑기는 한 번만 참여할 수 있어요.</p><form id="fd"><label class="tick"><input type="checkbox" id="fol" required>슬맘생을 팔로우했어요</label><label class="tick"><input type="checkbox" id="lik" required>이벤트 릴스에 좋아요를 눌렀어요</label><button class="btn">캡슐 돌리기</button></form>`,
+ result:e=>{const o=orderOf(e);return e.won?o?`<h2 id="dt">${o.status==='sent'?'교환권을 보냈어요':o.status==='reject'?'신청이 취소됐어요':'신청을 받았어요'}</h2>${giftSvg}<p>${esc(o.name)} · 번호 끝 ${esc(o.tel)}</p><p class="fine">${o.status==='reject'?'궁금한 점은 네이버 카페로 문의해 주세요.':'운영자가 확인하고 문자로 보내드려요.'}</p><button class="btn" data-act="shop">내 교환권 보기</button><button class="btn line" data-act="comment">릴스 댓글 문구 복사</button>${again()}`
+   :`<h2 id="dt">캡슐 당첨!</h2>${giftSvg}<p><b>${esc(S.round.name)}</b>이 나왔어요. 받을 번호를 적어 주세요.</p><form id="fc" data-id="${esc(e.id)}">${phoneBox()}<button class="btn">교환권 받기</button></form>${again()}`
+  :`<h2 id="dt">이번엔 꽝이에요</h2>${openSvg}<p>대신 ${won(S.rules.lose)}P를 넣어드렸어요. 모은 포인트는 교환권으로 바꿀 수 있어요.</p><button class="btn" data-act="shop">포인트샵 가기</button><button class="btn line" data-act="game">간식게임 한 판</button>${again()}`},
+ buy:id=>{const p=S.shop.find(p=>p.id===id);return`<h2 id="dt">${esc(p.name)}</h2><p>${won(p.price)}P를 쓰고 ${won(S.points-p.price)}P가 남아요.</p><form id="fb" data-id="${p.id}">${phoneBox()}<button class="btn">${won(p.price)}P로 바꾸기</button></form><p class="fine" style="margin-top:10px">교환권은 유효기간을 늘리거나 환불할 수 없어요. 받은 문자의 날짜를 꼭 확인해 주세요.</p>`},
+ bought:()=>`<h2 id="dt">신청을 받았어요</h2>${giftSvg}<p>운영자가 확인하고 문자로 보내드려요. 진행 상태는 내 교환권에서 볼 수 있어요.</p><button class="btn" data-act="close">확인했어요</button>`,
+ account:()=>`<h2 id="dt">${esc(S.member.nick)}님</h2><p class="jua" style="font-size:40px;color:var(--orange)">${won(S.points)}P</p><button class="btn" data-act="shop">포인트샵과 내 교환권</button>${S.admin?'<button class="btn line" data-act="admin">관리자 페이지</button>':''}${LIVE?'<a class="btn line" href="/logout">로그아웃</a>':''}<p style="text-align:center;margin-top:14px"><button type="button" data-act="leave" style="border:0;background:none;text-decoration:underline;color:var(--soft);min-height:44px">회원 탈퇴</button></p>`,
+ review:o=>`<h2 id="dt">한 줄 후기</h2><form id="fr" data-id="${esc(o.id)}"><textarea id="rtext" rows="4" maxlength="180" required aria-label="후기" placeholder="오늘의 휴식은 어땠나요?">${esc(o.review)}</textarea><p class="fine">실명이나 연락처는 남기지 마세요. 운영자가 확인해 공개하면 ${won(S.rules.review)}P를 드려요.</p><button class="btn">후기 저장</button>${o.review?`<button class="btn line" type="button" data-act="wipe" data-id="${esc(o.id)}">후기 삭제</button>`:''}</form>`,
+ ask:q=>`<h2 id="dt">${esc(q.t)}</h2><p>${esc(q.d)}</p>${q.input?`<label for="askin" style="display:block;margin-top:12px">${esc(q.input)}</label><input type="text" id="askin" maxlength="40">`:''}<button class="btn" data-act="askok">${esc(q.ok)}</button><button class="btn line" data-act="close">그만두기</button>`
+};
+function show(k,arg){cur=[k,arg];$('#dbody').innerHTML=D[k](arg)+'<p class="err" role="alert"></p>';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+const hide=()=>dlg.open&&dlg.close(),failed=()=>{const e=$('#dbody .err');if(e)e.textContent=err};
+function flow(){
+  if(!S)return api();
+  if(!S.signed)return show('login');if(!S.member)return show('join');
+  if(want==='draw'){const e=mine();if(e)return show('result',e);if(!shut())return show('draw')}
+  if(want.startsWith('buy')){const p=S.shop.find(p=>p.id===+want.slice(3));if(p&&p.stock>0&&p.price<=S.points){buyId=newId();return show('buy',p.id)}}
+  hide();if(want==='attend'&&!S.did.att)return api({action:'attend'});if(want==='account')show('account');
+}
+const start=w=>{if(!busy){want=w;flow()}};
+$('#draw').onclick=()=>start('draw');$('#me').onclick=()=>start('account');
+dlg.addEventListener('click',async ev=>{
+  if(ev.target===dlg)return hide();
+  const b=ev.target.closest('[data-act]');if(!b||busy)return;const a=b.dataset.act;
+  if(a==='close')hide();
+  if(a==='signin'){await api({action:'signin'});flow()}
+  if('game shop admin'.split(' ').includes(a)){hide();location.hash=a}
+  if(a==='again'){await api({action:'again'});hide();location.hash='home';$('#machine').scrollIntoView({block:'center'})}
+  if(a==='wipe'){await api({action:'review',id:b.dataset.id,review:''})?hide():failed()}
+  if(a==='comment')copy('오늘 슬맘생에서 행운 캡슐을 뽑았어요',b);
+  if(a==='leave')show('ask',{t:'탈퇴할까요?',d:`모은 ${won(S.points)}P와 참여 기록이 지워지고 되돌릴 수 없어요. 30일 동안은 다시 가입할 수 없어요.`,ok:'탈퇴하기',body:()=>({action:'leave'}),then:()=>{if(LIVE)location.href='/logout'}});
+  if(a==='askok'){const then=cur[1].then;await api(cur[1].body($('#askin')?.value.trim()||''))?(hide(),then?.()):failed()}
+});
+dlg.addEventListener('submit',async ev=>{
+  ev.preventDefault();if(busy)return;const f=ev.target,id=f.dataset.id;
+  if(f.id==='fj'){await api({action:'join',nick:$('#nick').value.trim(),agree:$('#agree').checked})?flow():failed()}
+  if(f.id==='fc'){await api({action:'claim',id,phone:$('#phone').value,agree:$('#agree').checked})?show('result',S.entries.find(e=>e.id===id)):failed()}
+  if(f.id==='fb'){await api({action:'buy',id:buyId,product:+id,phone:$('#phone').value,agree:$('#agree').checked})?show('bought'):failed()}
+  if(f.id==='fr'){await api({action:'review',id,review:$('#rtext').value.trim()})?hide():failed()}
+  if(f.id==='fd'){
+    const body={action:'draw',round:S.round.id,follow:$('#fol').checked,like:$('#lik').checked};
+    hide();const m=$('#machine');m.scrollIntoView({block:'center'});m.classList.add('spin');
+    const [ok]=await Promise.all([api(body),new Promise(r=>setTimeout(r,1500))]);
+    m.classList.remove('spin');ok&&mine()?show('result',mine()):$('#seats').textContent=err;
+  }
+});
+document.addEventListener('click',e=>{const t=s=>e.target.closest(s);let b;
+  if(b=t('[data-open]')){e.preventDefault();show(b.dataset.open)}
+  if(b=t('[data-buy]'))start('buy'+b.dataset.buy);
+  if(t('[data-attend]'))start('attend');
+  if(b=t('[data-write]'))show('review',S.orders.find(o=>o.id===b.dataset.write));
+});
+async function copy(t,b){const was=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='복사했어요'}catch{b.textContent='길게 눌러 복사해 주세요'}setTimeout(()=>b.textContent=was,1800)}
+function feed(){
+  $('#feed').innerHTML=S.feed.map(e=>`<div class="say"><b>${esc(e.nick)} · ${esc(e.name)}</b><p>${esc(e.review)}</p></div>`).join('')
+   ||`<div class="empty">${giftSvg}<h2>첫 후기를 기다리고 있어요</h2><p class="sub">교환권을 받은 뒤 한 줄을 남길 수 있어요.</p><a class="btn" href="#home">캡슐 돌리러 가기</a></div>`;
+}
+
+/* 관리자 ---------------------------------------------------------------- */
+let tab=0,edit=null,query='';
+const TABS=['교환권 발송','상품','뽑기 회차','회원·포인트','후기','설정'];
+const fld=(id,label,v='',x='type="number" min="0" inputmode="numeric"')=>`<label for="${id}">${label}<input id="${id}" ${x} value="${esc(v)}" required></label>`;
+const pills={wait:['w','대기'],sending:['w','보내는 중'],check:['c','확인 필요'],sent:['','발송 완료'],reject:['','취소']};
+function adminPaint(force){
+  const box=$('#adm');if(!inAdmin())return;
+  if(!S?.admin||!S.A){box.innerHTML=S?.admin?'<p>불러오는 중이에요.</p>':'<h1>관리자 페이지</h1><p class="sub">관리자 계정으로 로그인해야 볼 수 있어요.</p>'+(S?.uid?`<p>내 계정 번호: <b>${esc(S.uid)}</b></p>`:'');return}
+  const A=S.A,s=A.sum,keep=!force&&box.contains(document.activeElement)&&document.activeElement.id==='aq';
+  const btn=(a,id,t,go='')=>`<button type="button" class="sb ${go}" data-adm="${a}" data-id="${esc(id)}">${t}</button>`;
+  const views=[
+   ()=>A.orders.map(o=>{const p=pills[o.status];return`<div class="job"><div><b>${esc(o.name)}</b><span class="pill ${p[0]}">${p[1]}</span><p>${esc(o.nick)} · ${o.price?won(o.price)+'P 교환':'뽑기 당첨'} · 구매가 ${won(o.cost)}원 · ${date(o.at)}<br>받는 번호 ${o.phone.length>4?esc(o.phone.replace(/^(\d{3})(\d+)(\d{4})$/,'$1-$2-$3')):'끝 '+esc(o.phone)}</p>${o.err?`<p class="bad">${esc(o.err)}</p>`:''}</div><div class="acts">${o.status==='wait'?btn('approve',o.id,'기프티쇼로 보내기','go')+btn('done',o.id,'직접 보냈어요')+btn('reject',o.id,'취소'):o.status==='check'?btn('done',o.id,'발송된 걸 확인했어요','go')+btn('retry',o.id,'안 나갔어요, 다시 대기')+btn('reject',o.id,'취소'):''}</div></div>`}).join('')||'<p>아직 신청이 없어요.</p>',
+   ()=>{const p=A.products.find(p=>p.id===edit)||{};return`<form class="box2" id="ap"><h2>${p.id?'상품 고치기':'새 상품 넣기'}</h2><div class="fields">${fld('p_name','상품 이름',p.name,'type="text" maxlength="40"')}${fld('p_brand','브랜드',p.brand,'type="text" maxlength="20"')}<label for="p_kind">그림<select id="p_kind">${Object.keys(KIND).map(k=>`<option${k===p.kind?' selected':''}>${k}</option>`).join('')}</select></label>${fld('p_code','기프티쇼 상품코드',p.code,'type="text" maxlength="30" placeholder="G000…"').replace(' required','')}${fld('p_cost','구매가 (원)',p.cost)}${fld('p_price','포인트 가격 (P)',p.price)}${fld('p_stock','남은 수량',p.stock)}<label class="tick"><input type="checkbox" id="p_shown" ${p.id&&!p.shown?'':'checked'}>포인트샵에 보이기</label><button class="btn">${p.id?'저장':'넣기'}</button>${p.id?'<button type="button" class="btn line" data-adm="noedit">그만두기</button>':''}</div></form>`+A.products.map(p=>`<div class="job"><div><b>${esc(p.name)}</b>${p.shown?'':'<span class="pill">숨김</span>'}${p.code?'':'<span class="pill c">상품코드 없음</span>'}<p>${esc(p.brand)} · 구매가 ${won(p.cost)}원 · ${won(p.price)}P · ${won(p.stock)}개 남음</p></div><div class="acts">${btn('edit',p.id,'고치기')}</div></div>`).join('')},
+   ()=>{const r=S.round,open=r&&!r.paused&&r.total<r.capacity;return`${r?`<div class="box2"><h2>제${r.id}회 ${r.total>=r.capacity?'마감':r.paused?'멈춤':'진행 중'}</h2><p>${esc(r.name)} · ${won(r.total)} / ${won(r.capacity)}자리 참여 · 당첨 ${r.wins} / ${r.prizes}</p>${r.total<r.capacity?`<p style="margin-top:12px">${btn(r.paused?'resume':'pause',r.id,r.paused?'다시 열기':'회차 멈추기',r.paused?'go':'')}</p>`:''}</div>`:''}<form class="box2" id="ar"><h2>제${(r?.id||0)+1}회 열기</h2>${open?'<p>지금 회차를 멈추거나 마감되면 새로 열 수 있어요.</p>':A.products.length?`<div class="fields"><label for="r_p">경품<select id="r_p">${A.products.map(p=>`<option value="${p.id}">${esc(p.name)} (${won(p.cost)}원)</option>`).join('')}</select></label>${fld('r_c','참여 자리',100)}${fld('r_w','당첨 수',10)}<button class="btn">새 회차 열기</button></div><p class="fine" id="r_sum" style="margin-top:12px"></p>`:'<p>상품을 먼저 넣어 주세요.</p>'}</form>`+A.rounds.map(r=>`<div class="job"><div><b>제${r.id}회 ${esc(r.name)}</b><p>참여 ${won(r.total)} / ${won(r.capacity)} · 당첨 ${r.wins} / ${r.prizes}</p></div></div>`).join('')},
+   ()=>`<input id="aq" type="search" aria-label="닉네임 찾기" placeholder="닉네임 찾기" value="${esc(query)}"><div id="mem">${memList()}</div>`,
+   ()=>A.orders.filter(o=>o.review).map(o=>`<div class="job"><div><b>${esc(o.nick)}</b><span class="pill ${o.published?'':'w'}">${o.published?'공개 중':'확인 전'}</span><p>${esc(o.review)}</p></div><div class="acts">${o.published?btn('hidereview',o.id,'숨기기'):btn('publish',o.id,'공개하고 포인트 주기','go')}</div></div>`).join('')||'<p>아직 후기가 없어요.</p>',
+   ()=>{const t=A.settings;return`<form id="as"><div class="box2"><h2>적립 포인트</h2><div class="fields">${fld('s_join','가입',t.join)}${fld('s_att','하루 출석',t.att)}${fld('s_streak','7일 연속 보너스',t.streak)}${fld('s_game','간식게임 하루 1번',t.game)}${fld('s_lose','뽑기 꽝',t.lose)}${fld('s_review','후기 공개',t.review)}</div><p id="s_sum" style="margin-top:14px;font-weight:700"></p></div><div class="box2"><h2>지출 한도</h2><div class="fields">${fld('s_dayMax','하루 발송 한도 (원)',t.dayMax)}${fld('s_monthMax','회원당 한 달 교환 수',t.monthMax)}<label class="tick"><input type="checkbox" id="s_auto" ${t.auto?'checked':''}>승인 없이 바로 발송</label></div><p class="fine" style="margin-top:12px">처음에는 꺼 두고 신청을 하나씩 확인해 보세요. 켜면 하루 한도 안에서 자동으로 나가요.</p></div><button class="btn">설정 저장</button></form>`}
+  ];
+  if(!keep)box.innerHTML=`<h1>관리자 페이지</h1><div class="sum"><div class="${s.waiting?'hot':''}">처리할 발송<b>${won(s.waiting)}건</b></div><div>이번 달 발송 금액<b>${won(s.spent)}원</b></div><div>회원이 가진 포인트<b>${won(s.owed)}P</b></div><div>전체 회원<b>${won(s.members)}명</b></div></div>${A.connected?'':'<p class="warn">기프티쇼 비즈가 아직 연결되지 않았어요. 그동안은 기프티쇼 비즈 사이트에서 직접 보내고 “직접 보냈어요”를 누르면 돼요.</p>'}${LIVE?'':'<p class="fine" style="margin-bottom:12px">미리보기용 예시 회원과 신청이 들어 있어요.</p>'}<div class="atabs">${TABS.map((t,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===tab}">${t}</button>`).join('')}</div><p class="err" role="alert" id="aerr" style="margin:0 0 12px">${esc(err)}</p>${views[tab]()}`;
+  calc();
+}
+const memList=()=>S.A.members.filter(m=>m.nick.toLowerCase().includes(query.toLowerCase())).map(m=>`<div class="job"><div><b>${esc(m.nick)}</b>${m.blocked?'<span class="pill c">이용 멈춤</span>':''}<p>${won(m.points)}P · 교환권 ${won(m.got)}개 받음 · ${date(m.at)} 가입</p></div><div class="acts"><button type="button" class="sb" data-adm="grant" data-id="${esc(m.nick)}">포인트 조정</button><button type="button" class="sb" data-adm="${m.blocked?'unblock':'block'}" data-id="${esc(m.nick)}">${m.blocked?'다시 허용':'이용 멈춤'}</button></div></div>`).join('')||'<p>찾는 회원이 없어요.</p>';
+const num=id=>Number($('#'+id).value);
+function calc(){
+  if($('#s_sum'))$('#s_sum').textContent=`매일 출석하고 게임하는 회원 한 명이 30일 동안 최대 ${won(num('s_att')*30+num('s_game')*30+num('s_streak')*4)}P를 모아요.`;
+  if($('#r_sum')){const p=S.A.products.find(p=>p.id===num('r_p'));$('#r_sum').textContent=`당첨 확률 ${(num('r_w')/num('r_c')*100||0).toFixed(1)}% · 경품 예산 ${won(p.cost*num('r_w'))}원`}
+}
+$('#adm').addEventListener('input',e=>{if(e.target.id==='aq'){query=e.target.value;$('#mem').innerHTML=memList()}else calc()});
+$('#adm').addEventListener('click',e=>{
+  let b=e.target.closest('[data-tab]');if(b){tab=+b.dataset.tab;edit=null;err='';adminPaint(true);return}
+  b=e.target.closest('[data-adm]');if(!b||busy)return;const a=b.dataset.adm,id=b.dataset.id,o=S.A.orders.find(o=>o.id===id),act=(n,x)=>api({action:'admin.'+n,...x});
+  if(a==='edit'){edit=+id;adminPaint(true);$('#p_name').focus()}if(a==='noedit'){edit=null;adminPaint(true)}
+  if(a==='approve')show('ask',{t:'교환권을 보낼까요?',d:`${o.nick}님에게 ${o.name}을 보내요. 비즈머니에서 약 ${won(o.cost)}원이 나가요.`,ok:'보내기',body:()=>({action:'admin.approve',id})});
+  if(a==='done')show('ask',{t:'발송 완료로 바꿀까요?',d:'회원에게 발송 완료로 보이고, 전화번호는 뒤 4자리만 남아요.',ok:'발송 완료로 바꾸기',body:()=>({action:'admin.done',id})});
+  if(a==='retry')show('ask',{t:'다시 대기로 돌릴까요?',d:'기프티쇼 비즈 발송내역에 이 건이 없는지 먼저 확인해 주세요. 이미 나갔다면 두 번 나갈 수 있어요.',ok:'확인했어요, 대기로 돌리기',body:()=>({action:'admin.retry',id})});
+  if(a==='reject')show('ask',{t:'신청을 취소할까요?',d:o.price?`${won(o.price)}P를 회원에게 돌려줘요. 이미 문자가 나갔다면 취소하지 마세요.`:'당첨자가 교환권을 받지 못하게 돼요. 이미 문자가 나갔다면 취소하지 마세요.',input:'취소 이유 (관리자만 봐요)',ok:'신청 취소',body:why=>({action:'admin.reject',id,why})});
+  if(a==='pause'||a==='resume')act('pause',{pause:a==='pause'});
+  if(a==='block'||a==='unblock')act('block',{nick:id,block:a==='block'});
+  if(a==='publish'||a==='hidereview')act('moderate',{id,publish:a==='publish',review:o.review});
+  if(a==='grant'){const gid=newId();show('ask',{t:id+'님 포인트 조정',d:'더할 때는 100, 뺄 때는 -100처럼 적고 한 칸 띄운 뒤 이유를 적어 주세요. 이유는 회원에게도 보여요.',input:'예) 100 카페 이벤트 참여',ok:'적용하기',body:v=>{const m=v.match(/^([+-]?\d+)\s+(.+)$/)||['',0,''];return{action:'admin.grant',nick:id,amt:+m[1],why:m[2],id:gid}}})}
+});
+$('#adm').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;const v=k=>$('#'+k).value.trim();let b;
+  if(e.target.id==='ap')b={action:'admin.product',id:edit||undefined,name:v('p_name'),brand:v('p_brand'),kind:v('p_kind'),code:v('p_code'),cost:num('p_cost'),price:num('p_price'),stock:num('p_stock'),shown:$('#p_shown').checked};
+  if(e.target.id==='ar')b={action:'admin.round',id:(S.round?.id||0)+1,product:num('r_p'),capacity:num('r_c'),prizes:num('r_w')};
+  if(e.target.id==='as'){b={action:'admin.settings',auto:+$('#s_auto').checked};for(const k of['join','att','streak','game','lose','review','dayMax','monthMax'])b[k]=num('s_'+k)}
+  if(b&&await api(b)){edit=null;adminPaint(true);const x=$('#aerr');x.textContent='저장했어요.';x.style.color='var(--green)'}
+});
+
+/* 우리동네 데이터 -------------------------------------------------------
+   아래는 2026-12-31 사본. 실제 주소에서는 우리동네 사이트의 data.js, live-data.js 를 불러와 바꿔 끼운다. */
+const TOWN='https://slmamsaeng.github.io/slmamsaeng/',M='https://museum.seoul.go.kr/',B='https://www.busan.go.kr/bschild/dnol/view.nm?menuCd=8&olSkey=DNOL0000000000';
+let rows=[
+["a","서울","노원구","조각조각 가족이야기 엮기","문화·역사","무료","초등학생 동반 가족","2027.01.13–01.22","12.17–2027.01.07","",M+"sulm/board/NR_boardView.do?bbsCd=1005&seq=20261208111526743","2026-12-17","2027-01-07"],
+["b","서울","종로구","각자성석을 찾아라","문화·역사","무료","예비 초등 4~6학년","2027.01.06–02.03 (화·수)","12.07–12.23 16시","",M+"scwm/board/NR_boardView.do?bbsCd=1005&seq=20261202112617037","2026-12-07","2026-12-23"],
+["c","인천","연수구","2027 겨울방학 독서교실","도서관·독서","비용 확인","예비 초등 1~5학년","2027.01.12–01.15","2026.12.22부터 선착순","","https://www.yeonsu.go.kr/etc/bbs/SearchView.asp?bbs_code=board_1&seq=120683","2026-12-22",""],
+["d","경북","구미시","구미어린이과학체험관","과학·체험","비용 확인","기관 안내 확인","회차별 운영","온라인 예약","","https://www.gumi.go.kr/portal/board/post/view.do?bcIdx=1&idx=845302&mid=0401020000","",""],
+["e","서울","용산구","국립중앙박물관 어린이박물관","문화·역사","무료","어린이·보호자","09:30–17:20 회차별","관람일 14일 전부터","","https://vcm.museum.go.kr/MUSEUM/contents/M0104010000.do?act=intro&schM=child","",""],
+["f","부산","해운대구","영화의전당 들락날락","놀이·문화","무료","기관 안내 확인","화–일 10:00–17:30","사전예약·현장 이용","",B+"039","",""],
+["g","부산","기장군","안데르센 이야기관","놀이·문화","무료","기관 안내 확인","화–일 회차별","매월 셋째 주 화요일 9시 예약","",B+"181","",""],
+["h","부산","사상구","나르며 들락날락","놀이·문화","비용 확인","기관 안내 확인","화–토 운영","사상구 통합예약","",B+"215","",""],
+["i","강원","춘천시","국립춘천박물관 어린이박물관","문화·역사","무료","어린이·보호자","화–일 09:30–17:30","가족 예약 불필요","","https://chuncheon.museum.go.kr/child/sub02_01.do","",""],
+["j","강원","춘천시","아장아장 박물관 첫걸음","놀이·문화","무료","0~7세·인솔자","화–일 10:00–17:00","가족 예약 불필요","","https://chuncheon.museum.go.kr/child/sub05_01.do","",""],
+["k","제주","제주시","국립제주박물관 어린이박물관","문화·역사","무료","주 대상 6~10세","화–일 09:30–18:00","사전예약 불필요","","https://jeju.museum.go.kr/html/kr/sub06/sub06_0603.html","",""],
+["l","경기","과천시","국립과천과학관 상설전시","과학·체험","유료·감면 확인","어린이·가족","운영일 공식 안내 확인","상설전시 사전예약 불필요","","https://smart.sciencecenter.go.kr/gcsci/info/info_fee.php","",""]];
+const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
+const tone={'문화·역사':'#ffe791','과학·체험':'#c5e6f7','도서관·독서':'#ffcfbf','놀이·문화':'#c4ead3'};
+const days=d=>Math.round((Date.parse(d)-Date.parse(today))/864e5);
+function when(e){
+  if(e[12]){const n=days(e[12]);if(n<0)return[3,'마감','접수 종료'];if(!e[11]||today>=e[11])return[0,n?'D-'+n:'오늘','접수 마감',n<=14]}
+  if(e[11])return today<e[11]?[1,'예정','접수 전']:[1,'기간','한정 모집'];
+  return[2,'상설','일정 확인'];
+}
+const sorted=l=>l.map(e=>[e,when(e)]).sort((a,b)=>a[1][0]-b[1][0]||String(a[0][12]||'9').localeCompare(b[0][12]||'9'));
+const trip=([e,w])=>`<a class="trip${w[0]===3?' shut':''}" href="${/^https?:/.test(e[10])?esc(e[10]):'#town'}" target="_blank" rel="noopener"><div class="stub${w[3]?' hot':''}" style="--c:${tone[e[4]]||'#e3dbf7'}"><b>${w[1]}</b>${w[2]}</div><div><p class="where">${esc(e[1])} ${esc(e[2])} · ${esc(e[5])}</p><h3>${esc(e[3])}</h3><p>대상 ${esc(e[6])}<br>일정 ${esc(e[7])}<br>신청 ${esc(e[8])}</p></div></a>`;
+let region=store.get('slmam-region')||'';
+function town(){
+  const n={};rows.forEach(e=>n[e[1]]=(n[e[1]]||0)+1);if(region&&!n[region])region='';
+  $$('[data-chips]').forEach(c=>c.innerHTML=[['','전국',rows.length],...Object.entries(n).map(([k,v])=>[k,k,v])].map(([v,t,c])=>`<button type="button" data-r="${esc(v)}" aria-pressed="${v===region}">${esc(t)}<span>${c}</span></button>`).join(''));
+  const here=rows.filter(e=>!region||e[1]===region||e[1]==='전국'),q=$('#q').value.trim().toLowerCase();
+  $('#homeTrips').innerHTML=sorted(here).filter(x=>x[1][0]<3).slice(0,4).map(trip).join('');
+  const l=sorted(here.filter(e=>(!$('#free').checked||e[5]==='무료')&&(!q||e.slice(1,10).join(' ').toLowerCase().includes(q))));
+  $('#count').textContent=(region||'전국')+' '+l.length+'건 · 신청 전 공식 안내에서 일정이 바뀌지 않았는지 확인해 주세요.';
+  $('#trips').innerHTML=l.map(trip).join('')||'<div class="none">조건에 맞는 체험이 아직 없어요. 검색어를 지우거나 다른 지역을 골라보세요.</div>';
+  $('#townlink').href=TOWN+(region?'?region='+encodeURIComponent(region):'')+'#find';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){const v=b.dataset.r,box=b.parentNode,x=box.scrollLeft;region=v;store.set('slmam-region',v);town();box.scrollLeft=x;[...box.children].find(c=>c.dataset.r===v)?.focus({preventScroll:true})}});
+$('#q').oninput=town;$('#free').onchange=town;
+const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+if(LIVE)(async()=>{try{await load(TOWN+'data.js');await load(TOWN+'live-data.js').catch(()=>{});
+  const a=[...(typeof experiences!=='undefined'?experiences:[]),...(typeof liveExperiences!=='undefined'?liveExperiences:[])].filter(Array.isArray);if(a.length){rows=a;town()}}catch{}})();
+
+/* 육아정보 */
+const INFO=[
+{id:'handover',tag:'함께 육아',c:'#ffe791',t:'육아 교대할 때 나눌 세 마디',d:'“아까 몇 시에 먹었지?” 외출한 지 10분 만에 오는 전화를 줄여 줄 가족용 메모예요.',s:[
+['마지막으로 한 일부터 알려주세요','“조금 전에 일어났어”라고 하면 전화를 받았을 때는 그게 언제인지 다시 계산하게 돼요. 마지막 수유와 낮잠이 끝난 시각을 적어두면 교대한 사람도 상황을 짐작하기 쉬워요. 시간은 기록으로만 쓰고 아이가 지금 어떤 신호를 보내는지도 살펴봐요.'],
+['물건은 쓰는 순서대로 놓아보세요','기저귀 가는 자리에서 한번 앉아보세요. 물티슈, 새 기저귀, 갈아입힐 옷까지 차례로 꺼낼 수 있나요? 가족마다 다른 물건 이름을 외우기보다 자주 쓰는 물건을 한 바구니에 모아두면 찾기가 쉬워요.'],
+['쉬는 사람이 언제 돌아올지 정해요','막연히 “잠깐만 봐 줘”라고 말하면 한쪽은 언제까지인지 모르고, 다른 쪽은 계속 시계를 보게 돼요. 돌아올 시간과 연락할 상황을 함께 정해 보세요. 다음번에 누가 쉴지도 미리 정하면 더 좋고요.']],
+m:'마지막 수유  __시 __분\n낮잠에서 깬 때  __시 __분\n마지막 기저귀 교체  __시 __분\n여벌 옷과 기저귀 위치  ____\n다시 교대할 시간  __시 __분',e:'교대가 끝나면 새로 알아낸 것도 한마디 남겨보세요. “오늘은 그 노래를 불러주니까 방긋 웃더라.” 우리 집만의 육아 팁이 하나씩 쌓일 거예요.'},
+{id:'day-out',tag:'외출 준비',c:'#ffcfbf',t:'외출 가방, 꺼내는 순서로 싸기',d:'물티슈 한 장 꺼내려고 가방을 다 비운 적 있나요? 짧은 외출에 맞춰 짐을 세 구역으로 나눠봐요.',s:[
+['가방 바깥에는 한 손으로 꺼낼 것','한 손에 아이를 안고 가방을 열어보세요. 지퍼를 한 번만 열면 닿는 자리에 손수건과 물티슈를 넣어요. 차 열쇠와 교통카드는 별도 주머니에 두면 손수건을 꺼낼 때 같이 떨어지지 않아요.'],
+['가운데에는 한 번에 가져갈 것','기저귀 한 번 갈 때 필요한 물건을 작은 파우치에 모아보세요. 여벌 옷은 위아래를 한 벌로 말아서 양말과 함께 넣어요. 옷을 갈아입힌 뒤 입었던 옷을 담을 빈 주머니도 챙겨요.'],
+['집에 오자마자 비울 것','현관에서 사용한 손수건과 옷을 꺼내고, 쓴 만큼만 다시 넣어요. 오늘 한 번도 꺼내지 않은 물건은 다음 외출이 비슷한 길이라면 빼도 될지 살펴보세요.']],
+m:'바로 꺼낼 것  손수건, 물티슈\n기저귀 파우치  기저귀, 교체 매트\n옷 파우치  여벌 한 벌, 양말, 빈 주머니\n나가기 직전  휴대폰, 열쇠, 오늘 더 필요한 것',e:'다른 가족이 가방을 멜 때도 “앞주머니에는 닦을 것, 노란 주머니에는 갈아입힐 것”이라고 한마디면 충분해요.'},
+{id:'weekend',tag:'주말 체험',c:'#c5e6f7',t:'아이와 갈 체험, 예약 전 확인할 것',d:'같은 어린이 체험도 나이 기준과 보호자 예약 방식이 달라요. 결제 전에 공지에서 찾을 항목을 모았어요.',s:[
+['나이와 인원 기준을 따로 확인해요','먼저 대상 연령을 출생 연도로 보는지, 이용일의 개월 수로 보는지 찾아봐요. 형제자매가 함께 가면 어린 동생도 입장이 가능한지, 체험하지 않는 보호자도 인원에 포함되는지 확인해요.'],
+['시작 시각에서 거꾸로 계산해요','오전 11시 시작이라도 10분 전에 접수를 마쳐야 할 수 있어요. 주차장에서 체험실까지 걷는 시간과 화장실에 다녀올 시간까지 빼면 몇 시에 집을 나서야 할지 보여요.'],
+['취소 마감도 달력에 적어요','예약 완료 화면에서 날짜와 회차, 지점 이름을 다시 확인해요. 일정이 자주 바뀌는 집이라면 취소가 가능한 마지막 시각보다 조금 앞서 알림을 걸어두세요.']],
+m:'장소와 회차  ____\n참여 가능한 연령  ____\n예약 인원  어린이 __명 / 보호자 __명\n집에서 출발  __시 __분\n취소 마감  __일 __시\n예약 확인 링크  ____',e:'조부모님이 대신 가신다면 예약자와 방문자가 달라도 되는지 확인하고, 현장에서 필요한 예약 번호도 미리 공유해요.'},
+{id:'play',tag:'집에서 놀기',c:'#c4ead3',t:'장난감 없이 하는 우리 집 색깔 탐정',d:'저녁 준비 전 10분, 방 안에 있는 물건을 그대로 두고 번갈아 단서를 내며 놀아보세요.',s:[
+['눈앞에 보이는 물건 하나를 정해요','“엄마 눈에 노란색이 보여. 뭘까?” 아이가 노란 쿠션을 가리키면 “맞아, 쿠션도 노랗네!” 하고 받아주세요. 정해둔 물건과 달라도 같은 색을 찾았다면 다음 단서로 넘어가요.'],
+['어려우면 선택지를 두 개로 줄여요','말로 설명하기 어려운 아이는 손가락으로 가리켜도 돼요. “파란 건 커튼일까, 소파일까?”처럼 범위를 좁혀 보세요. 쉽게 맞힌다면 색에 모양이나 촉감 단서를 하나씩 더해요.'],
+['마지막 문제는 아이가 내요','아이가 말한 단서만 듣고 어른이 일부러 다른 물건을 골라보세요. “아니야, 그거보다 더 커!” 하고 새 단서를 생각해 낼 시간도 기다려 주세요.']],
+m:'첫 문제  동그랗고 하얀 물건은?\n다음 문제  초록색인데 이 방에 두 개가 있는 건?\n역할 바꾸기  이번엔 내가 맞힐게!',e:'재미있었던 단서 하나를 기억해 뒀다가 외출할 때 창밖 풍경으로 같은 놀이를 이어가도 좋아요.'}];
+$('#homeInfo').innerHTML=INFO.map(a=>`<a href="#info-${a.id}"><i>${a.tag}</i><b>${a.t}</b><span>${a.d}</span></a>`).join('');
+function info(id){
+  const a=INFO.find(x=>x.id===id);
+  if(!a)return $('#infoBody').innerHTML='<h1>육아정보</h1><p class="sub">로그인 없이 읽고, 메모는 채워서 가족에게 보내보세요.</p><div class="arts">'+INFO.map(a=>`<a href="#info-${a.id}" style="--c:${a.c}"><i>${a.tag}</i><b>${a.t}</b><span>${a.d}</span></a>`).join('')+'</div>';
+  const k='slmam-memo-'+a.id,rest=INFO.filter(x=>x!==a);
+  $('#infoBody').innerHTML=`<article class="art"><a class="more" href="#info">육아정보 목록</a><h1>${a.t}</h1><p class="first">${a.d}</p>${a.s.map(s=>`<h2>${s[0]}</h2><p>${s[1]}</p>`).join('')}<div class="note"><label for="memo">가족에게 보낼 메모</label><textarea id="memo" rows="${a.m.split('\n').length+1}">${esc(store.get(k)??a.m)}</textarea><button class="btn" id="mcopy" type="button">채운 메모 복사</button></div><p>${a.e}</p><div class="list" style="margin-top:30px">${rest.map(x=>`<a href="#info-${x.id}"><i>${x.tag}</i><b>${x.t}</b></a>`).join('')}</div></article>`;
+  $('#memo').oninput=e=>store.set(k,e.target.value);$('#mcopy').onclick=e=>copy($('#memo').value,e.target);
+}
+
+/* 간식 짝 맞추기 */
+const sn=(n,s)=>[n,`<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`];
+const SN=[
+sn('귤','<circle cx="24" cy="27" r="17" fill="#ff9a2e"/><path d="M24 11q2-8 12-7-2 8-12 7" fill="#45b27a"/><path d="M14 22q3-6 8-7" stroke="#ffd0a0" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+sn('우유','<path d="M13 17l5-9h12l5 9v26H13z" fill="#eaf6fc" stroke="#4fb0dd" stroke-width="2.5"/><path d="M13 24h22v11H13z" fill="#4fb0dd"/><path d="M18 8h12V4H18z" fill="#4fb0dd"/>'),
+sn('쿠키','<circle cx="24" cy="24" r="19" fill="#d99a55"/><g fill="#6d3b1c"><circle cx="17" cy="17" r="3"/><circle cx="30" cy="15" r="2.5"/><circle cx="33" cy="27" r="3"/><circle cx="21" cy="29" r="3"/><circle cx="29" cy="36" r="2.3"/></g>'),
+sn('딸기','<path d="M24 45C8 36 5 22 10 15q14-6 28 0c5 7 2 21-14 30z" fill="#ee4b4b"/><path d="M10 15l8-6 2-5 4 5 5-5 1 5 8 6q-7 5-14 0-7 5-14 0" fill="#45b27a"/><g fill="#ffe791"><circle cx="17" cy="25" r="1.6"/><circle cx="25" cy="29" r="1.6"/><circle cx="32" cy="24" r="1.6"/><circle cx="22" cy="37" r="1.6"/></g>'),
+sn('도넛','<circle cx="24" cy="24" r="13" fill="none" stroke="#d99a55" stroke-width="14"/><circle cx="24" cy="23" r="13" fill="none" stroke="#ff9ebb" stroke-width="10"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M14 15l2 2M31 12l2-2M36 25h3M27 36l1 2M12 29l-2 1"/></g>'),
+sn('포도','<g fill="#8b62d6"><circle cx="14" cy="18" r="7"/><circle cx="25" cy="17" r="7"/><circle cx="36" cy="18" r="7"/><circle cx="19" cy="28" r="7"/><circle cx="31" cy="28" r="7"/><circle cx="25" cy="38" r="7"/></g><path d="M25 12q0-6 6-9" stroke="#45b27a" stroke-width="3.5" fill="none" stroke-linecap="round"/>')];
+$('#fan').innerHTML=[0,1,3,4].map(i=>'<span>'+SN[i][1]+'</span>').join('');
+const back='<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 41C18 31 1 33 3 20Q4 11 14 14Q9 2 20 2Q29 1 28 12Q41 6 42 19Q42 30 32 28Q38 39 22 41Z" fill="#7cc995"/></svg>';
+let deck=[],up=[],hit=[],tries=0,best=+store.get('slmam-best')||0,timer;
+function board(){
+  $('#board').innerHTML=deck.map((v,i)=>{const o=up.includes(i)||hit.includes(i);return`<button type="button" data-i="${i}" class="${hit.includes(i)?'on ok':o?'on':''}" aria-label="${o?SN[v][0]:i+1+'번 카드'}">${o?SN[v][1]:back}</button>`}).join('');
+  $('#gPair').textContent=hit.length/2;$('#gTry').textContent=tries;$('#gBest').textContent=best||'-';
+}
+function fresh(){clearTimeout(timer);deck=[0,1,2,3,4,5,0,1,2,3,4,5];for(let i=11;i;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}up=[];hit=[];tries=0;$('#gMsg').textContent='';board()}
+$('#board').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(up.length>1||up.includes(i)||hit.includes(i))return;
+  up.push(i);if(up.length===2){tries++;if(deck[up[0]]===deck[up[1]]){hit.push(...up);up=[]}else timer=setTimeout(()=>{up=[];board()},750)}
+  if(hit.length===12){if(!best||tries<best){best=tries;store.set('slmam-best',best)}$('#gMsg').textContent=tries+'번 만에 다 찾았어요!';if(S?.member&&!S.did.game&&S.rules.game)api({action:'game'}).then(x=>{if(x)$('#gMsg').textContent+=' '+won(S.rules.game)+'P를 받았어요.'})}
+  board();$('#board').children[i].focus({preventScroll:true});
+};
+$('#gNew').onclick=fresh;
+
+/* 화면 전환 */
+function route(first){
+  const h=location.hash.slice(1),v=h.startsWith('info')?'info':['town','game','review','shop','admin'].includes(h)?h:'home';
+  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='info')info(h.slice(5));if(first!==true)scrollTo(0,0);if(v==='admin'&&S){adminPaint(true);if(LIVE&&!S.A)api()}
+}
+addEventListener('hashchange',route);
+$('#mode').textContent=LIVE?'':'미리보기 화면 · 문자는 나가지 않고, 새로고침하면 처음으로 돌아가요';
+route(true);town();fresh();
+api().then(()=>{const j=new URLSearchParams(location.search).get('join');if(LIVE&&j&&S?.signed){history.replaceState(null,'','/');want=j;j==='attend'||j.startsWith('buy')?location.hash='shop':0;flow()}});
+}
+</script>
+</body>
+</html>

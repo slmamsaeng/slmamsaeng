@@ -1,0 +1,261 @@
+/* 슬맘생 포인트 · 뽑기 · 기프티콘 서버
+   handle(request, { db, user, env }) 를 /api/slmam 의 GET, POST 에 연결한다.
+   - db   : Cloudflare D1 (SQLite) 과 같은 prepare().bind().run()/all()/first(), batch() 를 가진 DB
+            batch() 는 반드시 하나의 트랜잭션으로 실행돼야 한다.
+   - user : 서버에서 확인한 로그인 사용자 { id, admin } 또는 null. 브라우저가 보낸 값을 쓰면 안 된다.
+   - env  : GIFTISHOW_CODE, GIFTISHOW_TOKEN, GIFTISHOW_USER, GIFTISHOW_CALLBACK, PHONE_SALT (서버 비밀값) */
+
+export const SCHEMA = [
+`CREATE TABLE IF NOT EXISTS sm_members(uid TEXT PRIMARY KEY, nick TEXT NOT NULL UNIQUE COLLATE NOCASE, blocked INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS sm_ledger(id INTEGER PRIMARY KEY, uid TEXT NOT NULL, amt INTEGER NOT NULL, why TEXT NOT NULL, k TEXT NOT NULL UNIQUE, at INTEGER NOT NULL)`,
+`CREATE INDEX IF NOT EXISTS sm_ledger_uid ON sm_ledger(uid, id)`,
+`CREATE TABLE IF NOT EXISTS sm_products(id INTEGER PRIMARY KEY, name TEXT NOT NULL, brand TEXT NOT NULL, kind TEXT NOT NULL, code TEXT NOT NULL, cost INTEGER NOT NULL, price INTEGER NOT NULL, stock INTEGER NOT NULL, shown INTEGER NOT NULL DEFAULT 0)`,
+`CREATE TABLE IF NOT EXISTS sm_rounds(id INTEGER PRIMARY KEY, product INTEGER NOT NULL, capacity INTEGER NOT NULL, prizes INTEGER NOT NULL, paused INTEGER NOT NULL DEFAULT 0)`,
+`CREATE TABLE IF NOT EXISTS sm_entries(id TEXT PRIMARY KEY, uid TEXT NOT NULL, round INTEGER NOT NULL, won INTEGER NOT NULL, at INTEGER NOT NULL, UNIQUE(uid, round))`,
+`CREATE TABLE IF NOT EXISTS sm_orders(id TEXT PRIMARY KEY, uid TEXT NOT NULL, entry TEXT UNIQUE, round INTEGER, product INTEGER NOT NULL, name TEXT NOT NULL, code TEXT NOT NULL, cost INTEGER NOT NULL, price INTEGER NOT NULL, phone TEXT NOT NULL, phone_h TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'wait', err TEXT NOT NULL DEFAULT '', gift TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, sent_at INTEGER, review TEXT NOT NULL DEFAULT '', published INTEGER NOT NULL DEFAULT 0)`,
+`CREATE UNIQUE INDEX IF NOT EXISTS sm_one_phone ON sm_orders(round, phone_h) WHERE round IS NOT NULL AND status <> 'reject'`,
+`CREATE TABLE IF NOT EXISTS sm_left(h TEXT PRIMARY KEY, at INTEGER NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS sm_settings(k TEXT PRIMARY KEY, v INTEGER NOT NULL)`
+];
+const DEFAULTS = { join: 100, att: 10, streak: 50, game: 10, review: 100, lose: 10, monthMax: 3, dayMax: 30000, auto: 0 };
+
+class Oops extends Error {}
+const no = m => { throw new Oops(m) };
+const int = (v, lo, hi, name) => { v = Number(v); if (!Number.isInteger(v) || v < lo || v > hi) no(`${name}: ${lo.toLocaleString('ko-KR')}~${hi.toLocaleString('ko-KR')} 사이 숫자로 적어 주세요.`); return v };
+const text = (v, max, name) => { v = String(v ?? '').trim(); if (!v || v.length > max) no(`${name}을(를) ${max}자 안으로 적어 주세요.`); return v };
+const KST = 9 * 36e5, DAY = 864e5;
+const day = t => new Date(t + KST).toISOString().slice(0, 10);
+const dayStart = t => Math.floor((t + KST) / DAY) * DAY - KST;
+const monthStart = t => { const d = new Date(t + KST); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - KST };
+const newId = () => 'sm' + crypto.randomUUID().replaceAll('-', '').slice(0, 20);          // 기프티쇼 tr_id 는 25자 이하
+const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+export async function handle(request, { db, user, env = {}, now = Date.now(), send = sendGift }) {
+  const q = (sql, ...a) => db.prepare(sql).bind(...a);
+  const all = async (sql, ...a) => (await q(sql, ...a).all()).results;
+  const one = (sql, ...a) => q(sql, ...a).first();
+  const run = async (sql, ...a) => (await q(sql, ...a).run()).meta.changes;
+  const reply = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store' } });
+  const connected = !!(env.GIFTISHOW_CODE && env.GIFTISHOW_TOKEN && env.GIFTISHOW_USER && env.GIFTISHOW_CALLBACK);
+  const uid = user?.id;
+
+  try {
+    const set = { ...DEFAULTS };
+    for (const r of await all('SELECT k, v FROM sm_settings')) if (r.k in set) set[r.k] = r.v;
+    const me = uid ? await one('SELECT * FROM sm_members WHERE uid=?', uid) : null;
+    const round = await one('SELECT * FROM sm_rounds ORDER BY id DESC LIMIT 1');
+    const earn = (who, amt, why, k) => q('INSERT OR IGNORE INTO sm_ledger(uid,amt,why,k,at) SELECT ?,?,?,?,? WHERE ?<>0', who, amt, why, k, now, amt);
+
+    /* 주문 1건 발송. 상태를 먼저 sending 으로 바꾼 요청만 보낼 수 있어 중복 발송되지 않는다. */
+    async function deliver(id) {
+      if (!connected) no('기프티쇼 비즈 키가 아직 등록되지 않았어요. 직접 보낸 뒤 “직접 보냈어요”를 눌러 주세요.');
+      const took = await run(`UPDATE sm_orders SET status='sending', err='', sent_at=? WHERE id=? AND status='wait' AND cost + (SELECT COALESCE(SUM(cost),0) FROM sm_orders WHERE status IN ('sending','check','sent') AND sent_at>=?) <= ?`, now, id, dayStart(now), set.dayMax);
+      if (!took) no((await one('SELECT status FROM sm_orders WHERE id=?', id))?.status === 'wait' ? '하루 발송 한도를 넘어요. 한도를 올리거나 내일 보내 주세요.' : '이미 처리한 신청이에요.');
+      const o = await one('SELECT * FROM sm_orders WHERE id=?', id);
+      let r;
+      try { r = await send(o, env) } catch { r = { state: 'check', message: '응답을 받지 못했어요. 기프티쇼 비즈 발송내역을 먼저 확인해 주세요.' } }
+      if (r.state === 'sent') await run(`UPDATE sm_orders SET status='sent', phone=substr(phone,-4), gift=? WHERE id=?`, String(r.gift || ''), id);
+      else await run('UPDATE sm_orders SET status=?, err=? WHERE id=?', r.state === 'wait' ? 'wait' : 'check', String(r.message).slice(0, 200), id);
+      return r;
+    }
+
+    if (request.method === 'POST') {
+      if (request.headers.get('X-Slmam') !== '1' || !/^application\/json/.test(request.headers.get('Content-Type') || '')) return reply({ error: '잘못된 요청이에요.' }, 400);
+      if (!uid) return reply({ error: '로그인이 필요해요.' }, 401);
+      const b = await request.json().catch(() => no('잘못된 요청이에요.')), a = b.action;
+      if (a === 'join') {
+        const nick = String(b.nick || '').trim();
+        if (!/^[가-힣A-Za-z0-9_]{2,12}$/.test(nick)) no('닉네임은 한글, 영문, 숫자, 밑줄로 2~12자까지 쓸 수 있어요.');
+        if (b.agree !== true) no('회원 정보 저장에 동의해 주세요.');
+        if (!me) {
+          // 탈퇴와 재가입을 되풀이해 뽑기를 여러 번 하지 못하게 30일 동안만 막는다.
+          await run('DELETE FROM sm_left WHERE at<?', now - 30 * DAY);
+          if (await one('SELECT 1 x FROM sm_left WHERE h=?', await hash('left:' + (env.PHONE_SALT || '') + uid))) no('탈퇴한 뒤 30일이 지나야 다시 가입할 수 있어요.');
+          if (!await run('INSERT OR IGNORE INTO sm_members(uid,nick,at) VALUES(?,?,?)', uid, nick, now)) no('이미 쓰고 있는 닉네임이에요.');
+          await earn(uid, set.join, '가입 축하', 'join:' + uid).run();
+        }
+      } else if (String(a).startsWith('admin.')) {
+        if (!user.admin) return reply({ error: '관리자만 쓸 수 있어요.' }, 403);
+        await admin(a.slice(6), b);
+      } else {
+        if (!me) no('먼저 닉네임을 만들어 주세요.');
+        if (me.blocked) no('이용이 멈춘 계정이에요. 운영자에게 문의해 주세요.');
+        await member(a, b);
+      }
+    } else if (request.method !== 'GET') return reply({ error: '잘못된 요청이에요.' }, 405);
+
+    return reply(await state(new URL(request.url).searchParams.get('view') === 'admin'));
+
+    async function phone(b) {
+      const p = String(b.phone || '').replace(/\D/g, '');
+      if (!/^01[016789]\d{7,8}$/.test(p)) no('휴대폰 번호를 다시 확인해 주세요.');
+      if (b.agree !== true) no('번호를 발송에 쓰는 데 동의해 주세요.');
+      if (!env.PHONE_SALT) no('운영 설정이 끝나지 않아 아직 신청할 수 없어요.');
+      return [p, await hash(env.PHONE_SALT + p)];
+    }
+
+    async function member(a, b) {
+      const today = day(now);
+      if (a === 'attend') {
+        if (!await earn(uid, set.att, '출석', `att:${uid}:${today}`).run().then(r => r.meta.changes)) no('오늘은 이미 출석했어요.');
+        const w = await week();
+        if (w === 7) await earn(uid, set.streak, '7일 연속 출석', `str:${uid}:${today}`).run();
+      } else if (a === 'leave') {
+        if (await one(`SELECT 1 x FROM sm_orders WHERE uid=? AND status IN ('wait','sending','check')`, uid)) no('준비 중인 교환권이 있어요. 발송이 끝난 뒤 탈퇴할 수 있어요.');
+        // 참여 수와 지출 합계는 남기되 누구의 기록인지는 되돌릴 수 없게 지운다.
+        const gone = 'gone-' + crypto.randomUUID();
+        await db.batch([
+          q('INSERT OR REPLACE INTO sm_left(h,at) VALUES(?,?)', await hash('left:' + (env.PHONE_SALT || '') + uid), now),
+          q('UPDATE sm_entries SET uid=? WHERE uid=?', gone, uid),
+          q(`UPDATE sm_orders SET uid=?, phone='', phone_h=id, review='', published=0 WHERE uid=?`, gone, uid),
+          q('DELETE FROM sm_ledger WHERE uid=?', uid), q('DELETE FROM sm_members WHERE uid=?', uid)
+        ]);
+      } else if (a === 'game') {
+        await earn(uid, set.game, '간식게임 완료', `game:${uid}:${today}`).run();
+      } else if (a === 'draw') {
+        if (b.follow !== true || b.like !== true) no('참여 조건을 확인해 주세요.');
+        if (!round || b.round !== round.id) no('새 회차가 열렸어요. 새로고침해 주세요.');
+        const id = newId();
+        // 남은 자리에서 한 자리를 고르는 일과 기록을 한 문장으로 처리해 당첨 수가 넘치지 않는다.
+        await run(`INSERT OR IGNORE INTO sm_entries(id,uid,round,won,at)
+          SELECT ?,?,r.id, abs(random() % (r.capacity-s.n)) < r.prizes-s.w, ? FROM sm_rounds r, (SELECT COUNT(*) n, COALESCE(SUM(won),0) w FROM sm_entries WHERE round=?) s
+          WHERE r.id=? AND r.paused=0 AND s.n<r.capacity`, id, uid, now, round.id, round.id);
+        const e = await one('SELECT * FROM sm_entries WHERE uid=? AND round=?', uid, round.id);
+        if (!e) no('이번 회차는 마감됐어요.');
+        if (!e.won) await earn(uid, set.lose, '뽑기 참여', 'lose:' + e.id).run();
+      } else if (a === 'claim') {
+        const [p, h] = await phone(b);
+        const e = await one('SELECT * FROM sm_entries WHERE id=? AND uid=? AND won=1', String(b.id), uid) || no('당첨 기록을 찾지 못했어요.');
+        const id = newId();
+        const n = await run(`INSERT OR IGNORE INTO sm_orders(id,uid,entry,round,product,name,code,cost,price,phone,phone_h,at)
+          SELECT ?,?,?,r.id,p.id,p.name,p.code,p.cost,0,?,?,? FROM sm_rounds r JOIN sm_products p ON p.id=r.product WHERE r.id=?`, id, uid, e.id, p, h, now, e.round);
+        if (!n && !await one('SELECT 1 x FROM sm_orders WHERE entry=?', e.id)) no('이 번호는 이번 회차에 이미 쓰였어요.');
+        if (n && set.auto && connected) await deliver(id).catch(x => { if (!(x instanceof Oops)) throw x });
+      } else if (a === 'buy') {
+        const [p, h] = await phone(b), id = String(b.id || ''), pid = int(b.product, 1, 1e9, '상품');
+        if (!/^sm[a-f0-9]{20}$/.test(id)) no('잘못된 요청이에요.');
+        // 신청 저장, 포인트 차감, 재고 차감을 한 트랜잭션으로. 같은 id 로 다시 와도 한 번만 처리된다.
+        const res = await db.batch([
+          q(`INSERT OR IGNORE INTO sm_orders(id,uid,product,name,code,cost,price,phone,phone_h,at)
+             SELECT ?,?,id,name,code,cost,price,?,?,? FROM sm_products WHERE id=? AND shown=1 AND stock>0
+             AND price<=(SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=?)
+             AND (SELECT COUNT(*) FROM sm_orders WHERE uid=? AND price>0 AND status<>'reject' AND at>=?) < ?`, id, uid, p, h, now, pid, uid, uid, monthStart(now), set.monthMax),
+          q(`INSERT OR IGNORE INTO sm_ledger(uid,amt,why,k,at) SELECT uid,-price,name||' 교환','buy:'||id,? FROM sm_orders WHERE id=? AND uid=?`, now, id, uid),
+          q('UPDATE sm_products SET stock=stock-1 WHERE id=? AND changes()>0', pid)
+        ]);
+        const made = res[0].meta.changes;
+        if (!made && !await one('SELECT 1 x FROM sm_orders WHERE id=? AND uid=?', id, uid)) {
+          const pr = await one('SELECT * FROM sm_products WHERE id=?', pid);
+          no(!pr?.shown || pr.stock < 1 ? '지금은 품절이에요.' : await balance() < pr.price ? '포인트가 모자라요.' : `한 달에 ${set.monthMax}번까지 교환할 수 있어요.`);
+        }
+        if (made && set.auto && connected) await deliver(id).catch(x => { if (!(x instanceof Oops)) throw x });
+      } else if (a === 'review') {
+        const r = String(b.review || '').trim().slice(0, 180);
+        if (!await run(`UPDATE sm_orders SET review=?, published=0 WHERE id=? AND uid=? AND status='sent'`, r, String(b.id), uid)) no('교환권을 받은 뒤에 쓸 수 있어요.');
+      } else no('잘못된 요청이에요.');
+    }
+
+    async function balance() { return (await one('SELECT COALESCE(SUM(amt),0) n FROM sm_ledger WHERE uid=?', uid)).n }
+    /* 지금 이어지고 있는 7일 묶음에서 며칠째인지 (오늘 출석 전이면 어제까지) */
+    async function week() {
+      const got = new Set((await all(`SELECT k FROM sm_ledger WHERE uid=? AND k LIKE 'att:%' ORDER BY id DESC LIMIT 400`, uid)).map(r => r.k.slice(-10)));
+      let t = now, n = 0; if (!got.has(day(t))) t -= DAY;
+      while (got.has(day(t))) { n++; t -= DAY }
+      return n ? got.has(day(now)) ? (n - 1) % 7 + 1 : n % 7 : 0;
+    }
+
+    async function admin(a, b) {
+      if (a === 'approve') { const r = await deliver(String(b.id)); if (r.state !== 'sent') no(r.message) }
+      else if (a === 'done') { if (!await run(`UPDATE sm_orders SET status='sent', phone=substr(phone,-4), sent_at=COALESCE(sent_at,?), err='' WHERE id=? AND status IN ('wait','check')`, now, String(b.id))) no('이미 처리한 신청이에요.') }
+      else if (a === 'retry') { if (!await run(`UPDATE sm_orders SET status='wait' WHERE id=? AND status='check'`, String(b.id))) no('이미 처리한 신청이에요.') }
+      else if (a === 'reject') {
+        const id = String(b.id);
+        const res = await db.batch([
+          q(`UPDATE sm_orders SET status='reject', phone=substr(phone,-4), err=? WHERE id=? AND status IN ('wait','check')`, String(b.why || '').slice(0, 100), id),
+          q(`INSERT OR IGNORE INTO sm_ledger(uid,amt,why,k,at) SELECT uid,price,name||' 취소 환급','refund:'||id,? FROM sm_orders WHERE id=? AND status='reject' AND price>0`, now, id),
+          q(`UPDATE sm_products SET stock=stock+1 WHERE id=(SELECT product FROM sm_orders WHERE id=?) AND changes()>0`, id)
+        ]);
+        if (!res[0].meta.changes) no('이미 처리한 신청이에요.');
+      }
+      else if (a === 'product') {
+        const v = [text(b.name, 40, '상품 이름'), text(b.brand, 20, '브랜드'), text(b.kind, 10, '종류'), String(b.code || '').trim().slice(0, 30), int(b.cost, 1, 1e6, '구매가'), int(b.price, 1, 1e6, '포인트 가격'), int(b.stock, 0, 9999, '남은 수량'), b.shown ? 1 : 0];
+        if (b.id) await run('UPDATE sm_products SET name=?,brand=?,kind=?,code=?,cost=?,price=?,stock=?,shown=? WHERE id=?', ...v, int(b.id, 1, 1e9, '상품'));
+        else await run('INSERT INTO sm_products(name,brand,kind,code,cost,price,stock,shown) VALUES(?,?,?,?,?,?,?,?)', ...v);
+      }
+      else if (a === 'pause') { if (round) await run('UPDATE sm_rounds SET paused=? WHERE id=?', b.pause ? 1 : 0, round.id) }
+      else if (a === 'round') {
+        const cap = int(b.capacity, 1, 100000, '참여 자리'), pz = int(b.prizes, 1, Math.min(cap, 1000), '당첨 수'), p = int(b.product, 1, 1e9, '경품');
+        await one('SELECT 1 x FROM sm_products WHERE id=?', p) || no('경품을 골라 주세요.');
+        if (round && !round.paused && (await one('SELECT COUNT(*) n FROM sm_entries WHERE round=?', round.id)).n < round.capacity) no('지금 회차를 먼저 멈춰 주세요.');
+        if (!await run('INSERT OR IGNORE INTO sm_rounds(id,product,capacity,prizes) VALUES(?,?,?,?)', int(b.id, 1, 1e9, '회차'), p, cap, pz)) no('이미 열린 회차예요. 새로고침해 주세요.');
+      }
+      else if (a === 'grant') {
+        const m = await one('SELECT uid FROM sm_members WHERE nick=?', String(b.nick)) || no('회원을 찾지 못했어요.');
+        const amt = int(b.amt, -100000, 100000, '포인트'); if (!amt) no('0이 아닌 숫자를 적어 주세요.');
+        const n = await run(`INSERT OR IGNORE INTO sm_ledger(uid,amt,why,k,at) SELECT ?,?,?,?,? WHERE ? + (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=?) >= 0`, m.uid, amt, text(b.why, 40, '이유'), 'grant:' + text(b.id, 40, '요청 번호'), now, amt, m.uid);
+        if (!n) no('가진 포인트보다 많이 뺄 수 없어요.');
+      }
+      else if (a === 'block') await run('UPDATE sm_members SET blocked=? WHERE nick=?', b.block ? 1 : 0, String(b.nick));
+      else if (a === 'moderate') {
+        // 관리자가 읽은 글과 지금 글이 같을 때만 공개한다.
+        if (!await run('UPDATE sm_orders SET published=? WHERE id=? AND review=?', b.publish ? 1 : 0, String(b.id), String(b.review))) no('후기가 바뀌었어요. 새로고침해 주세요.');
+        const o = await one('SELECT * FROM sm_orders WHERE id=?', String(b.id));
+        if (b.publish && o.review) await earn(o.uid, set.review, '후기 공개', 'rev:' + o.id).run();
+      }
+      else if (a === 'settings') {
+        const lim = { join: 5000, att: 1000, streak: 5000, game: 1000, review: 5000, lose: 1000, monthMax: 100, dayMax: 1e7, auto: 1 };
+        await db.batch(Object.keys(lim).map(k => q('INSERT INTO sm_settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', k, int(b[k], 0, lim[k], '설정값'))));
+        Object.keys(lim).forEach(k => set[k] = Number(b[k]));
+      }
+      else no('잘못된 요청이에요.');
+    }
+
+    async function state(wantAdmin) {
+      const m = uid ? await one('SELECT * FROM sm_members WHERE uid=?', uid) : null;
+      const r = await one(`SELECT r.*, p.name, p.kind, (SELECT COUNT(*) FROM sm_entries WHERE round=r.id) total, (SELECT COALESCE(SUM(won),0) FROM sm_entries WHERE round=r.id) wins FROM sm_rounds r JOIN sm_products p ON p.id=r.product ORDER BY r.id DESC LIMIT 1`);
+      const { monthMax, dayMax, auto, ...rules } = set;
+      const S = {
+        signed: !!uid, uid: uid || '', admin: !!user?.admin, member: m && { nick: m.nick }, rules: { ...rules, monthMax }, round: r || null,
+        shop: await all('SELECT id,name,brand,kind,price,stock FROM sm_products WHERE shown=1 ORDER BY price'),
+        feed: await all(`SELECT o.id, m.nick, o.name, o.review FROM sm_orders o JOIN sm_members m ON m.uid=o.uid WHERE o.published=1 AND o.review<>'' ORDER BY o.at DESC LIMIT 50`),
+        points: 0, week: 0, did: {}, ledger: [], entries: [], orders: []
+      };
+      if (m) {
+        const t = day(now);
+        S.points = await balance(); S.week = await week();
+        for (const x of await all('SELECT k FROM sm_ledger WHERE k IN (?,?)', `att:${uid}:${t}`, `game:${uid}:${t}`)) S.did[x.k.split(':')[0]] = 1;
+        S.ledger = await all('SELECT amt, why, at FROM sm_ledger WHERE uid=? ORDER BY id DESC LIMIT 30', uid);
+        S.entries = await all('SELECT e.id, e.round, e.won, e.at, o.id "order" FROM sm_entries e LEFT JOIN sm_orders o ON o.entry=e.id WHERE e.uid=? ORDER BY e.at DESC LIMIT 30', uid);
+        S.orders = await all(`SELECT id, name, price, status, substr(phone,-4) tel, at, review, published FROM sm_orders WHERE uid=? ORDER BY at DESC LIMIT 30`, uid);
+      }
+      if (wantAdmin && user?.admin) S.A = {
+        connected, settings: set,
+        orders: await all(`SELECT o.id, m.nick, o.name, o.code, o.cost, o.price, o.phone, o.status, o.err, o.at, o.review, o.published FROM sm_orders o JOIN sm_members m ON m.uid=o.uid ORDER BY o.status IN ('wait','check','sending') DESC, o.at DESC LIMIT 200`),
+        products: await all('SELECT * FROM sm_products ORDER BY id'),
+        members: await all(`SELECT m.nick, m.blocked, m.at, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=m.uid) points, (SELECT COUNT(*) FROM sm_orders WHERE uid=m.uid AND status='sent') got FROM sm_members m ORDER BY m.at DESC LIMIT 500`),
+        rounds: await all(`SELECT r.id, r.capacity, r.prizes, p.name, (SELECT COUNT(*) FROM sm_entries WHERE round=r.id) total, (SELECT COALESCE(SUM(won),0) FROM sm_entries WHERE round=r.id) wins FROM sm_rounds r JOIN sm_products p ON p.id=r.product ORDER BY r.id DESC LIMIT 30`),
+        sum: await one(`SELECT (SELECT COUNT(*) FROM sm_members) members, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger) owed, (SELECT COALESCE(SUM(cost),0) FROM sm_orders WHERE status='sent' AND sent_at>=?) spent, (SELECT COUNT(*) FROM sm_orders WHERE status IN ('wait','check')) waiting`, monthStart(now))
+      };
+      return S;
+    }
+  } catch (e) {
+    if (e instanceof Oops) return reply({ error: e.message }, 400);
+    console.error('slmam', e?.message); // 전화번호와 키는 기록하지 않는다
+    return reply({ error: '잠시 후 다시 시도해 주세요.' }, 500);
+  }
+}
+
+/* 기프티쇼 비즈 쿠폰 발송 요청 (API 0204, 공식 블로그 예시 기준).
+   응답 코드와 나머지 규격은 승인 후 받는 연동규격서로 다시 확인한다. */
+export async function sendGift(o, env, f = fetch) {
+  if (!o.code) return { state: 'wait', message: '이 상품에 기프티쇼 상품코드가 없어요.' };
+  const r = await f('https://bizapi.giftishow.com/bizApi/send', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(15000),
+    body: new URLSearchParams({ api_code: '0204', custom_auth_code: env.GIFTISHOW_CODE, custom_auth_token: env.GIFTISHOW_TOKEN, dev_yn: 'N', user_id: env.GIFTISHOW_USER,
+      goods_code: o.code, tr_id: o.id, phone_no: o.phone, callback_no: env.GIFTISHOW_CALLBACK, mms_title: '슬맘생 선물', mms_msg: `슬맘생에서 ${o.name} 교환권을 보내드려요.`, gubun: 'N' })
+  });
+  const j = await r.json(), inner = j.result;
+  if (j.code === '0000' && (inner?.code ?? '0000') === '0000') return { state: 'sent', gift: inner?.result?.orderNo || inner?.orderNo || '' };
+  // 실패라고 와도 같은 tr_id 로 이미 나갔을 수 있으니 관리자가 확인한 뒤 다시 보낸다.
+  return { state: 'check', message: `기프티쇼 응답 ${j.code !== '0000' ? j.code : inner?.code}: ${j.message || inner?.message || '내용 없음'}` };
+}

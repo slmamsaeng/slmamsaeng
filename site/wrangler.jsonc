@@ -1,0 +1,10 @@
+{
+  // 슬맘생 홈페이지. 주소는 코드에 적지 않는다. 도메인은 Cloudflare 화면에서 연결한다.
+  "name": "slmamsaeng",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "d1_databases": [{ "binding": "DB", "database_name": "slmamsaeng" }],
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
