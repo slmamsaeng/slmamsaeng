@@ -15,6 +15,7 @@ export const SCHEMA = [
 `CREATE TABLE IF NOT EXISTS sm_entries(id TEXT PRIMARY KEY, uid TEXT NOT NULL, round INTEGER NOT NULL, won INTEGER NOT NULL, at INTEGER NOT NULL, UNIQUE(uid, round))`,
 `CREATE TABLE IF NOT EXISTS sm_orders(id TEXT PRIMARY KEY, uid TEXT NOT NULL, entry TEXT UNIQUE, round INTEGER, product INTEGER NOT NULL, name TEXT NOT NULL, code TEXT NOT NULL, cost INTEGER NOT NULL, price INTEGER NOT NULL, phone TEXT NOT NULL, phone_h TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'wait', err TEXT NOT NULL DEFAULT '', gift TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, sent_at INTEGER, review TEXT NOT NULL DEFAULT '', published INTEGER NOT NULL DEFAULT 0)`,
 `CREATE UNIQUE INDEX IF NOT EXISTS sm_one_phone ON sm_orders(round, phone_h) WHERE round IS NOT NULL AND status <> 'reject'`,
+`CREATE TABLE IF NOT EXISTS sm_partners(id INTEGER PRIMARY KEY, company TEXT NOT NULL, person TEXT NOT NULL, phone TEXT NOT NULL, email TEXT NOT NULL, kind TEXT NOT NULL, area TEXT NOT NULL, link TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', ip_h TEXT NOT NULL, at INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_left(h TEXT PRIMARY KEY, at INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_settings(k TEXT PRIMARY KEY, v INTEGER NOT NULL)`
 ];
@@ -72,8 +73,9 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
 
     if (request.method === 'POST') {
       if (request.headers.get('X-Slmam') !== '1' || !/^application\/json/.test(request.headers.get('Content-Type') || '')) return reply({ error: '잘못된 요청이에요.' }, 400);
-      if (!uid) return reply({ error: '로그인이 필요해요.' }, 401);
       const b = await request.json().catch(() => no('잘못된 요청이에요.')), a = b.action;
+      if (a === 'partner') { await partner(b); return reply({ ok: true }) }        // 업체 신청은 로그인 없이
+      if (!uid) return reply({ error: '로그인이 필요해요.' }, 401);
       if (a === 'join') {
         const nick = String(b.nick || '').trim(), name = String(b.name || '').trim().replace(/\s+/g, ' ');
         if (!/^[가-힣A-Za-z0-9_]{2,12}$/.test(nick)) no('닉네임은 한글, 영문, 숫자, 밑줄로 2~12자까지 쓸 수 있어요.');
@@ -102,6 +104,20 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
     } else if (request.method !== 'GET') return reply({ error: '잘못된 요청이에요.' }, 405);
 
     return reply(await state(new URL(request.url).searchParams.get('view') === 'admin'));
+
+    async function partner(b) {
+      if (b.site) return;                                                             // 사람 눈에 안 보이는 칸을 채우면 자동 프로그램
+      const v = [text(b.company, 40, '업체·단체 이름'), text(b.person, 20, '담당자 이름')], tel = String(b.phone || '').replace(/\D/g, ''), mail = String(b.email || '').trim(), link = String(b.link || '').trim();
+      if (!/^0\d{8,10}$/.test(tel)) no('연락처를 다시 확인해 주세요.');
+      if (mail && (mail.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))) no('이메일을 다시 확인해 주세요.');
+      if (link && (link.length > 200 || !/^https?:\/\/\S+$/.test(link))) no('홈페이지 주소는 https:// 부터 적어 주세요.');
+      v.push(tel, mail, text(b.kind, 20, '제휴 종류'), text(b.area, 30, '지역'), link, text(b.body, 1000, '제안 내용'));
+      if (b.agree !== true) no('개인정보 수집·이용에 동의해 주세요.');
+      const ip = await hash('ip:' + (env.PHONE_SALT || '') + (request.headers.get('CF-Connecting-IP') || ''));
+      const n = await one('SELECT COUNT(*) every, COALESCE(SUM(ip_h=?),0) mine FROM sm_partners WHERE at>=?', ip, now - DAY);
+      if (n.mine >= 3 || n.every >= 200) no('오늘은 신청을 더 받을 수 없어요. 내일 다시 시도해 주세요.');
+      await run('INSERT INTO sm_partners(company,person,phone,email,kind,area,link,body,ip_h,at) VALUES(?,?,?,?,?,?,?,?,?,?)', ...v, ip, now);
+    }
 
     async function phone(b, ask = '번호를 발송에 쓰는 데 동의해 주세요.') {
       const p = String(b.phone || '').replace(/\D/g, '');
@@ -225,6 +241,11 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         const o = await one('SELECT * FROM sm_orders WHERE id=?', String(b.id));
         if (b.publish && o.review) await earn(o.uid, set.review, '후기 공개', 'rev:' + o.id).run();
       }
+      else if (a === 'partner') {
+        const id = int(b.id, 1, 1e9, '신청');
+        if (b.remove) await run('DELETE FROM sm_partners WHERE id=?', id);
+        else await run('UPDATE sm_partners SET status=? WHERE id=?', ['new', 'talk', 'done'].includes(b.status) ? b.status : no('잘못된 요청이에요.'), id);
+      }
       else if (a === 'settings') {
         const lim = { join: 5000, att: 1000, streak: 5000, game: 1000, review: 5000, lose: 1000, monthMax: 100, dayMax: 1e7, auto: 1 };
         await db.batch(Object.keys(lim).map(k => q('INSERT INTO sm_settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', k, int(b[k], 0, lim[k], '설정값'))));
@@ -255,6 +276,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         connected, settings: set, who, found,
         orders: await all(`SELECT o.id, m.nick, o.name, o.code, o.cost, o.price, o.phone, o.status, o.err, o.at, o.review, o.published FROM sm_orders o JOIN sm_members m ON m.uid=o.uid ORDER BY o.status IN ('wait','check','sending') DESC, o.at DESC LIMIT 200`),
         products: await all('SELECT * FROM sm_products ORDER BY id'),
+        partners: await all(`SELECT id,company,person,phone,email,kind,area,link,body,status,at FROM sm_partners ORDER BY status='new' DESC, at DESC LIMIT 300`),
         members: (await all(`SELECT m.nick, m.blocked, m.at, p.name, p.phone, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=m.uid) points, (SELECT COUNT(*) FROM sm_orders WHERE uid=m.uid AND status='sent') got FROM sm_members m LEFT JOIN sm_profiles p ON p.uid=m.uid ORDER BY m.at DESC LIMIT 500`)).map(({ name, phone, ...x }) => ({ ...x, name: name ? hideName(name) : '', tel: (phone || '').slice(-4) })),
         rounds: await all(`SELECT r.id, r.capacity, r.prizes, p.name, (SELECT COUNT(*) FROM sm_entries WHERE round=r.id) total, (SELECT COALESCE(SUM(won),0) FROM sm_entries WHERE round=r.id) wins FROM sm_rounds r JOIN sm_products p ON p.id=r.product ORDER BY r.id DESC LIMIT 30`),
         sum: await one(`SELECT (SELECT COUNT(*) FROM sm_members) members, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger) owed, (SELECT COALESCE(SUM(cost),0) FROM sm_orders WHERE status='sent' AND sent_at>=?) spent, (SELECT COUNT(*) FROM sm_orders WHERE status IN ('wait','check')) waiting`, monthStart(now))

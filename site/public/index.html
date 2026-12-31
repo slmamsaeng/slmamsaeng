@@ -160,6 +160,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 </style>
 <div class="duo"><div><div class="fan" id="fan"></div><h2>간식 짝 맞추기</h2><p>아이 낮잠 자는 동안 한 판. 누구나 할 수 있고, 회원은 하루 한 번 포인트를 받아요.</p><a class="btn" href="#game">게임 하고 포인트 받기</a></div>
 <div><div class="talk"><span>다녀온 체험 후기</span><span>동네 육아 이야기</span></div><h2>이야기는 카페에서 이어져요</h2><p>슬맘생 네이버 카페에서 후기를 나누고, 궁금한 걸 물어보세요.</p><a class="btn" style="background:var(--yellow);color:var(--ink)" href="https://naver.me/FZoH9bGF" target="_blank" rel="noopener">네이버 카페 가기</a></div></div>
+<div style="background:var(--yellow)"><div class="in" style="display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justify-content:space-between;padding-block:28px"><div><h2 style="font-size:28px">제휴·협력업체를 모집해요</h2><p>체험장, 공연, 육아용품까지. 가족에게 소개하고 싶은 곳이라면 신청해 주세요.</p></div><a class="btn" href="#partner">제휴·협업 신청하기</a></div></div>
 </section>
 
 <style>.page{padding-block:40px 64px}.page h1{font-size:clamp(34px,5vw,48px)}.page .sub{color:var(--soft);margin:8px 0 24px;font-size:17px}</style>
@@ -176,7 +177,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 <p class="fine" id="count" role="status" style="margin-bottom:12px"></p>
 <div class="trips" id="trips"></div>
 <p style="text-align:center;margin-top:18px"><button type="button" class="btn line" id="moreTrips" hidden>더 보기</button></p>
-<div class="out"><div><p class="jua">우리 지역이 안 보이나요?</p><p>시·군·구까지 골라 지원금, 보육 정보도 함께 찾아보세요.</p></div><a class="btn" id="townlink" href="https://slmamsaeng.github.io/slmamsaeng/#find">우리동네 육아정보 열기</a></div>
+<div class="out"><div><p class="jua">우리 지역이 안 보이나요?</p><p>시·군·구까지 골라 지원금, 보육 정보도 함께 찾아보세요.</p></div><a class="btn" id="townlink" href="https://slmamsaeng.github.io/slmamsaeng/#find">우리동네 체험정보 열기</a></div>
 </section>
 
 <section class="view in page" id="v-info" hidden>
@@ -236,10 +237,36 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 </style>
 <div id="adm"></div>
 </section>
+<section class="view" id="v-partner" hidden>
+<style>
+.ptop{background:var(--yellow)}.ptop .in{padding-block:48px}.ptop h1{font-size:clamp(34px,5.4vw,56px)}.ptop p{font-size:18px;max-width:34em;margin:14px 0 22px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px 60px;align-items:start}.pgrid h2{font-size:27px;margin:0 0 12px}.pgrid h2+ul,.pgrid h2+ol{margin:0 0 34px;padding-left:22px}.pgrid li{margin-bottom:9px;font-size:17px}.pgrid li b{display:block}
+#fpt{background:var(--mint);border-radius:24px;padding:28px}#fpt label:not(.tick){display:block;font-weight:700;margin-top:14px}#fpt input:not([type=checkbox]),#fpt select,#fpt textarea{display:block;width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:5px;background:#fff;color:inherit;font:inherit;font-size:16px}#fpt .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}#fpt .box{background:#fff;border-radius:14px;padding:14px 16px;margin:16px 0 6px;font-size:15px}#fpt .btn{width:100%;margin-top:10px}#fpt .hp{position:absolute;left:-9999px}
+@media(max-width:820px){.pgrid{grid-template-columns:1fr}#fpt{padding:22px 18px}#fpt .two{grid-template-columns:1fr}.ptop .in{padding-block:34px}}
+</style>
+<div class="ptop"><div class="in"><h1>함께할 제휴·협력업체를<br>찾고 있어요</h1><p>아이와 갈 곳, 아이에게 필요한 것을 찾는 가족에게 좋은 업체를 소개하고 싶어요. 지역과 규모에 상관없이 신청할 수 있어요.</p><a class="btn" href="#partner" id="pt_go">바로 신청하기</a></div></div>
+<div class="band"><div class="in pgrid"><div>
+<h2>이런 곳을 기다려요</h2><ul><li>어린이 체험장, 농장, 공방, 키즈카페</li><li>공연, 전시, 축제, 박물관</li><li>육아용품, 도서, 교육, 먹거리</li><li>가족사진, 돌잔치, 산후조리 같은 가족 서비스</li><li>육아 지원 정보를 알리고 싶은 기관과 단체</li></ul>
+<h2>함께할 수 있는 일</h2><ul><li><b>체험·장소 소개</b>우리동네 체험정보와 가볼만한곳에 안내해요.</li><li><b>이벤트 경품 협찬</b>캡슐 뽑기와 회원 이벤트의 경품으로 소개해요.</li><li><b>회원 혜택</b>슬맘생 회원 할인이나 무료 체험을 함께 만들어요.</li><li><b>콘텐츠 협업</b>카페, 인스타그램 등에 올릴 내용을 함께 준비해요.</li></ul>
+<h2>신청부터 진행까지</h2><ol><li><b>신청서 보내기</b>이 페이지에서 3분이면 돼요. 회원가입은 필요 없어요.</li><li><b>내용 확인</b>아이와 가족에게 맞는지 살펴봐요.</li><li><b>상담</b>적어주신 연락처로 방법, 기간, 비용이 있는지를 함께 정해요.</li><li><b>진행</b>서로 확인한 내용으로 시작해요.</li></ol>
+<p class="fine">대가를 받은 소개에는 광고나 협찬이라고 분명히 표시해요. 신청했다고 해서 모두 진행되는 것은 아니에요.</p>
+</div><div id="pt_box"><form id="fpt"><h2>제휴·협업 신청서</h2>
+<label for="pt_company">업체·단체 이름<input id="pt_company" maxlength="40" required autocomplete="organization"></label>
+<div class="two"><label for="pt_person">담당자 이름<input id="pt_person" maxlength="20" required autocomplete="name"></label><label for="pt_phone">연락처<input id="pt_phone" inputmode="tel" maxlength="14" required autocomplete="tel" placeholder="010-0000-0000"></label></div>
+<label for="pt_email">이메일 (선택)<input id="pt_email" type="email" maxlength="80" autocomplete="email"></label>
+<div class="two"><label for="pt_kind">제휴 종류<select id="pt_kind" required><option value="">골라주세요</option><option>체험·장소 소개</option><option>이벤트 경품 협찬</option><option>회원 혜택</option><option>콘텐츠 협업</option><option>기타</option></select></label><label for="pt_area">지역<input id="pt_area" maxlength="30" required placeholder="예) 경북 구미시, 전국"></label></div>
+<label for="pt_link">홈페이지·SNS 주소 (선택)<input id="pt_link" maxlength="200" inputmode="url"></label>
+<label for="pt_body">제안 내용<textarea id="pt_body" rows="6" maxlength="1000" required placeholder="어떤 곳인지, 함께 하고 싶은 일, 원하는 시기를 적어주세요."></textarea></label>
+<div class="hp" aria-hidden="true"><label for="pt_site">비워두세요<input id="pt_site" tabindex="-1" autocomplete="off"></label></div>
+<div class="box"><b>모으는 정보</b> 업체 이름, 담당자 이름, 연락처, 이메일, 제안 내용<br><b>쓰는 곳</b> 제휴 상담과 답변<br><b>보관 기간</b> 신청한 날부터 1년<br>동의하지 않을 수 있지만, 그러면 신청할 수 없어요.</div>
+<label class="tick"><input type="checkbox" id="pt_agree" required>[필수] 개인정보 수집·이용에 동의해요</label>
+<button class="btn">신청서 보내기</button><p class="err" id="pt_msg" role="alert"></p></form></div></div></div>
+</section>
 <section class="view in page" id="v-privacy" hidden><div class="art"><h1>개인정보처리방침</h1><p class="sub">슬맘생(운영: 유디에이치)이 회원 정보를 어떻게 다루는지 알려드려요. 2026년 12월 31일부터 적용해요.</p>
 <h2>모으는 정보와 쓰는 곳</h2><p>가입할 때 카카오 회원번호, 닉네임, 이름, 휴대폰 번호, 생년월일을 받아요. 이용하는 동안 출석, 뽑기, 포인트, 교환권, 후기 기록이 쌓여요.</p><p>본인을 구분하고 중복 가입을 막는 일, 만 14세 이상인지 확인하는 일, 교환권을 보내고 문의에 답하는 일에만 써요. 만 14세 미만은 가입할 수 없어요.</p>
 <h2>보관 기간과 삭제</h2><p>탈퇴하면 가입 정보와 포인트 내역을 바로 지워요. 뽑기와 교환권 기록은 누구의 것인지 알 수 없게 바꿔 숫자 집계에만 남겨요. 탈퇴와 가입을 반복하는 부정 참여를 막기 위해, 회원번호와 휴대폰 번호를 알아볼 수 없게 바꾼 값을 30일 동안 보관한 뒤 가입 확인에 쓰지 않고 지워요.</p>
 <h2>정보를 맡기거나 전달하는 곳</h2><p>교환권을 보낼 때 휴대폰 번호를 기프티쇼 비즈(㈜케이티알파)에 전달해요. 신청할 때 따로 동의를 받아요. 발송이 끝난 신청 기록에는 번호 뒤 4자리만 남겨요.</p><p>홈페이지와 회원 정보는 미국 회사 Cloudflare, Inc.의 서비스에 보관하며, 서버가 해외에 있을 수 있어요. 가입하거나 이용할 때 인터넷으로 전송돼요. 이 밖에는 법에 따른 경우가 아니면 다른 곳에 넘기지 않아요.</p>
+<h2>제휴·협업 신청</h2><p>업체 이름, 담당자 이름, 연락처, 이메일, 제안 내용을 받아 상담에만 써요. 신청한 날부터 1년이 지나면 지우고, 그 전에도 요청하면 바로 지워요. 자동 신청을 막기 위해 접속 주소를 알아볼 수 없게 바꾼 값을 함께 저장해요.</p>
 <h2>회원의 권리</h2><p>화면 오른쪽 위 닉네임 버튼을 누르면 내 정보를 보고 고치거나 탈퇴할 수 있어요. 가입 동의는 거부할 수 있지만, 필수 정보라서 동의하지 않으면 가입할 수 없어요.</p>
 <h2>쿠키</h2><p>로그인을 유지하는 데 필요한 쿠키만 써요. 최대 30일 동안 유지되고, 로그아웃하면 지워져요.</p>
 <h2>문의</h2><p>개인정보 보호책임자: 유디에이치 대표<br>문의: <a href="https://naver.me/FZoH9bGF" target="_blank" rel="noopener">슬맘생 네이버 카페</a></p>
@@ -258,7 +285,7 @@ dialog input[type=text],dialog textarea{display:block;width:100%;border:2px soli
 dialog .big{display:block;width:170px;margin:4px auto 10px}dialog .rec{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 2px;text-align:left}
 .err{color:#b3261e;font-weight:600;margin-top:10px}
 </style>
-<footer><div class="in"><p>슬맘생 · 임신부터 육아까지 함께해요<br><span id="mode"></span></p><p><a href="https://slmamsaeng.github.io/slmamsaeng/">우리동네 육아정보</a><a href="https://naver.me/FZoH9bGF" target="_blank" rel="noopener">네이버 카페</a><a href="#rules" data-open="rules">참여 방법</a><a href="#review">후기</a><a href="#privacy"><b>개인정보처리방침</b></a><a href="#admin" id="admlink" hidden>관리자 페이지</a></p></div></footer>
+<footer><div class="in"><p>슬맘생 · 임신부터 육아까지 함께해요<br><span id="mode"></span></p><p><a href="https://slmamsaeng.github.io/slmamsaeng/">우리동네 체험정보</a><a href="https://naver.me/FZoH9bGF" target="_blank" rel="noopener">네이버 카페</a><a href="#rules" data-open="rules">참여 방법</a><a href="#review">후기</a><a href="#partner">제휴·협업</a><a href="#privacy"><b>개인정보처리방침</b></a><a href="#admin" id="admlink" hidden>관리자 페이지</a></p></div></footer>
 <dialog id="dlg" aria-labelledby="dt"><button class="x" type="button" aria-label="닫기" data-act="close">×</button><div id="dbody"></div></dialog>
 
 <script>
@@ -288,6 +315,7 @@ const demoApi=(()=>{
    draw(){const w=n++%2===0;D.entries=[{id:'e'+n,round:D.R.id,won:+w,at:Date.now(),order:null}];D.R.total++;D.R.wins+=+w;if(!w)add(D.set.lose,'뽑기 참여')},again(){D.entries=[]},leave(){if(D.O.some(o=>o.mine&&'wait check'.includes(o.status)))no('준비 중인 교환권이 있어요. 발송이 끝난 뒤 탈퇴할 수 있어요.');Object.assign(D,{signed:false,me:null,points:0,week:0,did:{},ledger:[],entries:[]});D.O=D.O.filter(o=>!o.mine)},
    claim(b){const e=D.entries.find(e=>e.id===b.id),o=order({...b,oid:newId()},prod(D.R.product),0);e.order=o.id},
    buy(b){const p=prod(b.product);if(p.stock<1)no('지금은 품절이에요.');if(D.points<p.price)no('포인트가 모자라요.');order(b,p,p.price);p.stock--;add(-p.price,p.name+' 교환')},
+   partner(b){if(!b.agree)no('개인정보 수집·이용에 동의해 주세요.');(D.pt??=[]).unshift({...b,id:Date.now(),status:'new',at:Date.now()})},'admin.partner'(b){D.pt=(D.pt||[]).filter(p=>!(b.remove&&p.id===b.id));const p=D.pt.find(p=>p.id===b.id);if(p)p.status=b.status},
    review(b){const o=find(b.id);o.review=b.review;o.published=0},
    'admin.approve'(){no('기프티쇼 비즈 키가 아직 등록되지 않았어요. 직접 보낸 뒤 “직접 보냈어요”를 눌러 주세요.')},'admin.done'(b){sent(find(b.id))},'admin.retry'(b){find(b.id).status='wait'},
    'admin.reject'(b){const o=find(b.id);o.status='reject';o.phone=o.phone.slice(-4);if(o.mine&&o.price){add(o.price,o.name+' 취소 환급');prod(o.pid).stock++}},
@@ -299,7 +327,7 @@ const demoApi=(()=>{
   return b=>{
    if(b)acts[b.action](b);const r=x=>({...x,name:prod(x.product).name,kind:prod(x.product).kind}),members=[...(D.me?[{nick:D.me,name:D.prof.name[0]+'**',tel:D.prof.phone.slice(-4),points:D.points,got:D.O.filter(o=>o.mine&&o.status==='sent').length,blocked:0,at:T}]:[]),...D.M],{dayMax,auto,...rules}=D.set;
    return structuredClone({signed:D.signed,admin:true,member:D.me&&{nick:D.me,...D.prof},nick:D.me||'',rules,points:D.points,week:D.week,did:D.did,ledger:D.ledger,entries:D.entries,round:r(D.R),shop:P.filter(p=>p.shown).sort((a,b)=>a.price-b.price),orders:D.O.filter(o=>o.mine).map(o=>({...o,tel:o.phone.slice(-4)})),feed:D.O.filter(o=>o.published&&o.review),
-    A:{who:D.who,found:b?.action==='admin.find'?D.found:null,connected:false,settings:D.set,orders:D.O,products:P,members,rounds:[D.R,...D.old].map(r),sum:{members:members.length,owed:members.reduce((s,m)=>s+m.points,0),spent:D.O.filter(o=>o.status==='sent').reduce((s,o)=>s+o.cost,0),waiting:D.O.filter(o=>'wait check'.includes(o.status)).length}}});
+    A:{partners:D.pt||[],who:D.who,found:b?.action==='admin.find'?D.found:null,connected:false,settings:D.set,orders:D.O,products:P,members,rounds:[D.R,...D.old].map(r),sum:{members:members.length,owed:members.reduce((s,m)=>s+m.points,0),spent:D.O.filter(o=>o.status==='sent').reduce((s,o)=>s+o.cost,0),waiting:D.O.filter(o=>'wait check'.includes(o.status)).length}}});
   };
 })();
 let S=null,busy=false,err='';
@@ -430,9 +458,21 @@ function feed(){
    ||`<div class="empty">${giftSvg}<h2>첫 후기를 기다리고 있어요</h2><p class="sub">교환권을 받은 뒤 한 줄을 남길 수 있어요.</p><a class="btn" href="#home">캡슐 돌리러 가기</a></div>`;
 }
 
+/* 제휴·협업 신청 */
+$('#fpt').addEventListener('submit',async e=>{
+  e.preventDefault();const b={action:'partner',agree:$('#pt_agree').checked},m=$('#pt_msg'),go=$('#fpt .btn');for(const k of['company','person','phone','email','kind','area','link','body','site'])b[k]=$('#pt_'+k).value.trim();
+  if(b.link&&!/^https?:\/\//.test(b.link))b.link='https://'+b.link;
+  go.disabled=true;m.textContent='';
+  try{
+    if(!LIVE)demoApi(b);else{const r=await fetch('/api/slmam',{method:'POST',headers:{'Content-Type':'application/json','X-Slmam':'1'},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw Error(j.error)}
+    $('#pt_box').innerHTML='<div class="empty"><h2>신청을 받았어요</h2><p class="sub">내용을 살펴보고 적어주신 연락처로 답을 드릴게요. 함께하기 어려운 경우에는 연락이 늦거나 없을 수 있어요.</p><a class="btn" href="#home">홈으로 가기</a></div>';scrollTo(0,0);if(!LIVE)api();
+  }catch(x){m.textContent=/[가-힣]/.test(x?.message||'')?x.message:'연결을 확인하고 다시 시도해 주세요.'}
+  go.disabled=false;
+});
+
 /* 관리자 ---------------------------------------------------------------- */
 let tab=0,edit=null,query='';
-const TABS=['교환권 발송','상품','뽑기 회차','회원·포인트','후기','설정'];
+const TABS=['교환권 발송','상품','뽑기 회차','회원·포인트','후기','설정','제휴 신청'];
 const fld=(id,label,v='',x='type="number" min="0" inputmode="numeric"')=>`<label for="${id}">${label}<input id="${id}" ${x} value="${esc(v)}" required></label>`;
 const pills={wait:['w','대기'],sending:['w','보내는 중'],check:['c','확인 필요'],sent:['','발송 완료'],reject:['','취소']};
 function adminPaint(force){
@@ -446,9 +486,10 @@ function adminPaint(force){
    ()=>{const r=S.round,open=r&&!r.paused&&r.total<r.capacity;return`${r?`<div class="box2"><h2>제${r.id}회 ${r.total>=r.capacity?'마감':r.paused?'멈춤':'진행 중'}</h2><p>${esc(r.name)} · ${won(r.total)} / ${won(r.capacity)}자리 참여 · 당첨 ${r.wins} / ${r.prizes}</p>${r.total<r.capacity?`<p style="margin-top:12px">${btn(r.paused?'resume':'pause',r.id,r.paused?'다시 열기':'회차 멈추기',r.paused?'go':'')}</p>`:''}</div>`:''}<form class="box2" id="ar"><h2>제${(r?.id||0)+1}회 열기</h2>${open?'<p>지금 회차를 멈추거나 마감되면 새로 열 수 있어요.</p>':A.products.length?`<div class="fields"><label for="r_p">경품<select id="r_p">${A.products.map(p=>`<option value="${p.id}">${esc(p.name)} (${won(p.cost)}원)</option>`).join('')}</select></label>${fld('r_c','참여 자리',100)}${fld('r_w','당첨 수',10)}<button class="btn">새 회차 열기</button></div><p class="fine" id="r_sum" style="margin-top:12px"></p>`:'<p>상품을 먼저 넣어 주세요.</p>'}</form>`+A.rounds.map(r=>`<div class="job"><div><b>제${r.id}회 ${esc(r.name)}</b><p>참여 ${won(r.total)} / ${won(r.capacity)} · 당첨 ${r.wins} / ${r.prizes}</p></div></div>`).join('')},
    ()=>`<form id="af" class="find"><input id="aq" type="search" aria-label="회원 찾기" placeholder="닉네임, 이름, 전화번호" value="${esc(query)}" style="margin:0"><button class="btn">조회</button><button type="button" class="btn line" data-adm="all">전체 회원 정보</button></form><p class="fine">조회를 누르면 이름, 전화번호, 생년월일이 모두 보여요.</p><div id="mem">${memList()}</div>`,
    ()=>A.orders.filter(o=>o.review).map(o=>`<div class="job"><div><b>${esc(o.nick)}</b><span class="pill ${o.published?'':'w'}">${o.published?'공개 중':'확인 전'}</span><p>${esc(o.review)}</p></div><div class="acts">${o.published?btn('hidereview',o.id,'숨기기'):btn('publish',o.id,'공개하고 포인트 주기','go')}</div></div>`).join('')||'<p>아직 후기가 없어요.</p>',
-   ()=>{const t=A.settings;return`<form id="as"><div class="box2"><h2>적립 포인트</h2><div class="fields">${fld('s_join','가입',t.join)}${fld('s_att','하루 출석',t.att)}${fld('s_streak','7일 연속 보너스',t.streak)}${fld('s_game','간식게임 하루 1번',t.game)}${fld('s_lose','뽑기 꽝',t.lose)}${fld('s_review','후기 공개',t.review)}</div><p id="s_sum" style="margin-top:14px;font-weight:700"></p></div><div class="box2"><h2>지출 한도</h2><div class="fields">${fld('s_dayMax','하루 발송 한도 (원)',t.dayMax)}${fld('s_monthMax','회원당 한 달 교환 수',t.monthMax)}<label class="tick"><input type="checkbox" id="s_auto" ${t.auto?'checked':''}>승인 없이 바로 발송</label></div><p class="fine" style="margin-top:12px">처음에는 꺼 두고 신청을 하나씩 확인해 보세요. 켜면 하루 한도 안에서 자동으로 나가요.</p></div><button class="btn">설정 저장</button></form>`}
+   ()=>{const t=A.settings;return`<form id="as"><div class="box2"><h2>적립 포인트</h2><div class="fields">${fld('s_join','가입',t.join)}${fld('s_att','하루 출석',t.att)}${fld('s_streak','7일 연속 보너스',t.streak)}${fld('s_game','간식게임 하루 1번',t.game)}${fld('s_lose','뽑기 꽝',t.lose)}${fld('s_review','후기 공개',t.review)}</div><p id="s_sum" style="margin-top:14px;font-weight:700"></p></div><div class="box2"><h2>지출 한도</h2><div class="fields">${fld('s_dayMax','하루 발송 한도 (원)',t.dayMax)}${fld('s_monthMax','회원당 한 달 교환 수',t.monthMax)}<label class="tick"><input type="checkbox" id="s_auto" ${t.auto?'checked':''}>승인 없이 바로 발송</label></div><p class="fine" style="margin-top:12px">처음에는 꺼 두고 신청을 하나씩 확인해 보세요. 켜면 하루 한도 안에서 자동으로 나가요.</p></div><button class="btn">설정 저장</button></form>`},
+   ()=>A.partners.map(p=>`<div class="job"><div><b>${esc(p.company)}</b><span class="pill ${p.status==='new'?'w':''}">${{new:'새 신청',talk:'연락 중',done:'완료'}[p.status]}</span><p>${esc(p.kind)} · ${esc(p.area)} · ${date(p.at)}<br>담당 ${esc(p.person)} · ${esc(p.phone)}${p.email?' · '+esc(p.email):''}${/^https?:/.test(p.link)?`<br><a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer nofollow">${esc(p.link)}</a>`:''}</p><p style="white-space:pre-line;color:var(--ink);margin-top:8px">${esc(p.body)}</p></div><div class="acts">${p.status!=='talk'?`<button type="button" class="sb go" data-adm="pt" data-v="talk" data-id="${p.id}">연락 중으로</button>`:''}${p.status!=='done'?`<button type="button" class="sb" data-adm="pt" data-v="done" data-id="${p.id}">완료</button>`:''}<button type="button" class="sb" data-adm="ptdel" data-id="${p.id}">지우기</button></div></div>`).join('')||'<p>아직 제휴 신청이 없어요.</p>'
   ];
-  if(!keep)box.innerHTML=`<h1>관리자 페이지</h1><div class="sum"><div class="${s.waiting?'hot':''}">처리할 발송<b>${won(s.waiting)}건</b></div><div>이번 달 발송 금액<b>${won(s.spent)}원</b></div><div>회원이 가진 포인트<b>${won(s.owed)}P</b></div><div>전체 회원<b>${won(s.members)}명</b></div></div>${A.connected?'':'<p class="warn">기프티쇼 비즈가 아직 연결되지 않았어요. 그동안은 기프티쇼 비즈 사이트에서 직접 보내고 “직접 보냈어요”를 누르면 돼요.</p>'}${LIVE?'':'<p class="fine" style="margin-bottom:12px">미리보기용 예시 회원과 신청이 들어 있어요.</p>'}<div class="atabs">${TABS.map((t,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===tab}">${t}</button>`).join('')}</div><p class="err" role="alert" id="aerr" style="margin:0 0 12px">${esc(err)}</p>${views[tab]()}`;
+  if(!keep)box.innerHTML=`<h1>관리자 페이지</h1><div class="sum"><div class="${s.waiting?'hot':''}">처리할 발송<b>${won(s.waiting)}건</b></div><div>이번 달 발송 금액<b>${won(s.spent)}원</b></div><div>회원이 가진 포인트<b>${won(s.owed)}P</b></div><div>전체 회원<b>${won(s.members)}명</b></div></div>${A.connected?'':'<p class="warn">기프티쇼 비즈가 아직 연결되지 않았어요. 그동안은 기프티쇼 비즈 사이트에서 직접 보내고 “직접 보냈어요”를 누르면 돼요.</p>'}${LIVE?'':'<p class="fine" style="margin-bottom:12px">미리보기용 예시 회원과 신청이 들어 있어요.</p>'}<div class="atabs">${TABS.map((t,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===tab}">${t}${i===6&&A.partners.some(p=>p.status==='new')?`<span class="pill w">${A.partners.filter(p=>p.status==='new').length}</span>`:''}</button>`).join('')}</div><p class="err" role="alert" id="aerr" style="margin:0 0 12px">${esc(err)}</p>${views[tab]()}`;
   calc();
 }
 const memList=()=>(S.A.found||S.A.members.filter(m=>m.nick.toLowerCase().includes(query.toLowerCase()))).map(m=>`<div class="job"><div><b>${esc(m.nick)}</b>${m.blocked?'<span class="pill c">활동정지</span>':''}<p>${m.phone?`이름 ${esc(m.name)}<br>휴대폰 ${esc(m.phone.replace(/^(\d{3})(\d+)(\d{4})$/,'$1-$2-$3'))}<br>생년월일 ${esc(m.birth)}<br>`:m.name?esc(m.name)+' · 번호 끝 '+esc(m.tel)+' · ':'정보 입력 전 · '}${won(m.points)}P · 교환권 ${won(m.got)}개 받음 · ${date(m.at)} 가입</p></div><div class="acts"><button type="button" class="sb" data-adm="who" data-id="${esc(m.nick)}">회원 정보</button><button type="button" class="sb" data-adm="grant" data-id="${esc(m.nick)}">포인트 조정</button><button type="button" class="sb" data-adm="${m.blocked?'unblock':'block'}" data-id="${esc(m.nick)}">${m.blocked?'정지 해제':'활동정지'}</button></div></div>`).join('')||'<p>찾는 회원이 없어요.</p>';
@@ -472,6 +513,8 @@ $('#adm').addEventListener('click',e=>{
   if(a==='publish'||a==='hidereview')act('moderate',{id,publish:a==='publish',review:o.review});
   if(a==='all'){query='';act('find',{q:''}).then(()=>adminPaint(true))}
   if(a==='who')act('who',{nick:id}).then(x=>{if(x)show('who',x.A.who)});
+  if(a==='pt')act('partner',{id:+id,status:b.dataset.v});
+  if(a==='ptdel')show('ask',{t:'이 신청을 지울까요?',d:'연락처와 내용이 모두 지워지고 되돌릴 수 없어요.',ok:'지우기',body:()=>({action:'admin.partner',id:+id,remove:true})});
   if(a==='grant')show('grant',{nick:id,gid:newId(),has:(S.A.found||S.A.members).find(m=>m.nick===id)?.points||0})
 });
 $('#adm').addEventListener('submit',async e=>{
@@ -592,12 +635,13 @@ $('#gNew').onclick=fresh;
 
 /* 화면 전환 */
 function route(first){
-  const h=location.hash.slice(1),v=h.startsWith('info')?'info':['town','game','review','shop','admin','privacy'].includes(h)?h:'home';
+  const h=location.hash.slice(1),v=h.startsWith('info')?'info':['town','game','review','shop','admin','privacy','partner'].includes(h)?h:'home';
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(v==='home'&&care){care=false;town()}if(v==='info')info(h.slice(5));if(first!==true)scrollTo(0,0);if(v==='admin'&&S){adminPaint(true);if(LIVE&&!S.A)api()}
 }
 addEventListener('hashchange',route);
+$('#pt_go').onclick=e=>{e.preventDefault();$('#fpt')?.scrollIntoView({behavior:'smooth',block:'start'});$('#pt_company')?.focus({preventScroll:true})};
 $('#mode').textContent=LIVE?'':'미리보기 화면 · 문자는 나가지 않고, 새로고침하면 처음으로 돌아가요';
 route(true);town();fresh();
 api().then(()=>{const j=new URLSearchParams(location.search).get('join');if(LIVE&&j&&S?.signed){history.replaceState(null,'','/');want=j;j==='attend'||j.startsWith('buy')?location.hash='shop':0;flow()}});

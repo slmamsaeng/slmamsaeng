@@ -23,6 +23,7 @@ const setup = db => ready ??= (async () => {
   await db.batch([...SCHEMA, 'CREATE TABLE IF NOT EXISTS sm_keys(k TEXT PRIMARY KEY, v TEXT NOT NULL)'].map(s => db.prepare(s)));
   for (const k of ['session', 'phone']) await db.prepare('INSERT OR IGNORE INTO sm_keys VALUES(?,?)').bind(k, b64(crypto.getRandomValues(new Uint8Array(32)))).run();
   await db.prepare('DELETE FROM sm_left WHERE at<?').bind(Date.now() - 30 * 864e5).run();
+  await db.prepare('DELETE FROM sm_partners WHERE at<?').bind(Date.now() - 365 * 864e5).run();
   return Object.fromEntries((await db.prepare('SELECT k, v FROM sm_keys').all()).results.map(r => [r.k, r.v]));
 })().catch(e => { ready = null; throw e });
 
