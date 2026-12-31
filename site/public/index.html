@@ -368,6 +368,7 @@ const D={
  account:()=>`<h2 id="dt">${esc(S.member.nick)}님</h2><p>보유 포인트</p><p class="jua" style="font-size:40px;color:var(--orange)">${won(S.points)}P</p><button class="btn line" data-act="edit">내 정보 수정</button><button class="btn" data-act="shop">포인트샵과 내 교환권</button>${S.admin?'<button class="btn line" data-act="admin">관리자 페이지</button>':''}${LIVE?'<a class="btn line" href="/logout">로그아웃</a>':''}<p style="text-align:center;margin-top:14px"><button type="button" data-act="leave" style="border:0;background:none;text-decoration:underline;color:var(--soft);min-height:44px">회원 탈퇴</button></p>`,
  review:o=>`<h2 id="dt">한 줄 후기</h2><form id="fr" data-id="${esc(o.id)}"><textarea id="rtext" rows="4" maxlength="180" required aria-label="후기" placeholder="오늘의 휴식은 어땠나요?">${esc(o.review)}</textarea><p class="fine">실명이나 연락처는 남기지 마세요. 운영자가 확인해 공개하면 ${won(S.rules.review)}P를 드려요.</p><button class="btn">후기 저장</button>${o.review?`<button class="btn line" type="button" data-act="wipe" data-id="${esc(o.id)}">후기 삭제</button>`:''}</form>`,
  who:w=>`<h2 id="dt">${esc(w.nick)}님</h2><div class="box">이름 ${esc(w.name)}<br>휴대폰 ${esc(w.phone)}<br>생년월일 ${esc(w.birth)}</div><p class="fine">교환권 발송과 문의 응대에만 써 주세요.</p><button class="btn" data-act="close">닫기</button>`,
+ grant:g=>`<h2 id="dt">${esc(g.nick)}님 포인트 조정</h2><p>지금 ${won(g.has)}P를 가지고 있어요.</p><form id="fg"><div style="display:flex;gap:22px;margin:6px 0"><label class="tick"><input type="radio" name="gs" value="1" checked>더하기</label><label class="tick"><input type="radio" name="gs" value="-1">빼기</label></div><label for="gamt">포인트</label><input type="text" id="gamt" inputmode="numeric" maxlength="9" required placeholder="예) 100"><p class="fine" style="margin-bottom:10px">한 번에 100,000P까지 조정할 수 있어요.</p><label for="gwhy">이유</label><input type="text" id="gwhy" maxlength="40" required placeholder="예) 카페 이벤트 참여"><p class="fine">이유는 회원의 포인트 내역에도 보여요.</p><p id="gsum" style="font-weight:700;margin-top:10px"></p><button class="btn">적용하기</button></form>`,
  ask:q=>`<h2 id="dt">${esc(q.t)}</h2><p>${esc(q.d)}</p>${q.input?`<label for="askin" style="display:block;margin-top:12px">${esc(q.input)}</label><input type="text" id="askin" maxlength="40">`:''}<button class="btn" data-act="askok">${esc(q.ok)}</button><button class="btn line" data-act="close">그만두기</button>`
 };
 function show(k,arg){cur=[k,arg];$('#dbody').innerHTML=D[k](arg)+'<p class="err" role="alert"></p>';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -394,11 +395,16 @@ dlg.addEventListener('click',async ev=>{
   if(a==='leave')show('ask',{t:'탈퇴할까요?',d:`이름, 전화번호 같은 가입 정보와 모은 ${won(S.points)}P가 지워지고 되돌릴 수 없어요. 30일 동안은 다시 가입할 수 없어요.`,ok:'탈퇴하기',body:()=>({action:'leave'}),then:()=>{if(LIVE)location.href='/logout'}});
   if(a==='askok'){const then=cur[1].then;await api(cur[1].body($('#askin')?.value.trim()||''))?(hide(),then?.()):failed()}
 });
+dlg.addEventListener('input',()=>{if(!$('#gsum'))return;const n=Number($('#gamt').value.replace(/[,\s]/g,'')),left=cur[1].has+n*$('[name=gs]:checked').value;$('#gsum').textContent=n>0?left<0?'가진 포인트보다 많이 뺄 수 없어요.':'적용하면 '+won(left)+'P가 돼요.':''});
 dlg.addEventListener('submit',async ev=>{
   ev.preventDefault();if(busy)return;const f=ev.target,id=f.dataset.id;
   if(f.id==='fj'){await api({action:'join',nick:$('#nick').value.trim(),name:$('#name').value.trim(),phone:$('#phone').value,birth:$('#birth').value,agree:$('#agree').checked})?flow():failed()}
   if(f.id==='fc'){await api({action:'claim',id,phone:$('#phone').value,agree:$('#agree').checked})?show('result',S.entries.find(e=>e.id===id)):failed()}
   if(f.id==='fb'){await api({action:'buy',id:buyId,product:+id,phone:$('#phone').value,agree:$('#agree').checked})?show('bought'):failed()}
+  if(f.id==='fg'){const g=cur[1],n=Number($('#gamt').value.replace(/[,\s]/g,'')),amt=n*$('[name=gs]:checked').value,why=$('#gwhy').value.trim();
+    if(!Number.isInteger(n)||n<1){err='포인트를 1 이상의 숫자로 적어 주세요.';return failed()}
+    if(n>100000){err='한 번에 100,000P까지만 조정할 수 있어요.';return failed()}
+    await api({action:'admin.grant',nick:g.nick,amt,why,id:g.gid})?hide():failed()}
   if(f.id==='fr'){await api({action:'review',id,review:$('#rtext').value.trim()})?hide():failed()}
   if(f.id==='fd'){
     const body={action:'draw',round:S.round.id,follow:$('#fol').checked,like:$('#lik').checked};
@@ -460,7 +466,7 @@ $('#adm').addEventListener('click',e=>{
   if(a==='publish'||a==='hidereview')act('moderate',{id,publish:a==='publish',review:o.review});
   if(a==='all'){query='';act('find',{q:''}).then(()=>adminPaint(true))}
   if(a==='who')act('who',{nick:id}).then(x=>{if(x)show('who',x.A.who)});
-  if(a==='grant'){const gid=newId();show('ask',{t:id+'님 포인트 조정',d:'더할 때는 100, 뺄 때는 -100처럼 적고 한 칸 띄운 뒤 이유를 적어 주세요. 이유는 회원에게도 보여요.',input:'예) 100 카페 이벤트 참여',ok:'적용하기',body:v=>{const m=v.match(/^([+-]?\d+)\s+(.+)$/)||['',0,''];return{action:'admin.grant',nick:id,amt:+m[1],why:m[2],id:gid}}})}
+  if(a==='grant')show('grant',{nick:id,gid:newId(),has:(S.A.found||S.A.members).find(m=>m.nick===id)?.points||0})
 });
 $('#adm').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;const v=k=>$('#'+k).value.trim();let b;
