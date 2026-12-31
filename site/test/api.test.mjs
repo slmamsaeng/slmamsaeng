@@ -51,5 +51,11 @@ const b4=(await c(P[0])).points;const two=await Promise.all([1,2].map(()=>c(A,{a
 assert.equal((await c(P[0])).points,b4+1000);assert((await c(P[1])).ledger[0].amt===500&&(await c(P[2])).ledger[0].amt===100);assert.equal((await rk(null)).past.length,3);assert((await ad()).paid);
 await play(P[0],'hush',50,10);await c(A,{action:'admin.block',nick:'선수1',block:true});assert.equal((await rk(null)).top.length,0);await c(A,{action:'admin.block',nick:'선수1',block:false});assert.equal((await rk(null)).top.length,1);await c(A,{action:'admin.unscore',nick:'선수1',month:'2027-06'});assert.equal((await rk(null)).top.length,0);
 await c(P[0],{action:'leave'});assert.equal((await rk(null)).past[0].nick,null);}
+{ // 아이 정보
+const c=(u,b)=>call(u,b),B={id:'bb1'},ok1={action:'baby',name:'콩이',kind:'baby',date:'2026-09-01',region:'경기',city:'수원시',agree:true};now=Date.parse('2027-01-10T03:00:00Z');
+assert((await c(B,ok1)).error);await c(B,{action:'join',nick:'콩이맘',agree:true});assert.equal((await c(B)).baby,null);assert.match((await c(B,{...ok1,agree:undefined})).error,/동의/);
+for(const x of[{date:'2026-02-30'},{date:'1990-01-01'},{kind:'x'},{name:'가'.repeat(13)},{region:'<b>'}])assert((await c(B,{...ok1,...x})).error);
+assert.deepEqual((await c(B,ok1)).baby,{name:'콩이',kind:'baby',date:'2026-09-01',region:'경기',city:'수원시'});assert.equal((await c(U)).baby,null);assert(!JSON.stringify((await c(A)).A).includes('콩이"'));
+await c(B,{action:'baby',remove:true});assert.equal((await c(B)).baby,null);await c(B,ok1);await c(B,{action:'leave'});assert.equal(d.prepare("SELECT COUNT(*) n FROM sm_baby").get().n,0);}
 let body;const ok=await sendGift({id:'t',code:'G',phone:'010',name:'n'},env,async(u,x)=>{body=x.body;return new Response('{"code":"0000","result":{"code":"0000","result":{"orderNo":"9"}}}')});assert.equal(ok.state,'sent');assert.equal(ok.gift,'9');assert.equal(body.get('api_code'),'0204');
 console.log('서버 테스트 모두 통과',(await call(A)).A.sum);

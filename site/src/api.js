@@ -20,6 +20,7 @@ export const SCHEMA = [
 `CREATE INDEX IF NOT EXISTS sm_runs_uid ON sm_runs(uid, at)`,
 `CREATE TABLE IF NOT EXISTS sm_scores(month TEXT NOT NULL, uid TEXT NOT NULL, game TEXT NOT NULL, score INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(month, uid, game))`,
 `CREATE TABLE IF NOT EXISTS sm_awards(month TEXT NOT NULL, place INTEGER NOT NULL, uid TEXT NOT NULL, amt INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(month, place))`,
+`CREATE TABLE IF NOT EXISTS sm_baby(uid TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, date TEXT NOT NULL, region TEXT NOT NULL, city TEXT NOT NULL, agreed INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_left(h TEXT PRIMARY KEY, at INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_settings(k TEXT PRIMARY KEY, v INTEGER NOT NULL)`
 ];
@@ -152,6 +153,16 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         if (!await earn(uid, set.att, '출석', `att:${uid}:${today}`).run().then(r => r.meta.changes)) no('오늘은 이미 출석했어요.');
         const w = await week();
         if (w === 7) await earn(uid, set.streak, '7일 연속 출석', `str:${uid}:${today}`).run();
+      } else if (a === 'baby') {
+        // 아이 정보는 따로 동의한 회원만 저장하고, 관리자 화면에는 내보내지 않는다
+        if (b.remove) await run('DELETE FROM sm_baby WHERE uid=?', uid);
+        else {
+          if (b.agree !== true) no('아이 정보 저장에 동의해 주세요.');
+          const v = k => String(b[k] ?? '').trim(), d = v('date'), t = new Date(d + 'T00:00:00Z');
+          if (!['preg', 'baby'].includes(b.kind) || !/^\d{4}-\d\d-\d\d$/.test(d) || isNaN(t) || t.toISOString().slice(0, 10) !== d || Math.abs(t - now) > 8 * 366 * 864e5) no('날짜를 다시 확인해 주세요.');
+          if (v('name').length > 12 || !/^[가-힣]{2}$/.test(v('region')) || v('city').length > 20) no('아이 이름은 12자까지, 지역은 목록에서 골라 주세요.');
+          await run('INSERT OR REPLACE INTO sm_baby(uid,name,kind,date,region,city,agreed) VALUES(?,?,?,?,?,?,?)', uid, v('name'), b.kind, d, v('region'), v('city'), now);
+        }
       } else if (a === 'leave') {
         if (await one(`SELECT 1 x FROM sm_orders WHERE uid=? AND status IN ('wait','sending','check')`, uid)) no('준비 중인 교환권이 있어요. 발송이 끝난 뒤 탈퇴할 수 있어요.');
         // 참여 수와 지출 합계는 남기되 누구의 기록인지는 되돌릴 수 없게 지운다.
@@ -160,7 +171,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
           q('INSERT OR REPLACE INTO sm_left(h,at) VALUES(?,?),(?,?)', await leftKey(uid), now, await leftKey((await one('SELECT phone_h FROM sm_profiles WHERE uid=?', uid)).phone_h), now),
           q('UPDATE sm_entries SET uid=? WHERE uid=?', gone, uid),
           q(`UPDATE sm_orders SET uid=?, phone='', phone_h=id, review='', published=0 WHERE uid=?`, gone, uid),
-          q('DELETE FROM sm_ledger WHERE uid=?', uid), q('DELETE FROM sm_scores WHERE uid=?', uid), q('DELETE FROM sm_runs WHERE uid=?', uid), q('UPDATE sm_awards SET uid=? WHERE uid=?', gone, uid), q('DELETE FROM sm_profiles WHERE uid=?', uid), q('DELETE FROM sm_members WHERE uid=?', uid)
+          q('DELETE FROM sm_ledger WHERE uid=?', uid), q('DELETE FROM sm_scores WHERE uid=?', uid), q('DELETE FROM sm_runs WHERE uid=?', uid), q('UPDATE sm_awards SET uid=? WHERE uid=?', gone, uid), q('DELETE FROM sm_profiles WHERE uid=?', uid), q('DELETE FROM sm_baby WHERE uid=?', uid), q('DELETE FROM sm_members WHERE uid=?', uid)
         ]);
       } else if (a === 'game') {
         if (b.run !== undefined) {
@@ -316,10 +327,11 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         signed: !!uid, uid: uid || '', admin: !!user?.admin, member: m, nick: mm?.nick || '', rules: { ...rules, monthMax }, round: r || null,
         shop: await all('SELECT id,name,brand,kind,price,stock FROM sm_products WHERE shown=1 ORDER BY price'),
         feed: await all(`SELECT o.id, m.nick, o.name, o.review FROM sm_orders o JOIN sm_members m ON m.uid=o.uid WHERE o.published=1 AND o.review<>'' ORDER BY o.at DESC LIMIT 50`),
-        points: 0, week: 0, did: {}, ledger: [], entries: [], orders: []
+        baby: null, points: 0, week: 0, did: {}, ledger: [], entries: [], orders: []
       };
       if (m) {
         const t = day(now);
+        S.baby = await one('SELECT name, kind, date, region, city FROM sm_baby WHERE uid=?', uid) || null;
         S.points = await balance(); S.week = await week();
         for (const x of await all('SELECT k FROM sm_ledger WHERE k IN (?,?)', `att:${uid}:${t}`, `game:${uid}:${t}`)) S.did[x.k.split(':')[0]] = 1;
         S.ledger = await all('SELECT amt, why, at FROM sm_ledger WHERE uid=? ORDER BY id DESC LIMIT 30', uid);
