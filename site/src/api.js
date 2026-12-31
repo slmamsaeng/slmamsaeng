@@ -7,6 +7,7 @@
 
 export const SCHEMA = [
 `CREATE TABLE IF NOT EXISTS sm_members(uid TEXT PRIMARY KEY, nick TEXT NOT NULL UNIQUE COLLATE NOCASE, blocked INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS sm_profiles(uid TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, phone_h TEXT NOT NULL UNIQUE, birth TEXT NOT NULL, agreed INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_ledger(id INTEGER PRIMARY KEY, uid TEXT NOT NULL, amt INTEGER NOT NULL, why TEXT NOT NULL, k TEXT NOT NULL UNIQUE, at INTEGER NOT NULL)`,
 `CREATE INDEX IF NOT EXISTS sm_ledger_uid ON sm_ledger(uid, id)`,
 `CREATE TABLE IF NOT EXISTS sm_products(id INTEGER PRIMARY KEY, name TEXT NOT NULL, brand TEXT NOT NULL, kind TEXT NOT NULL, code TEXT NOT NULL, cost INTEGER NOT NULL, price INTEGER NOT NULL, stock INTEGER NOT NULL, shown INTEGER NOT NULL DEFAULT 0)`,
@@ -27,6 +28,13 @@ const KST = 9 * 36e5, DAY = 864e5;
 const day = t => new Date(t + KST).toISOString().slice(0, 10);
 const dayStart = t => Math.floor((t + KST) / DAY) * DAY - KST;
 const monthStart = t => { const d = new Date(t + KST); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - KST };
+function birthday(v, t = Date.now()) {
+  const s = String(v || '').replace(/\D/g, ''), iso = `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}`, d = new Date(iso + 'T00:00:00Z');
+  if (s.length !== 8 || isNaN(d) || d.toISOString().slice(0, 10) !== iso || iso < '1900-01-01' || iso > day(t)) no('생년월일을 19900101처럼 8자리로 적어 주세요.');
+  if (`${+iso.slice(0, 4) + 14}${iso.slice(4)}` > day(t)) no('만 14세부터 가입할 수 있어요.');
+  return iso;
+}
+const hideName = n => n.length < 3 ? n[0] + '*' : n[0] + '*'.repeat(n.length - 2) + n.at(-1);
 const newId = () => 'sm' + crypto.randomUUID().replaceAll('-', '').slice(0, 20);          // 기프티쇼 tr_id 는 25자 이하
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 
@@ -42,7 +50,10 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
   try {
     const set = { ...DEFAULTS };
     for (const r of await all('SELECT k, v FROM sm_settings')) if (r.k in set) set[r.k] = r.v;
-    const me = uid ? await one('SELECT * FROM sm_members WHERE uid=?', uid) : null;
+    const row = uid ? await one('SELECT * FROM sm_members WHERE uid=?', uid) : null;
+    const me = row && await one('SELECT 1 x FROM sm_profiles WHERE uid=?', uid) ? row : null;     // 필수 정보까지 적어야 회원
+    const leftKey = async v => hash('left:' + (env.PHONE_SALT || '') + v);
+    let who = null;
     const round = await one('SELECT * FROM sm_rounds ORDER BY id DESC LIMIT 1');
     const earn = (who, amt, why, k) => q('INSERT OR IGNORE INTO sm_ledger(uid,amt,why,k,at) SELECT ?,?,?,?,? WHERE ?<>0', who, amt, why, k, now, amt);
 
@@ -64,21 +75,27 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
       if (!uid) return reply({ error: '로그인이 필요해요.' }, 401);
       const b = await request.json().catch(() => no('잘못된 요청이에요.')), a = b.action;
       if (a === 'join') {
-        const nick = String(b.nick || '').trim();
+        const nick = String(b.nick || '').trim(), name = String(b.name || '').trim().replace(/\s+/g, ' ');
         if (!/^[가-힣A-Za-z0-9_]{2,12}$/.test(nick)) no('닉네임은 한글, 영문, 숫자, 밑줄로 2~12자까지 쓸 수 있어요.');
-        if (b.agree !== true) no('회원 정보 저장에 동의해 주세요.');
-        if (!me) {
+        if (!/^\p{L}[\p{L} .'-]{1,29}$/u.test(name)) no('이름을 다시 확인해 주세요.');
+        const birth = birthday(b.birth, now);
+        const [tel, telH] = await phone(b, '개인정보 수집·이용에 동의해 주세요.');
+        if (!row) {
           // 탈퇴와 재가입을 되풀이해 뽑기를 여러 번 하지 못하게 30일 동안만 막는다.
           await run('DELETE FROM sm_left WHERE at<?', now - 30 * DAY);
-          if (await one('SELECT 1 x FROM sm_left WHERE h=?', await hash('left:' + (env.PHONE_SALT || '') + uid))) no('탈퇴한 뒤 30일이 지나야 다시 가입할 수 있어요.');
-          if (!await run('INSERT OR IGNORE INTO sm_members(uid,nick,at) VALUES(?,?,?)', uid, nick, now)) no('이미 쓰고 있는 닉네임이에요.');
-          await earn(uid, set.join, '가입 축하', 'join:' + uid).run();
+          if (await one('SELECT 1 x FROM sm_left WHERE h IN (?,?)', await leftKey(uid), await leftKey(telH))) no('탈퇴한 뒤 30일이 지나야 다시 가입할 수 있어요.');
         }
+        if (await one('SELECT 1 x FROM sm_profiles WHERE phone_h=? AND uid<>?', telH, uid)) no('이미 가입에 쓰인 휴대폰 번호예요.');
+        if (row) { if (!await run('UPDATE OR IGNORE sm_members SET nick=? WHERE uid=?', nick, uid)) no('이미 쓰고 있는 닉네임이에요.') }
+        else if (!await run('INSERT OR IGNORE INTO sm_members(uid,nick,at) VALUES(?,?,?)', uid, nick, now)) no('이미 쓰고 있는 닉네임이에요.');
+        if (!await run(`INSERT INTO sm_profiles(uid,name,phone,phone_h,birth,agreed) VALUES(?,?,?,?,?,?)
+          ON CONFLICT(uid) DO UPDATE SET name=excluded.name, phone=excluded.phone, phone_h=excluded.phone_h, birth=excluded.birth, agreed=excluded.agreed`, uid, name, tel, telH, birth, now)) no('다시 시도해 주세요.');
+        await earn(uid, set.join, '가입 축하', 'join:' + uid).run();
       } else if (String(a).startsWith('admin.')) {
         if (!user.admin) return reply({ error: '관리자만 쓸 수 있어요.' }, 403);
         await admin(a.slice(6), b);
       } else {
-        if (!me) no('먼저 닉네임을 만들어 주세요.');
+        if (!me) no('먼저 회원가입을 마쳐 주세요.');
         if (me.blocked) no('이용이 멈춘 계정이에요. 운영자에게 문의해 주세요.');
         await member(a, b);
       }
@@ -86,10 +103,10 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
 
     return reply(await state(new URL(request.url).searchParams.get('view') === 'admin'));
 
-    async function phone(b) {
+    async function phone(b, ask = '번호를 발송에 쓰는 데 동의해 주세요.') {
       const p = String(b.phone || '').replace(/\D/g, '');
       if (!/^01[016789]\d{7,8}$/.test(p)) no('휴대폰 번호를 다시 확인해 주세요.');
-      if (b.agree !== true) no('번호를 발송에 쓰는 데 동의해 주세요.');
+      if (b.agree !== true) no(ask);
       if (!env.PHONE_SALT) no('운영 설정이 끝나지 않아 아직 신청할 수 없어요.');
       return [p, await hash(env.PHONE_SALT + p)];
     }
@@ -105,10 +122,10 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         // 참여 수와 지출 합계는 남기되 누구의 기록인지는 되돌릴 수 없게 지운다.
         const gone = 'gone-' + crypto.randomUUID();
         await db.batch([
-          q('INSERT OR REPLACE INTO sm_left(h,at) VALUES(?,?)', await hash('left:' + (env.PHONE_SALT || '') + uid), now),
+          q('INSERT OR REPLACE INTO sm_left(h,at) VALUES(?,?),(?,?)', await leftKey(uid), now, await leftKey((await one('SELECT phone_h FROM sm_profiles WHERE uid=?', uid)).phone_h), now),
           q('UPDATE sm_entries SET uid=? WHERE uid=?', gone, uid),
           q(`UPDATE sm_orders SET uid=?, phone='', phone_h=id, review='', published=0 WHERE uid=?`, gone, uid),
-          q('DELETE FROM sm_ledger WHERE uid=?', uid), q('DELETE FROM sm_members WHERE uid=?', uid)
+          q('DELETE FROM sm_ledger WHERE uid=?', uid), q('DELETE FROM sm_profiles WHERE uid=?', uid), q('DELETE FROM sm_members WHERE uid=?', uid)
         ]);
       } else if (a === 'game') {
         await earn(uid, set.game, '간식게임 완료', `game:${uid}:${today}`).run();
@@ -195,6 +212,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         const n = await run(`INSERT OR IGNORE INTO sm_ledger(uid,amt,why,k,at) SELECT ?,?,?,?,? WHERE ? + (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=?) >= 0`, m.uid, amt, text(b.why, 40, '이유'), 'grant:' + text(b.id, 40, '요청 번호'), now, amt, m.uid);
         if (!n) no('가진 포인트보다 많이 뺄 수 없어요.');
       }
+      else if (a === 'who') who = await one('SELECT m.nick, p.name, p.phone, p.birth FROM sm_members m JOIN sm_profiles p ON p.uid=m.uid WHERE m.nick=?', String(b.nick)) || no('아직 정보를 적지 않은 회원이에요.');
       else if (a === 'block') await run('UPDATE sm_members SET blocked=? WHERE nick=?', b.block ? 1 : 0, String(b.nick));
       else if (a === 'moderate') {
         // 관리자가 읽은 글과 지금 글이 같을 때만 공개한다.
@@ -211,11 +229,11 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
     }
 
     async function state(wantAdmin) {
-      const m = uid ? await one('SELECT * FROM sm_members WHERE uid=?', uid) : null;
+      const mm = uid ? await one('SELECT m.nick, p.name, p.phone, p.birth FROM sm_members m LEFT JOIN sm_profiles p ON p.uid=m.uid WHERE m.uid=?', uid) : null, m = mm?.phone ? mm : null;
       const r = await one(`SELECT r.*, p.name, p.kind, (SELECT COUNT(*) FROM sm_entries WHERE round=r.id) total, (SELECT COALESCE(SUM(won),0) FROM sm_entries WHERE round=r.id) wins FROM sm_rounds r JOIN sm_products p ON p.id=r.product ORDER BY r.id DESC LIMIT 1`);
       const { monthMax, dayMax, auto, ...rules } = set;
       const S = {
-        signed: !!uid, uid: uid || '', admin: !!user?.admin, member: m && { nick: m.nick }, rules: { ...rules, monthMax }, round: r || null,
+        signed: !!uid, uid: uid || '', admin: !!user?.admin, member: m, nick: mm?.nick || '', rules: { ...rules, monthMax }, round: r || null,
         shop: await all('SELECT id,name,brand,kind,price,stock FROM sm_products WHERE shown=1 ORDER BY price'),
         feed: await all(`SELECT o.id, m.nick, o.name, o.review FROM sm_orders o JOIN sm_members m ON m.uid=o.uid WHERE o.published=1 AND o.review<>'' ORDER BY o.at DESC LIMIT 50`),
         points: 0, week: 0, did: {}, ledger: [], entries: [], orders: []
@@ -229,10 +247,10 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         S.orders = await all(`SELECT id, name, price, status, substr(phone,-4) tel, at, review, published FROM sm_orders WHERE uid=? ORDER BY at DESC LIMIT 30`, uid);
       }
       if (wantAdmin && user?.admin) S.A = {
-        connected, settings: set,
+        connected, settings: set, who,
         orders: await all(`SELECT o.id, m.nick, o.name, o.code, o.cost, o.price, o.phone, o.status, o.err, o.at, o.review, o.published FROM sm_orders o JOIN sm_members m ON m.uid=o.uid ORDER BY o.status IN ('wait','check','sending') DESC, o.at DESC LIMIT 200`),
         products: await all('SELECT * FROM sm_products ORDER BY id'),
-        members: await all(`SELECT m.nick, m.blocked, m.at, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=m.uid) points, (SELECT COUNT(*) FROM sm_orders WHERE uid=m.uid AND status='sent') got FROM sm_members m ORDER BY m.at DESC LIMIT 500`),
+        members: (await all(`SELECT m.nick, m.blocked, m.at, p.name, p.phone, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=m.uid) points, (SELECT COUNT(*) FROM sm_orders WHERE uid=m.uid AND status='sent') got FROM sm_members m LEFT JOIN sm_profiles p ON p.uid=m.uid ORDER BY m.at DESC LIMIT 500`)).map(({ name, phone, ...x }) => ({ ...x, name: name ? hideName(name) : '', tel: (phone || '').slice(-4) })),
         rounds: await all(`SELECT r.id, r.capacity, r.prizes, p.name, (SELECT COUNT(*) FROM sm_entries WHERE round=r.id) total, (SELECT COALESCE(SUM(won),0) FROM sm_entries WHERE round=r.id) wins FROM sm_rounds r JOIN sm_products p ON p.id=r.product ORDER BY r.id DESC LIMIT 30`),
         sum: await one(`SELECT (SELECT COUNT(*) FROM sm_members) members, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger) owed, (SELECT COALESCE(SUM(cost),0) FROM sm_orders WHERE status='sent' AND sent_at>=?) spent, (SELECT COUNT(*) FROM sm_orders WHERE status IN ('wait','check')) waiting`, monthStart(now))
       };

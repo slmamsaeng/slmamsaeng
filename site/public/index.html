@@ -232,6 +232,14 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 </style>
 <div id="adm"></div>
 </section>
+<section class="view in page" id="v-privacy" hidden><div class="art"><h1>개인정보처리방침</h1><p class="sub">슬맘생(운영: 유디에이치)이 회원 정보를 어떻게 다루는지 알려드려요. 2026년 12월 31일부터 적용해요.</p>
+<h2>모으는 정보와 쓰는 곳</h2><p>가입할 때 카카오 회원번호, 닉네임, 이름, 휴대폰 번호, 생년월일을 받아요. 이용하는 동안 출석, 뽑기, 포인트, 교환권, 후기 기록이 쌓여요.</p><p>본인을 구분하고 중복 가입을 막는 일, 만 14세 이상인지 확인하는 일, 교환권을 보내고 문의에 답하는 일에만 써요. 만 14세 미만은 가입할 수 없어요.</p>
+<h2>보관 기간과 삭제</h2><p>탈퇴하면 가입 정보와 포인트 내역을 바로 지워요. 뽑기와 교환권 기록은 누구의 것인지 알 수 없게 바꿔 숫자 집계에만 남겨요. 탈퇴와 가입을 반복하는 부정 참여를 막기 위해, 회원번호와 휴대폰 번호를 알아볼 수 없게 바꾼 값을 30일 동안 보관한 뒤 가입 확인에 쓰지 않고 지워요.</p>
+<h2>정보를 맡기거나 전달하는 곳</h2><p>교환권을 보낼 때 휴대폰 번호를 기프티쇼 비즈(㈜케이티알파)에 전달해요. 신청할 때 따로 동의를 받아요. 발송이 끝난 신청 기록에는 번호 뒤 4자리만 남겨요.</p><p>홈페이지와 회원 정보는 미국 회사 Cloudflare, Inc.의 서비스에 보관하며, 서버가 해외에 있을 수 있어요. 가입하거나 이용할 때 인터넷으로 전송돼요. 이 밖에는 법에 따른 경우가 아니면 다른 곳에 넘기지 않아요.</p>
+<h2>회원의 권리</h2><p>화면 오른쪽 위 포인트 버튼을 누르면 내 정보를 보고 고치거나 탈퇴할 수 있어요. 가입 동의는 거부할 수 있지만, 필수 정보라서 동의하지 않으면 가입할 수 없어요.</p>
+<h2>쿠키</h2><p>로그인을 유지하는 데 필요한 쿠키만 써요. 최대 30일 동안 유지되고, 로그아웃하면 지워져요.</p>
+<h2>문의</h2><p>개인정보 보호책임자: 유디에이치 대표<br>문의: <a href="https://naver.me/FZoH9bGF" target="_blank" rel="noopener">슬맘생 네이버 카페</a></p>
+</div></section>
 <section class="view in page" id="v-review" hidden><style>.rv{max-width:680px;margin:auto}.say{background:var(--mint);border-radius:20px 20px 20px 4px;padding:18px 22px;margin-bottom:12px}.say b{font-size:15px;color:var(--green)}.empty{text-align:center;padding:26px 20px}.empty svg{width:150px}</style>
 <div class="rv"><h1>교환권 후기</h1><p class="sub">간식과 함께한 짧은 휴식 이야기예요. 누구나 읽을 수 있어요.</p><div id="feed"></div></div></section>
 </main>
@@ -245,7 +253,7 @@ dialog input[type=text],dialog textarea{display:block;width:100%;border:2px soli
 dialog .big{display:block;width:170px;margin:4px auto 10px}dialog .rec{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 2px;text-align:left}
 .err{color:#b3261e;font-weight:600;margin-top:10px}
 </style>
-<footer><div class="in"><p>슬맘생 · 임신부터 육아까지 함께해요<br><span id="mode"></span></p><p><a href="https://slmamsaeng.github.io/slmamsaeng/">우리동네 육아정보</a><a href="https://naver.me/FZoH9bGF" target="_blank" rel="noopener">네이버 카페</a><a href="#rules" data-open="rules">참여 방법</a><a href="#review">후기</a><a href="#admin" id="admlink" hidden>관리자 페이지</a></p></div></footer>
+<footer><div class="in"><p>슬맘생 · 임신부터 육아까지 함께해요<br><span id="mode"></span></p><p><a href="https://slmamsaeng.github.io/slmamsaeng/">우리동네 육아정보</a><a href="https://naver.me/FZoH9bGF" target="_blank" rel="noopener">네이버 카페</a><a href="#rules" data-open="rules">참여 방법</a><a href="#review">후기</a><a href="#privacy"><b>개인정보처리방침</b></a><a href="#admin" id="admlink" hidden>관리자 페이지</a></p></div></footer>
 <dialog id="dlg" aria-labelledby="dt"><button class="x" type="button" aria-label="닫기" data-act="close">×</button><div id="dbody"></div></dialog>
 
 <script>
@@ -270,7 +278,7 @@ const demoApi=(()=>{
   const order=(b,p,price,x={})=>{if(!/^01[016789]\d{7,8}$/.test(b.phone.replace(/\D/g,'')))no('휴대폰 번호를 다시 확인해 주세요.');const o={id:b.oid||b.id,nick:D.me,name:p.name,code:p.code,cost:p.cost,price,phone:b.phone.replace(/\D/g,''),status:'wait',err:'',at:Date.now(),review:'',published:0,mine:1,pid:p.id,...x};D.O.unshift(o);return o};
   const sent=o=>{o.status='sent';o.phone=o.phone.slice(-4);o.err=''};
   const acts={
-   signin(){D.signed=true},join(b){if(!/^[가-힣A-Za-z0-9_]{2,12}$/.test(b.nick))no('닉네임은 한글, 영문, 숫자, 밑줄로 2~12자까지 쓸 수 있어요.');D.me=b.nick;add(D.set.join,'가입 축하')},
+   signin(){D.signed=true},join(b){if(!/^[가-힣A-Za-z0-9_]{2,12}$/.test(b.nick))no('닉네임은 한글, 영문, 숫자, 밑줄로 2~12자까지 쓸 수 있어요.');if(b.birth.replace(/\D/g,'').length!==8)no('생년월일을 19900101처럼 8자리로 적어 주세요.');const first=!D.me;D.me=b.nick;D.prof={name:b.name,phone:b.phone,birth:b.birth};if(first)add(D.set.join,'가입 축하')},
    attend(){if(D.did.att)no('오늘은 이미 출석했어요.');D.did.att=1;D.week++;add(D.set.att,'출석')},game(){if(!D.did.game){D.did.game=1;add(D.set.game,'간식게임 완료')}},
    draw(){const w=n++%2===0;D.entries=[{id:'e'+n,round:D.R.id,won:+w,at:Date.now(),order:null}];D.R.total++;D.R.wins+=+w;if(!w)add(D.set.lose,'뽑기 참여')},again(){D.entries=[]},leave(){if(D.O.some(o=>o.mine&&'wait check'.includes(o.status)))no('준비 중인 교환권이 있어요. 발송이 끝난 뒤 탈퇴할 수 있어요.');Object.assign(D,{signed:false,me:null,points:0,week:0,did:{},ledger:[],entries:[]});D.O=D.O.filter(o=>!o.mine)},
    claim(b){const e=D.entries.find(e=>e.id===b.id),o=order({...b,oid:newId()},prod(D.R.product),0);e.order=o.id},
@@ -280,13 +288,13 @@ const demoApi=(()=>{
    'admin.reject'(b){const o=find(b.id);o.status='reject';o.phone=o.phone.slice(-4);if(o.mine&&o.price){add(o.price,o.name+' 취소 환급');prod(o.pid).stock++}},
    'admin.product'(b){const v={name:b.name,brand:b.brand,kind:b.kind,code:b.code,cost:+b.cost,price:+b.price,stock:+b.stock,shown:+!!b.shown};b.id?Object.assign(prod(b.id),v):P.push({id:P.length+1,...v})},
    'admin.pause'(b){D.R.paused=+b.pause},'admin.round'(b){if(!D.R.paused&&D.R.total<D.R.capacity)no('지금 회차를 먼저 멈춰 주세요.');D.old.unshift(D.R);D.R={id:b.id,product:+b.product,capacity:+b.capacity,prizes:+b.prizes,paused:0,total:0,wins:0};D.entries=[]},
-   'admin.grant'(b){if(b.nick===D.me){if(D.points+b.amt<0)no('가진 포인트보다 많이 뺄 수 없어요.');add(b.amt,b.why)}else D.M.find(m=>m.nick===b.nick).points+=b.amt},'admin.block'(b){const m=D.M.find(m=>m.nick===b.nick);if(m)m.blocked=+b.block},
+   'admin.grant'(b){if(b.nick===D.me){if(D.points+b.amt<0)no('가진 포인트보다 많이 뺄 수 없어요.');add(b.amt,b.why)}else D.M.find(m=>m.nick===b.nick).points+=b.amt},'admin.who'(b){D.who=b.nick===D.me?{nick:D.me,...D.prof}:{nick:b.nick,name:'김예시',phone:'01000000000',birth:'1990-01-01'}},'admin.block'(b){const m=D.M.find(m=>m.nick===b.nick);if(m)m.blocked=+b.block},
    'admin.moderate'(b){const o=find(b.id);if(b.publish&&!o.paid&&o.mine){o.paid=1;add(D.set.review,'후기 공개')}o.published=+b.publish},'admin.settings'(b){const{action,...s}=b;D.set=s}
   };
   return b=>{
-   if(b)acts[b.action](b);const r=x=>({...x,name:prod(x.product).name,kind:prod(x.product).kind}),members=[...(D.me?[{nick:D.me,points:D.points,got:D.O.filter(o=>o.mine&&o.status==='sent').length,blocked:0,at:T}]:[]),...D.M],{dayMax,auto,...rules}=D.set;
-   return structuredClone({signed:D.signed,admin:true,member:D.me&&{nick:D.me},rules,points:D.points,week:D.week,did:D.did,ledger:D.ledger,entries:D.entries,round:r(D.R),shop:P.filter(p=>p.shown).sort((a,b)=>a.price-b.price),orders:D.O.filter(o=>o.mine).map(o=>({...o,tel:o.phone.slice(-4)})),feed:D.O.filter(o=>o.published&&o.review),
-    A:{connected:false,settings:D.set,orders:D.O,products:P,members,rounds:[D.R,...D.old].map(r),sum:{members:members.length,owed:members.reduce((s,m)=>s+m.points,0),spent:D.O.filter(o=>o.status==='sent').reduce((s,o)=>s+o.cost,0),waiting:D.O.filter(o=>'wait check'.includes(o.status)).length}}});
+   if(b)acts[b.action](b);const r=x=>({...x,name:prod(x.product).name,kind:prod(x.product).kind}),members=[...(D.me?[{nick:D.me,name:D.prof.name[0]+'**',tel:D.prof.phone.slice(-4),points:D.points,got:D.O.filter(o=>o.mine&&o.status==='sent').length,blocked:0,at:T}]:[]),...D.M],{dayMax,auto,...rules}=D.set;
+   return structuredClone({signed:D.signed,admin:true,member:D.me&&{nick:D.me,...D.prof},nick:D.me||'',rules,points:D.points,week:D.week,did:D.did,ledger:D.ledger,entries:D.entries,round:r(D.R),shop:P.filter(p=>p.shown).sort((a,b)=>a.price-b.price),orders:D.O.filter(o=>o.mine).map(o=>({...o,tel:o.phone.slice(-4)})),feed:D.O.filter(o=>o.published&&o.review),
+    A:{who:D.who,connected:false,settings:D.set,orders:D.O,products:P,members,rounds:[D.R,...D.old].map(r),sum:{members:members.length,owed:members.reduce((s,m)=>s+m.points,0),spent:D.O.filter(o=>o.status==='sent').reduce((s,o)=>s+o.cost,0),waiting:D.O.filter(o=>'wait check'.includes(o.status)).length}}});
   };
 })();
 let S=null,busy=false,err='';
@@ -323,6 +331,7 @@ function paint(){
   d.textContent=mine()?'내 결과 보기':!r?'준비 중이에요':shut()?(r.paused?'잠시 쉬는 중이에요':'이번 회차 마감'):'캡슐 돌리기';
   if(r){$('#prize').textContent=r.name;$('#left').textContent='당첨 '+(r.prizes-r.wins)+'개 남음';$('#seat').style.width=Math.max(2,r.total/r.capacity*100)+'%';
    $('#seats').textContent='제'+r.id+'회 · '+won(r.capacity)+'자리 중 '+won(r.total)+'자리 참여 · 한 계정에 한 번'}
+  else $('#seat').style.width=0;
   const R=S.rules,att=S.did.att;
   $$('[data-dots]').forEach(e=>e.innerHTML=[1,2,3,4,5,6,7].map(i=>`<span class="${i<=S.week?'on':''}">${i<7?i+'일':'+'+won(R.streak)}</span>`).join(''));
   $$('[data-attend]').forEach(b=>{b.disabled=busy||!!att;b.textContent=att?'오늘 출석 완료':`출석하고 ${won(R.att)}P 받기`});
@@ -341,20 +350,22 @@ function paint(){
 const dlg=$('#dlg');let cur=null,want='draw',buyId='';
 const giftSvg='<svg class="big" viewBox="0 0 120 110" aria-hidden="true"><path d="M60 38C4 38 30-10 60 34 90-10 116 38 60 38" fill="none" stroke="#d9431f" stroke-width="9"/><rect x="20" y="48" width="80" height="56" rx="9" fill="#ffd850"/><rect x="12" y="36" width="96" height="20" rx="6" fill="#ffe791"/><rect x="51" y="36" width="18" height="68" fill="#d9431f"/></svg>';
 const openSvg='<svg class="big" viewBox="0 0 120 110" aria-hidden="true"><path d="M18 62a42 42 0 0 0 84 0z" fill="#fffdf0" stroke="#17352a" stroke-opacity=".25" stroke-width="3"/><path d="M24 46A42 42 0 0 1 100 22Q66 44 24 46" fill="#4fb0dd"/><circle cx="48" cy="78" r="3.5"/><circle cx="72" cy="78" r="3.5"/><path d="M54 90q6-6 12 0" fill="none" stroke="#17352a" stroke-width="3" stroke-linecap="round"/></svg>';
-const phoneBox=()=>`<label for="phone">받을 휴대폰 번호</label><input type="text" id="phone" inputmode="numeric" autocomplete="tel" maxlength="13" required placeholder="010-0000-0000"><div class="box">번호는 교환권 발송에만 쓰고, 보내기 위해 기프티쇼 비즈(케이티알파)에 전달해요. 보낸 뒤에는 뒤 4자리만 남겨요.</div><label class="tick"><input type="checkbox" id="agree" required>위 내용에 동의해요</label>`;
+const phoneBox=()=>`<label for="phone">받을 휴대폰 번호</label><input type="text" id="phone" inputmode="numeric" autocomplete="tel" maxlength="13" required placeholder="010-0000-0000" value="${esc(S.member.phone)}"><div class="box">번호는 교환권 발송에만 쓰고, 보내기 위해 기프티쇼 비즈(케이티알파)에 전달해요. 보낸 뒤에는 뒤 4자리만 남겨요.</div><label class="tick"><input type="checkbox" id="agree" required>위 내용에 동의해요</label>`;
+const policy=`<b>모으는 정보</b> 카카오 회원번호, 닉네임, 이름, 휴대폰 번호, 생년월일, 참여·포인트 기록<br><b>쓰는 곳</b> 본인 구분과 중복 가입 방지, 만 14세 이상 확인, 교환권 발송과 문의 응대<br><b>보관 기간</b> 탈퇴할 때까지. 반복 가입을 막기 위해 알아볼 수 없게 바꾼 값만 탈퇴 후 30일 보관<br>동의하지 않을 수 있지만, 그러면 가입할 수 없어요.`;
 const again=()=>LIVE?'':'<button class="btn line" data-act="again">다시 돌려보기 (미리보기)</button>';
 const D={
- rules:()=>`<h2 id="dt">참여 방법</h2><ol><li>인스타그램에서 슬맘생을 팔로우하고 이벤트 릴스에 좋아요를 눌러요.</li><li>로그인하고 닉네임을 만들어요.</li><li>두 가지를 체크하고 캡슐을 돌려요.</li><li>당첨되면 받을 번호를 적어요. 운영자가 확인한 뒤 문자로 보내드려요.</li></ol>${S?.round?`<div class="box">${won(S.round.capacity)}자리 중 ${won(S.round.prizes)}자리가 당첨이고, 남은 자리에서 무작위로 뽑아요.<br>${esc(S.round.name)} · 한 계정에 한 번 · 참여비 없음</div>`:''}<p class="fine">인스타그램 계정은 조회하지 않아요. Instagram이 후원하거나 운영하는 이벤트가 아니에요.</p><button class="btn" data-act="close">확인했어요</button>`,
- login:()=>`<h2 id="dt">로그인하고 시작하기</h2><p>포인트와 뽑기 기록을 지키려면 로그인이 필요해요. 처음 한 번만 닉네임을 만들면 돼요.</p>${LIVE?`<a class="btn" style="background:#fee500;color:#191919" href="/login?to=${want}">카카오로 로그인</a>`:'<button class="btn" data-act="signin">로그인 (미리보기)</button>'}<button class="btn line" data-act="close">조금 더 둘러볼게요</button>`,
- join:()=>`<h2 id="dt">닉네임 만들기</h2><form id="fj"><label for="nick">닉네임</label><input type="text" id="nick" maxlength="12" minlength="2" required placeholder="예) 초록맘" autocomplete="off"><p class="fine">한글, 영문, 숫자, 밑줄로 2~12자. 실명과 연락처는 적지 마세요.</p><div class="box">중복 참여를 막고 포인트를 관리하기 위해 계정 식별자, 닉네임, 참여·포인트 기록을 저장해요. 공개된 후기는 닉네임과 함께 보여요. 탈퇴하면 지우고, 반복 가입을 막기 위해 알아볼 수 없게 바꾼 값만 30일 보관해요.</div><label class="tick"><input type="checkbox" id="agree" required>회원 정보 저장에 동의해요</label><button class="btn">가입하고 ${won(S.rules.join)}P 받기</button></form>`,
+ rules:()=>`<h2 id="dt">참여 방법</h2><ol><li>인스타그램에서 슬맘생을 팔로우하고 이벤트 릴스에 좋아요를 눌러요.</li><li>카카오로 로그인하고 회원가입을 해요.</li><li>두 가지를 체크하고 캡슐을 돌려요.</li><li>당첨되면 받을 번호를 적어요. 운영자가 확인한 뒤 문자로 보내드려요.</li></ol>${S?.round?`<div class="box">${won(S.round.capacity)}자리 중 ${won(S.round.prizes)}자리가 당첨이고, 남은 자리에서 무작위로 뽑아요.<br>${esc(S.round.name)} · 한 계정에 한 번 · 참여비 없음</div>`:''}<p class="fine">인스타그램 계정은 조회하지 않아요. Instagram이 후원하거나 운영하는 이벤트가 아니에요.</p><button class="btn" data-act="close">확인했어요</button>`,
+ login:()=>`<h2 id="dt">로그인하고 시작하기</h2><p>포인트와 뽑기 기록을 지키려면 로그인이 필요해요. 처음 한 번만 가입 정보를 적으면 돼요.</p>${LIVE?`<a class="btn" style="background:#fee500;color:#191919" href="/login?to=${want}">카카오로 로그인</a>`:'<button class="btn" data-act="signin">로그인 (미리보기)</button>'}<button class="btn line" data-act="close">조금 더 둘러볼게요</button>`,
+ join:()=>{const m=S.member||{};return`<h2 id="dt">${S.member?'내 정보 고치기':'회원가입'}</h2><form id="fj"><label for="nick">닉네임</label><input type="text" id="nick" maxlength="12" minlength="2" required placeholder="예) 초록맘" autocomplete="off" value="${esc(m.nick||S.nick||'')}"><p class="fine" style="margin-bottom:10px">다른 회원에게 보여요. 한글, 영문, 숫자, 밑줄로 2~12자.</p><label for="name">이름</label><input type="text" id="name" maxlength="30" minlength="2" required autocomplete="name" value="${esc(m.name||'')}"><label for="phone">휴대폰 번호</label><input type="text" id="phone" inputmode="numeric" autocomplete="tel" maxlength="13" required placeholder="010-0000-0000" value="${esc(m.phone||'')}"><label for="birth">생년월일</label><input type="text" id="birth" inputmode="numeric" autocomplete="bday" maxlength="10" required placeholder="예) 19900101" value="${esc(m.birth||'')}"><p class="fine">이름, 번호, 생년월일은 다른 회원에게 보이지 않아요.</p><div class="box">${policy}</div><label class="tick"><input type="checkbox" id="agree" required>[필수] 개인정보 수집·이용에 동의해요</label><p class="fine"><a href="#privacy" target="_blank">개인정보처리방침 보기</a></p><button class="btn">${S.member?'저장하기':`가입하고 ${won(S.rules.join)}P 받기`}</button></form>`},
  draw:()=>`<h2 id="dt">돌리기 전에 확인해요</h2><p>제${S.round.id}회 뽑기는 한 번만 참여할 수 있어요.</p><form id="fd"><label class="tick"><input type="checkbox" id="fol" required>슬맘생을 팔로우했어요</label><label class="tick"><input type="checkbox" id="lik" required>이벤트 릴스에 좋아요를 눌렀어요</label><button class="btn">캡슐 돌리기</button></form>`,
  result:e=>{const o=orderOf(e);return e.won?o?`<h2 id="dt">${o.status==='sent'?'교환권을 보냈어요':o.status==='reject'?'신청이 취소됐어요':'신청을 받았어요'}</h2>${giftSvg}<p>${esc(o.name)} · 번호 끝 ${esc(o.tel)}</p><p class="fine">${o.status==='reject'?'궁금한 점은 네이버 카페로 문의해 주세요.':'운영자가 확인하고 문자로 보내드려요.'}</p><button class="btn" data-act="shop">내 교환권 보기</button><button class="btn line" data-act="comment">릴스 댓글 문구 복사</button>${again()}`
    :`<h2 id="dt">캡슐 당첨!</h2>${giftSvg}<p><b>${esc(S.round.name)}</b>이 나왔어요. 받을 번호를 적어 주세요.</p><form id="fc" data-id="${esc(e.id)}">${phoneBox()}<button class="btn">교환권 받기</button></form>${again()}`
   :`<h2 id="dt">이번엔 꽝이에요</h2>${openSvg}<p>대신 ${won(S.rules.lose)}P를 넣어드렸어요. 모은 포인트는 교환권으로 바꿀 수 있어요.</p><button class="btn" data-act="shop">포인트샵 가기</button><button class="btn line" data-act="game">간식게임 한 판</button>${again()}`},
  buy:id=>{const p=S.shop.find(p=>p.id===id);return`<h2 id="dt">${esc(p.name)}</h2><p>${won(p.price)}P를 쓰고 ${won(S.points-p.price)}P가 남아요.</p><form id="fb" data-id="${p.id}">${phoneBox()}<button class="btn">${won(p.price)}P로 바꾸기</button></form><p class="fine" style="margin-top:10px">교환권은 유효기간을 늘리거나 환불할 수 없어요. 받은 문자의 날짜를 꼭 확인해 주세요.</p>`},
  bought:()=>`<h2 id="dt">신청을 받았어요</h2>${giftSvg}<p>운영자가 확인하고 문자로 보내드려요. 진행 상태는 내 교환권에서 볼 수 있어요.</p><button class="btn" data-act="close">확인했어요</button>`,
- account:()=>`<h2 id="dt">${esc(S.member.nick)}님</h2><p class="jua" style="font-size:40px;color:var(--orange)">${won(S.points)}P</p><button class="btn" data-act="shop">포인트샵과 내 교환권</button>${S.admin?'<button class="btn line" data-act="admin">관리자 페이지</button>':''}${LIVE?'<a class="btn line" href="/logout">로그아웃</a>':''}<p style="text-align:center;margin-top:14px"><button type="button" data-act="leave" style="border:0;background:none;text-decoration:underline;color:var(--soft);min-height:44px">회원 탈퇴</button></p>`,
+ account:()=>`<h2 id="dt">${esc(S.member.nick)}님</h2><p class="jua" style="font-size:40px;color:var(--orange)">${won(S.points)}P</p><button class="btn" data-act="shop">포인트샵과 내 교환권</button>${S.admin?'<button class="btn line" data-act="admin">관리자 페이지</button>':''}${LIVE?'<a class="btn line" href="/logout">로그아웃</a>':''}<p style="text-align:center;margin-top:14px"><button type="button" data-act="edit" style="border:0;background:none;text-decoration:underline;color:var(--soft);min-height:44px;margin-right:18px">내 정보 고치기</button><button type="button" data-act="leave" style="border:0;background:none;text-decoration:underline;color:var(--soft);min-height:44px">회원 탈퇴</button></p>`,
  review:o=>`<h2 id="dt">한 줄 후기</h2><form id="fr" data-id="${esc(o.id)}"><textarea id="rtext" rows="4" maxlength="180" required aria-label="후기" placeholder="오늘의 휴식은 어땠나요?">${esc(o.review)}</textarea><p class="fine">실명이나 연락처는 남기지 마세요. 운영자가 확인해 공개하면 ${won(S.rules.review)}P를 드려요.</p><button class="btn">후기 저장</button>${o.review?`<button class="btn line" type="button" data-act="wipe" data-id="${esc(o.id)}">후기 삭제</button>`:''}</form>`,
+ who:w=>`<h2 id="dt">${esc(w.nick)}님</h2><div class="box">이름 ${esc(w.name)}<br>휴대폰 ${esc(w.phone)}<br>생년월일 ${esc(w.birth)}</div><p class="fine">교환권 발송과 문의 응대에만 써 주세요.</p><button class="btn" data-act="close">닫기</button>`,
  ask:q=>`<h2 id="dt">${esc(q.t)}</h2><p>${esc(q.d)}</p>${q.input?`<label for="askin" style="display:block;margin-top:12px">${esc(q.input)}</label><input type="text" id="askin" maxlength="40">`:''}<button class="btn" data-act="askok">${esc(q.ok)}</button><button class="btn line" data-act="close">그만두기</button>`
 };
 function show(k,arg){cur=[k,arg];$('#dbody').innerHTML=D[k](arg)+'<p class="err" role="alert"></p>';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -377,12 +388,13 @@ dlg.addEventListener('click',async ev=>{
   if(a==='again'){await api({action:'again'});hide();location.hash='home';$('#machine').scrollIntoView({block:'center'})}
   if(a==='wipe'){await api({action:'review',id:b.dataset.id,review:''})?hide():failed()}
   if(a==='comment')copy('오늘 슬맘생에서 행운 캡슐을 뽑았어요',b);
-  if(a==='leave')show('ask',{t:'탈퇴할까요?',d:`모은 ${won(S.points)}P와 참여 기록이 지워지고 되돌릴 수 없어요. 30일 동안은 다시 가입할 수 없어요.`,ok:'탈퇴하기',body:()=>({action:'leave'}),then:()=>{if(LIVE)location.href='/logout'}});
+  if(a==='edit')show('join');
+  if(a==='leave')show('ask',{t:'탈퇴할까요?',d:`이름, 전화번호 같은 가입 정보와 모은 ${won(S.points)}P가 지워지고 되돌릴 수 없어요. 30일 동안은 다시 가입할 수 없어요.`,ok:'탈퇴하기',body:()=>({action:'leave'}),then:()=>{if(LIVE)location.href='/logout'}});
   if(a==='askok'){const then=cur[1].then;await api(cur[1].body($('#askin')?.value.trim()||''))?(hide(),then?.()):failed()}
 });
 dlg.addEventListener('submit',async ev=>{
   ev.preventDefault();if(busy)return;const f=ev.target,id=f.dataset.id;
-  if(f.id==='fj'){await api({action:'join',nick:$('#nick').value.trim(),agree:$('#agree').checked})?flow():failed()}
+  if(f.id==='fj'){await api({action:'join',nick:$('#nick').value.trim(),name:$('#name').value.trim(),phone:$('#phone').value,birth:$('#birth').value,agree:$('#agree').checked})?flow():failed()}
   if(f.id==='fc'){await api({action:'claim',id,phone:$('#phone').value,agree:$('#agree').checked})?show('result',S.entries.find(e=>e.id===id)):failed()}
   if(f.id==='fb'){await api({action:'buy',id:buyId,product:+id,phone:$('#phone').value,agree:$('#agree').checked})?show('bought'):failed()}
   if(f.id==='fr'){await api({action:'review',id,review:$('#rtext').value.trim()})?hide():failed()}
@@ -426,7 +438,7 @@ function adminPaint(force){
   if(!keep)box.innerHTML=`<h1>관리자 페이지</h1><div class="sum"><div class="${s.waiting?'hot':''}">처리할 발송<b>${won(s.waiting)}건</b></div><div>이번 달 발송 금액<b>${won(s.spent)}원</b></div><div>회원이 가진 포인트<b>${won(s.owed)}P</b></div><div>전체 회원<b>${won(s.members)}명</b></div></div>${A.connected?'':'<p class="warn">기프티쇼 비즈가 아직 연결되지 않았어요. 그동안은 기프티쇼 비즈 사이트에서 직접 보내고 “직접 보냈어요”를 누르면 돼요.</p>'}${LIVE?'':'<p class="fine" style="margin-bottom:12px">미리보기용 예시 회원과 신청이 들어 있어요.</p>'}<div class="atabs">${TABS.map((t,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===tab}">${t}</button>`).join('')}</div><p class="err" role="alert" id="aerr" style="margin:0 0 12px">${esc(err)}</p>${views[tab]()}`;
   calc();
 }
-const memList=()=>S.A.members.filter(m=>m.nick.toLowerCase().includes(query.toLowerCase())).map(m=>`<div class="job"><div><b>${esc(m.nick)}</b>${m.blocked?'<span class="pill c">이용 멈춤</span>':''}<p>${won(m.points)}P · 교환권 ${won(m.got)}개 받음 · ${date(m.at)} 가입</p></div><div class="acts"><button type="button" class="sb" data-adm="grant" data-id="${esc(m.nick)}">포인트 조정</button><button type="button" class="sb" data-adm="${m.blocked?'unblock':'block'}" data-id="${esc(m.nick)}">${m.blocked?'다시 허용':'이용 멈춤'}</button></div></div>`).join('')||'<p>찾는 회원이 없어요.</p>';
+const memList=()=>S.A.members.filter(m=>m.nick.toLowerCase().includes(query.toLowerCase())).map(m=>`<div class="job"><div><b>${esc(m.nick)}</b>${m.blocked?'<span class="pill c">이용 멈춤</span>':''}<p>${m.name?esc(m.name)+' · 번호 끝 '+esc(m.tel)+' · ':'정보 입력 전 · '}${won(m.points)}P · 교환권 ${won(m.got)}개 받음 · ${date(m.at)} 가입</p></div><div class="acts"><button type="button" class="sb" data-adm="who" data-id="${esc(m.nick)}">회원 정보</button><button type="button" class="sb" data-adm="grant" data-id="${esc(m.nick)}">포인트 조정</button><button type="button" class="sb" data-adm="${m.blocked?'unblock':'block'}" data-id="${esc(m.nick)}">${m.blocked?'다시 허용':'이용 멈춤'}</button></div></div>`).join('')||'<p>찾는 회원이 없어요.</p>';
 const num=id=>Number($('#'+id).value);
 function calc(){
   if($('#s_sum'))$('#s_sum').textContent=`매일 출석하고 게임하는 회원 한 명이 30일 동안 최대 ${won(num('s_att')*30+num('s_game')*30+num('s_streak')*4)}P를 모아요.`;
@@ -444,6 +456,7 @@ $('#adm').addEventListener('click',e=>{
   if(a==='pause'||a==='resume')act('pause',{pause:a==='pause'});
   if(a==='block'||a==='unblock')act('block',{nick:id,block:a==='block'});
   if(a==='publish'||a==='hidereview')act('moderate',{id,publish:a==='publish',review:o.review});
+  if(a==='who')act('who',{nick:id}).then(x=>{if(x)show('who',x.A.who)});
   if(a==='grant'){const gid=newId();show('ask',{t:id+'님 포인트 조정',d:'더할 때는 100, 뺄 때는 -100처럼 적고 한 칸 띄운 뒤 이유를 적어 주세요. 이유는 회원에게도 보여요.',input:'예) 100 카페 이벤트 참여',ok:'적용하기',body:v=>{const m=v.match(/^([+-]?\d+)\s+(.+)$/)||['',0,''];return{action:'admin.grant',nick:id,amt:+m[1],why:m[2],id:gid}}})}
 });
 $('#adm').addEventListener('submit',async e=>{
@@ -555,7 +568,7 @@ $('#gNew').onclick=fresh;
 
 /* 화면 전환 */
 function route(first){
-  const h=location.hash.slice(1),v=h.startsWith('info')?'info':['town','game','review','shop','admin'].includes(h)?h:'home';
+  const h=location.hash.slice(1),v=h.startsWith('info')?'info':['town','game','review','shop','admin','privacy'].includes(h)?h:'home';
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(v==='info')info(h.slice(5));if(first!==true)scrollTo(0,0);if(v==='admin'&&S){adminPaint(true);if(LIVE&&!S.A)api()}
