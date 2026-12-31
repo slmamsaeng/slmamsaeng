@@ -125,7 +125,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 .stub{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 6px;background:var(--c);border-right:2px dashed #fff;font-size:13px;line-height:1.35}
 .stub b{font:400 24px/1.15 Jua,sans-serif}.stub.hot{background:var(--orange);color:#fff}
 .trip>div:last-child{padding:16px 18px}.trip h3{font:700 18px/1.35 "Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;margin:2px 0 6px}
-.trip p{font-size:15px;color:var(--soft)}.trip .where{font-size:14px;color:var(--green);font-weight:700}.trip.shut{opacity:.6}
+.trip p{font-size:15px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.trip .where{font-size:14px;color:var(--green);font-weight:700}.trip.shut{opacity:.6}
 .none{padding:28px;border-radius:18px;background:var(--mint);grid-column:1/-1}
 @media(max-width:820px){.trips{grid-template-columns:1fr}.band{padding-block:42px}.trip{grid-template-columns:84px minmax(0,1fr)}.homechips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}.homechips button{flex:none}}
 </style>
@@ -169,11 +169,13 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 .tick{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:600}.tick input{width:22px;height:22px;accent-color:var(--green);flex:none}
 .out{margin-top:26px;background:var(--yellow);border-radius:20px;padding:24px 26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.out .jua{font-size:23px}
 </style>
-<h1>우리동네 체험</h1><p class="sub">전국 어린이 체험과 나들이 장소를 공식 안내 페이지로 바로 연결해요.</p>
+<h1>우리동네 체험</h1><p class="sub">전국 어린이 체험과 나들이, 육아 지원금을 공식 안내나 네이버 지도로 바로 연결해요.</p>
+<div class="chips" style="margin-bottom:14px"><button type="button" data-care="0" aria-pressed="true">체험·나들이</button><button type="button" data-care="1" aria-pressed="false">지원금·보육</button></div>
 <div class="find"><input type="search" id="q" aria-label="체험 검색" placeholder="체험 이름, 지역, 대상으로 찾기"><label class="tick"><input type="checkbox" id="free">무료만 보기</label></div>
 <div class="chips" data-chips></div>
 <p class="fine" id="count" role="status" style="margin-bottom:12px"></p>
 <div class="trips" id="trips"></div>
+<p style="text-align:center;margin-top:18px"><button type="button" class="btn line" id="moreTrips" hidden>더 보기</button></p>
 <div class="out"><div><p class="jua">우리 지역이 안 보이나요?</p><p>시·군·구까지 골라 지원금, 보육 정보도 함께 찾아보세요.</p></div><a class="btn" id="townlink" href="https://slmamsaeng.github.io/slmamsaeng/#find">우리동네 육아정보 열기</a></div>
 </section>
 
@@ -495,31 +497,36 @@ let rows=[
 ["k","제주","제주시","국립제주박물관 어린이박물관","문화·역사","무료","주 대상 6~10세","화–일 09:30–18:00","사전예약 불필요","","https://jeju.museum.go.kr/html/kr/sub06/sub06_0603.html","",""],
 ["l","경기","과천시","국립과천과학관 상설전시","과학·체험","유료·감면 확인","어린이·가족","운영일 공식 안내 확인","상설전시 사전예약 불필요","","https://smart.sciencecenter.go.kr/gcsci/info/info_fee.php","",""]];
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
-const tone={'문화·역사':'#ffe791','과학·체험':'#c5e6f7','도서관·독서':'#ffcfbf','놀이·문화':'#c4ead3'};
+const isCare=e=>e[4]==='출산·육아 지원'||e[4]==='보육·교육',isEvent=e=>e[4]==='공연·행사'||e[4]==='지역축제',SHOW=30;let care=false,shown=SHOW;
+const tone={'공연·행사':'#e3dbf7','지역축제':'#ffcfbf','가족 나들이':'#c4ead3','출산·육아 지원':'#ffe791','보육·교육':'#c5e6f7','문화·역사':'#ffe791','과학·체험':'#c5e6f7','도서관·독서':'#ffcfbf','놀이·문화':'#c4ead3'};
 const days=d=>Math.round((Date.parse(d)-Date.parse(today))/864e5);
 function when(e){
+  if(isCare(e))return[2,e[4]==='보육·교육'?'보육':'지원','조건 확인'];
+  if(isEvent(e)&&e[12]){const s=e[11]?days(e[11]):0,n=days(e[12]);return n<0?[3,'종료','지난 행사']:s>0?[1,'D-'+s,'시작까지',s<=7]:[0,n?'D-'+n:'오늘','마지막 날',n<=7]}
   if(e[12]){const n=days(e[12]);if(n<0)return[3,'마감','접수 종료'];if(!e[11]||today>=e[11])return[0,n?'D-'+n:'오늘','접수 마감',n<=14]}
   if(e[11])return today<e[11]?[1,'예정','접수 전']:[1,'기간','한정 모집'];
   return[2,'상설','일정 확인'];
 }
 const sorted=l=>l.map(e=>[e,when(e)]).sort((a,b)=>a[1][0]-b[1][0]||String(a[0][12]||'9').localeCompare(b[0][12]||'9'));
-const trip=([e,w])=>`<a class="trip${w[0]===3?' shut':''}" href="${/^https?:/.test(e[10])?esc(e[10]):'#town'}" target="_blank" rel="noopener"><div class="stub${w[3]?' hot':''}" style="--c:${tone[e[4]]||'#e3dbf7'}"><b>${w[1]}</b>${w[2]}</div><div><p class="where">${esc(e[1])} ${esc(e[2])} · ${esc(e[5])}</p><h3>${esc(e[3])}</h3><p>대상 ${esc(e[6])}<br>일정 ${esc(e[7])}<br>신청 ${esc(e[8])}</p></div></a>`;
+const trip=([e,w])=>`<a class="trip${w[0]===3?' shut':''}" href="${/^https?:/.test(e[10])?esc(e[10]):'#town'}" target="_blank" rel="noopener"><div class="stub${w[3]?' hot':''}" style="--c:${tone[e[4]]||'#e3dbf7'}"><b>${w[1]}</b>${w[2]}</div><div><p class="where">${esc(e[1])} ${esc(e[2])} · ${esc(e[5])}</p><h3>${esc(e[3])}</h3><p>${e[4]==='가족 나들이'?esc(e[9])+'<br>방문 전에 운영일과 요금을 확인해 주세요':e[4]==='지역축제'?esc(e[7])+'<br>'+esc(e[9]):`대상 ${esc(e[6])}<br>일정 ${esc(e[7])}<br>신청 ${esc(String(e[8]).replaceAll("||",", "))}`}</p></div></a>`;
 let region=store.get('slmam-region')||'';
 function town(){
-  const n={};rows.forEach(e=>n[e[1]]=(n[e[1]]||0)+1);if(region&&!n[region])region='';
-  $$('[data-chips]').forEach(c=>c.innerHTML=[['','전국',rows.length],...Object.entries(n).map(([k,v])=>[k,k,v])].map(([v,t,c])=>`<button type="button" data-r="${esc(v)}" aria-pressed="${v===region}">${esc(t)}<span>${c}</span></button>`).join(''));
-  const here=rows.filter(e=>!region||e[1]===region||e[1]==='전국'),q=$('#q').value.trim().toLowerCase();
-  $('#homeTrips').innerHTML=sorted(here).filter(x=>x[1][0]<3).slice(0,4).map(trip).join('');
+  const n={};const all=rows.filter(e=>isCare(e)===care),near=e=>!region||e[1]===region||e[1]==='전국';all.forEach(e=>{if(e[1]!=='전국')n[e[1]]=(n[e[1]]||0)+1});if(region&&!n[region])region='';
+  $$('[data-chips]').forEach(c=>c.innerHTML=[['','전국',all.length],...Object.entries(n).map(([k,v])=>[k,k,v])].map(([v,t,c])=>`<button type="button" data-r="${esc(v)}" aria-pressed="${v===region}">${esc(t)}<span>${c}</span></button>`).join(''));
+  const here=all.filter(near),q=$('#q').value.trim().toLowerCase();
+  $('#homeTrips').innerHTML=sorted(rows.filter(e=>!isCare(e)&&near(e))).filter(x=>x[1][0]<3).slice(0,4).map(trip).join('');
   const l=sorted(here.filter(e=>(!$('#free').checked||e[5]==='무료')&&(!q||e.slice(1,10).join(' ').toLowerCase().includes(q))));
   $('#count').textContent=(region||'전국')+' '+l.length+'건 · 신청 전 공식 안내에서 일정이 바뀌지 않았는지 확인해 주세요.';
-  $('#trips').innerHTML=l.map(trip).join('')||'<div class="none">조건에 맞는 체험이 아직 없어요. 검색어를 지우거나 다른 지역을 골라보세요.</div>';
+  $$('[data-care]').forEach(b=>b.setAttribute('aria-pressed',String(care===(b.dataset.care==='1'))));$('#moreTrips').hidden=l.length<=shown;$('#moreTrips').textContent='더 보기 ('+Math.min(shown,l.length)+' / '+l.length+')';
+  $('#trips').innerHTML=l.slice(0,shown).map(trip).join('')||'<div class="none">조건에 맞는 체험이 아직 없어요. 검색어를 지우거나 다른 지역을 골라보세요.</div>';
   $('#townlink').href=TOWN+(region?'?region='+encodeURIComponent(region):'')+'#find';
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){const v=b.dataset.r,box=b.parentNode,x=box.scrollLeft;region=v;store.set('slmam-region',v);town();box.scrollLeft=x;[...box.children].find(c=>c.dataset.r===v)?.focus({preventScroll:true})}});
-$('#q').oninput=town;$('#free').onchange=town;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){const v=b.dataset.r,box=b.parentNode,x=box.scrollLeft;region=v;shown=SHOW;store.set('slmam-region',v);town();box.scrollLeft=x;[...box.children].find(c=>c.dataset.r===v)?.focus({preventScroll:true})}});
+const again1=()=>{shown=SHOW;town()};$('#q').oninput=again1;$('#free').onchange=again1;$('#moreTrips').onclick=()=>{shown+=SHOW;town()};
+$$('[data-care]').forEach(b=>b.onclick=()=>{care=b.dataset.care==='1';again1()});
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 if(LIVE)(async()=>{try{await load(TOWN+'data.js');await load(TOWN+'live-data.js').catch(()=>{});
-  const a=[...(typeof experiences!=='undefined'?experiences:[]),...(typeof liveExperiences!=='undefined'?liveExperiences:[])].filter(Array.isArray);if(a.length){rows=a;town()}}catch{}})();
+  const a=[...(typeof experiences!=='undefined'?experiences:[]),...(typeof liveExperiences!=='undefined'?liveExperiences:[])].filter(Array.isArray);if(a.length){rows=a.map(e=>{const d=isEvent(e)&&!e[12]&&String(e[7]).match(/\d{4}-\d\d-\d\d/g);if(d){e=[...e];e[11]=d.length>1?d[0]:'';e[12]=d.at(-1)}return e});town()}}catch{}})();
 
 /* 육아정보 */
 const INFO=[
@@ -582,7 +589,7 @@ function route(first){
   const h=location.hash.slice(1),v=h.startsWith('info')?'info':['town','game','review','shop','admin','privacy'].includes(h)?h:'home';
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(v==='info')info(h.slice(5));if(first!==true)scrollTo(0,0);if(v==='admin'&&S){adminPaint(true);if(LIVE&&!S.A)api()}
+  if(v==='home'&&care){care=false;town()}if(v==='info')info(h.slice(5));if(first!==true)scrollTo(0,0);if(v==='admin'&&S){adminPaint(true);if(LIVE&&!S.A)api()}
 }
 addEventListener('hashchange',route);
 $('#mode').textContent=LIVE?'':'미리보기 화면 · 문자는 나가지 않고, 새로고침하면 처음으로 돌아가요';

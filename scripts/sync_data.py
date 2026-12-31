@@ -1,7 +1,7 @@
 """Fetch public data only from GitHub Actions, never in a visitor browser."""
 import datetime as dt, hashlib, html, json, os, re, sys, time
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit, unquote
+from urllib.parse import quote, urlencode, urlsplit, unquote
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
@@ -21,7 +21,11 @@ EVENTS="https://api.data.go.kr/openapi/tn_pubr_public_pblprfr_event_info_api"
 FESTIVAL="https://api.data.go.kr/openapi/tn_pubr_public_cltur_fstvl_api"
 TOUR="https://apis.data.go.kr/B551011/KorService2"
 WELFARE="https://api.odcloud.kr/api/gov24/v3"
-CHILD=re.compile(r"어린이|아동|유아|영유아|초등|가족|키즈|동화|인형극|청소년|체험|가정|육아|출산|임신|부모|아이돌봄|보육")
+ADULT=re.compile(r"모주|막걸리|전통주|와이너리|와인|맥주|양조|교사$|성지$|사지구")
+FARM=re.compile(r"한우|젖소|가축|축산|사육|농업|농가|농기계|어업|양식|창업|귀농|종자|소상공인|기업|노인|어르신|보훈|유공")
+PARENT=re.compile(r"임산부|임신|출산|난임|신생아|영유아|유아|육아|보육|다자녀|한부모")
+UNKNOWN={}
+CHILD=re.compile(r"어린이|아동|유아|영유아|초등(?!대)|가족|키즈|동화|인형극|청소년|체험|가정|육아|출산|임신|부모|아이돌봄|보육")
 SUPPORT=re.compile(r"임산부|임신|출산|난임|신생아|영유아|아동수당|부모급여|육아|보육|어린이집|유치원|아이돌봄|자녀|다자녀|양육|초등|아동|산모|산후")
 def clean(v):
     return re.sub(r"\s+", " ",re.sub(r"<[^>]+>", " ",html.unescape(str(v or "")))).strip()
@@ -38,7 +42,11 @@ def region(address):
     t=clean(address).split()
     if not t:return ("","")
     p=REGIONS.get(t[0],"")
-    if not p:return ("","")
+    if t[0].startswith("전남광주") or t[0]=="광주특별시":   # 2026-07-01 통합. 화면의 지역 고르기는 옛 광주와 전남으로 나눈다
+        p="광주" if len(t)>1 and t[1] in ("동구","서구","남구","북구","광산구") else "전남"
+    if not p:
+        if re.fullmatch(r"[가-힣]{2,14}(시|도)",t[0]):UNKNOWN[t[0]]=UNKNOWN.get(t[0],0)+1
+        return ("","")
     if p=="세종":return p,"세종시"
     city=next((x for x in t[1:] if re.fullmatch(r"[가-힣]+[시군구]",x)),"")
     return p,city
@@ -65,10 +73,10 @@ def req(url,params):
     if not KEY:raise ApiError("DATA_GO_KR_API_KEY is not configured")
     query=dict(params,serviceKey=KEY)
     last="unknown error"
-    for attempt in range(3):
+    for attempt in range(4):
         print("Request",urlsplit(url).netloc,urlsplit(url).path,"page",params.get("pageNo",params.get("page",1)),"attempt",attempt+1,flush=True)
         try:
-            with urlopen(Request(url+"?"+urlencode(query),headers={"User-Agent":"Slmamsaeng-DataSync/1.0","Accept":"application/json"}),timeout=60) as f:
+            with urlopen(Request(url+"?"+urlencode(query),headers={"User-Agent":"Slmamsaeng-DataSync/1.0","Accept":"application/json"}),timeout=90) as f:
                 raw=f.read().decode("utf-8-sig")
             try:
                 result=json.loads(raw)
@@ -87,13 +95,13 @@ def req(url,params):
         except Exception as exc:
             last=type(exc).__name__
         print("Request failed:",last,flush=True)
-        if attempt<2:time.sleep(3*(attempt+1))
+        if attempt<3:time.sleep(4*(attempt+1))
     raise ApiError(last)
 def shape(v,depth=0):
     """값은 빼고 항목 이름만 보여준다."""
     if isinstance(v,dict) and depth<3:return "{"+",".join(re.sub(r"[^\w가-힣]","",str(k))[:24]+shape(x,depth+1) for k,x in list(v.items())[:6])+"}"
     return "[]" if isinstance(v,list) else ""
-def standard_rows(url,extra=None,size=500,max_pages=100):
+def standard_rows(url,extra=None,size=200,max_pages=200):
     out=[]
     for n in range(1,max_pages+1):
         j=req(url,{"pageNo":n,"numOfRows":size,**({"type":"json"} if not extra or "_type" not in extra else {}),**(extra or {})})
@@ -135,11 +143,12 @@ def norm_event(r,festival=False):
     return record("festival" if festival else "event",p,c,title,"지역축제" if festival else "공연·행사",val(r,"chrgeInfo","admfee","요금정보","관람요금") or "비용 확인",val(r,"entncAge","입장연령") or "대상 확인",f"{start or '시작일 확인'} ~ {end}",val(r,"presnatnInfo","예매정보") or "공식 안내 확인",desc or "공공데이터포털 등록 정보",safeurl(val(r,"homepageUrl","homepage","홈페이지주소"),fallback))
 def norm_tour(r):
     title=val(r,"title");p,c=region(val(r,"addr1"))
-    if not title or not p or not CHILD.search(title):return None
-    return record("tour",p,c,title,"가족 나들이","비용 확인","대상 확인","운영일 확인","한국관광공사 안내 확인",val(r,"addr1","addr2") or "공식 관광 정보","https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid="+val(r,"contentid") if re.fullmatch(r"[0-9a-fA-F-]{36}",val(r,"contentid")) else "https://korean.visitkorea.or.kr/")
+    if not title or not p or not CHILD.search(title) or ADULT.search(title):return None
+    return record("tour",p,c,title,"가족 나들이","비용 확인","대상 확인","운영일 확인","방문 전 전화 확인",val(r,"addr1","addr2") or "공식 관광 정보","https://map.naver.com/p/search/"+quote(clean(c+" "+title),safe=""))
 def norm_benefit(r):
     title=val(r,"서비스명");desc=val(r,"서비스목적요약","지원내용")
-    if not title or not SUPPORT.search(title+" "+desc):return None
+    if not title or FARM.search(title):return None
+    if not SUPPORT.search(title) and not PARENT.search(val(r,"지원대상")):return None
     org=val(r,"소관기관명");p,c=region(org)
     kind=val(r,"소관기관유형");p=p or ("전국" if "중앙" in kind else "")
     if not p:return None
@@ -162,6 +171,7 @@ def main():
         except Exception as exc:
             status[label]=cache.get(code,{}).get("updated","미수집")+" (갱신 실패)"
             print("::warning::"+label+" 수집 실패: "+(str(exc) if isinstance(exc,ApiError) else type(exc).__name__),flush=True)
+    if UNKNOWN:print("::warning::모르는 지역 이름: "+", ".join(k+" "+str(v) for k,v in sorted(UNKNOWN.items(),key=lambda x:-x[1])[:8]),flush=True)
     records=[]
     for src in cache.values():
         for e in src.get("records",[]):
