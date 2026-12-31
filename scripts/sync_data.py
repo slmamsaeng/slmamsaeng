@@ -40,11 +40,24 @@ def date(v):
     except ValueError:return None
 class ApiError(RuntimeError):
     pass
+REASONS=("SERVICE_KEY_IS_NOT_REGISTERED_ERROR","SERVICE_KEY_IS_NOT_REGISTERED","SERVICE_ACCESS_DENIED_ERROR","SERVICE_ACCESS_DENIED","LIMITED_NUMBER_OF_SERVICE_REQUESTS","DEADLINE_HAS_EXPIRED","UNREGISTERED_IP","INVALID_REQUEST_PARAMETER_ERROR","등록되지 않은 인증키","인증키는 필수","Unauthorized","Forbidden")
+def reason(exc):
+    """거부 응답에서 미리 정한 문구만 골라낸다. 응답 원문과 인증키는 기록하지 않는다."""
+    try:body=exc.read(4000).decode("utf-8","replace")
+    except Exception:return ""
+    return next((" / "+x for x in REASONS if x.lower() in body.lower()),"")
+def key_shape():
+    """인증키 값 대신 모양만 확인한다."""
+    if not KEY:return "비어 있음"
+    if re.search(r"\s",KEY):return "중간에 빈칸이나 줄바꿈이 있음"
+    if re.fullmatch(r"[0-9a-fA-F]{64}",KEY) or re.fullmatch(r"[A-Za-z0-9+/]{86}==",KEY):return "정상"
+    if "=" in KEY[:-2] or ":" in KEY or KEY.startswith("DATA_GO"):return "키가 아닌 다른 글자가 섞인 것으로 보임"
+    return "공공데이터포털 인증키 모양과 다름 (일부만 복사됐을 수 있음)"
 def req(url,params):
     if not KEY:raise ApiError("DATA_GO_KR_API_KEY is not configured")
     query=dict(params,serviceKey=KEY)
     last="unknown error"
-    for attempt in range(2):
+    for attempt in range(3):
         print("Request",urlsplit(url).netloc,urlsplit(url).path,"page",params.get("pageNo",params.get("page",1)),"attempt",attempt+1,flush=True)
         try:
             with urlopen(Request(url+"?"+urlencode(query),headers={"User-Agent":"Slmamsaeng-DataSync/1.0","Accept":"application/json"}),timeout=20) as f:
@@ -57,7 +70,7 @@ def req(url,params):
             if not isinstance(result,dict):raise ApiError("Expected JSON object")
             return result
         except HTTPError as exc:
-            last="HTTP "+str(exc.code)
+            last="HTTP "+str(exc.code)+reason(exc)
             if exc.code not in (408,429,500,502,503,504):raise ApiError(last) from None
         except ApiError:
             raise
@@ -66,7 +79,7 @@ def req(url,params):
         except Exception as exc:
             last=type(exc).__name__
         print("Request failed:",last,flush=True)
-        if attempt==0:time.sleep(2)
+        if attempt<2:time.sleep(3*(attempt+1))
     raise ApiError(last)
 def standard_rows(url,extra=None,size=500,max_pages=100):
     out=[]
@@ -125,6 +138,7 @@ def load_cache():
 def main():
     cache=load_cache();status={};seen=set();total=0
     jobs=[("event","공연행사",lambda:standard_rows(EVENTS),norm_event),("festival","문화축제",lambda:standard_rows(FESTIVAL),lambda r:norm_event(r,True)),("tour","관광정보",lambda:tourism_rows("areaBasedList2",{"contentTypeId":"12","arrange":"A"}),norm_tour),("benefit","육아지원",benefit_rows,norm_benefit)]
+    print("::warning::인증키 모양: "+key_shape(),flush=True)
     for code,label,fetch,normalize in jobs:
         print(label,"수집 시작",flush=True)
         try:
