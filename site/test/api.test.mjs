@@ -44,12 +44,12 @@ let[x,run1]=await play(P[0],'merge',1000,100);assert.equal(x.points,110);assert.
 assert.match((await play(P[1],'merge',99999,10))[0].error,/확인하지 못해/);assert.match((await play(P[1],'toy',500,3))[0].error,/확인하지 못해/);assert.match((await c(P[1],{action:'game.start',game:'__proto__'})).error,/잘못/);
 assert((await c(P[1],{action:'game',run:(await c(P[2],{action:'game.start',game:'toy'})).run,score:1})).error);
 await play(P[1],'merge',500,60);await play(P[1],'toy',300,31);await play(P[2],'toy',150,31);await play(P[3],'merge',100,20);await play(A,'merge',1500,100);await play(P[0],'merge',200,50);
-let r1=await rk(P[3]);assert.deepEqual(r1.top.map(t=>[t.nick,t.total]),[['선수2',150],['선수1',100],['선수3',50],['선수4',10]]);assert(r1.top[3].me&&!JSON.stringify(r1).includes('"p1"'));assert.equal(r1.boards.merge[0].score,1000);assert((await rk(null)).top.length===4);assert((await rk(A)).admin);
+let r1=await rk(P[3]);assert.deepEqual(r1.top.map(t=>[t.nick,t.total]),[['선수1',1000],['선수2',800],['선수3',150],['선수4',100]]);assert(r1.top[3].me&&!JSON.stringify(r1).includes('"p1"'));assert.equal(r1.boards.merge[0].score,1000);assert((await rk(null)).top.length===4);assert((await rk(A)).admin);
 assert((await c(A,{action:'admin.award',month:'2027-05'})).error);now=Date.parse('2027-06-01T00:00:00Z');assert.equal((await rk(null)).top.length,0);
-const ad=async()=>(await c(A)).A.rank;let q=await ad();assert(!q.paid);assert.equal(q.last[0].nick,'선수2');assert.equal((await c(P[0],{action:'admin.award',month:'2027-05'})).s,403);
-const b4=(await c(P[1])).points;const two=await Promise.all([1,2].map(()=>c(A,{action:'admin.award',month:'2027-05'})));assert.equal(two.filter(t=>t.error).length,1);
-assert.equal((await c(P[1])).points,b4+1000);assert((await c(P[0])).ledger[0].amt===500&&(await c(P[2])).ledger[0].amt===100);assert.equal((await rk(null)).past.length,3);assert((await ad()).paid);
+const ad=async()=>(await c(A)).A.rank;let q=await ad();assert(!q.paid);assert.equal(q.last[0].nick,'선수1');assert.equal((await c(P[0],{action:'admin.award',month:'2027-05'})).s,403);
+const b4=(await c(P[0])).points;const two=await Promise.all([1,2].map(()=>c(A,{action:'admin.award',month:'2027-05'})));assert.equal(two.filter(t=>t.error).length,1);
+assert.equal((await c(P[0])).points,b4+1000);assert((await c(P[1])).ledger[0].amt===500&&(await c(P[2])).ledger[0].amt===100);assert.equal((await rk(null)).past.length,3);assert((await ad()).paid);
 await play(P[0],'hush',50,10);await c(A,{action:'admin.block',nick:'선수1',block:true});assert.equal((await rk(null)).top.length,0);await c(A,{action:'admin.block',nick:'선수1',block:false});assert.equal((await rk(null)).top.length,1);await c(A,{action:'admin.unscore',nick:'선수1',month:'2027-06'});assert.equal((await rk(null)).top.length,0);
-await c(P[1],{action:'leave'});assert.equal((await rk(null)).past[0].nick,null);}
+await c(P[0],{action:'leave'});assert.equal((await rk(null)).past[0].nick,null);}
 let body;const ok=await sendGift({id:'t',code:'G',phone:'010',name:'n'},env,async(u,x)=>{body=x.body;return new Response('{"code":"0000","result":{"code":"0000","result":{"orderNo":"9"}}}')});assert.equal(ok.state,'sent');assert.equal(ok.gift,'9');assert.equal(body.get('api_code'),'0204');
 console.log('서버 테스트 모두 통과',(await call(A)).A.sum);

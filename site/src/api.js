@@ -26,7 +26,7 @@ export const SCHEMA = [
 const DEFAULTS = { join: 100, att: 10, streak: 50, game: 10, review: 100, lose: 10, monthMax: 3, dayMax: 30000, auto: 0, r1: 1000, r2: 500, r3: 100 };
 
 /* 게임별로 그 시간에 낼 수 있는 점수의 넉넉한 한계. 넘으면 조작으로 보고 받지 않는다. [기본, 초당, 최소 초, 최대 초] */
-const GAMES = { merge: [120, 26, 5, 7200], toy: [1600, 0, 25, 7200], hush: [60, 30, 1, 7200], block: [250, 70, 3, 7200] };
+const GAMES = { merge: [300, 40, 3, 86400], toy: [2500, 0, 25, 86400], hush: [60, 30, 1, 86400], block: [400, 150, 1, 86400] };
 let rankCache = null;
 
 class Oops extends Error {}
@@ -45,11 +45,10 @@ function birthday(v, t = Date.now()) {
 }
 const hideName = n => n.length < 3 ? n[0] + '*' : n[0] + '*'.repeat(n.length - 2) + n.at(-1);
 const lastMonth = m => { const [y, n] = m.split('-').map(Number); return n > 1 ? `${y}-${String(n - 1).padStart(2, '0')}` : `${y - 1}-12` };
-/* 종합 점수: 게임마다 그달 1등 기록을 100점으로 보고 내 기록을 환산해 더한다. 같으면 먼저 달성한 사람이 앞선다. */
+/* 종합 점수: 게임마다 그달 최고 기록을 그대로 더한다(상한 없음). 같으면 먼저 달성한 사람이 앞선다. */
 export function standings(rows) {
-  const hi = {}, who = {}, boards = {};
-  for (const r of rows) hi[r.game] = Math.max(hi[r.game] || 0, r.score);
-  for (const r of rows) { const w = who[r.uid] ??= { uid: r.uid, nick: r.nick, total: 0, last: 0 }; w.total += 100 * r.score / hi[r.game]; w.last = Math.max(w.last, r.at); (boards[r.game] ??= []).push(r) }
+  const who = {}, boards = {};
+  for (const r of rows) { const w = who[r.uid] ??= { uid: r.uid, nick: r.nick, total: 0, last: 0 }; w.total += r.score; w.last = Math.max(w.last, r.at); (boards[r.game] ??= []).push(r) }
   const all = Object.values(who).sort((a, b) => b.total - a.total || a.last - b.last);
   for (const g in boards) boards[g].sort((a, b) => b.score - a.score || a.at - b.at);
   return { all, boards };
@@ -231,7 +230,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
     async function ranking() {
       const month = day(now).slice(0, 7), { all: list, boards } = await table(month), cut = (l, n, f) => l.map((r, i) => ({ place: i + 1, nick: r.nick, me: r.uid === uid, ...f(r) })).filter(r => r.place <= n || r.me);
       const won = await all('SELECT a.month, a.place, a.amt, m.nick FROM sm_awards a LEFT JOIN sm_members m ON m.uid=a.uid WHERE a.month=(SELECT MAX(month) FROM sm_awards) ORDER BY a.place');
-      return { month, prizes: [set.r1, set.r2, set.r3], n: list.length, admin: admins.has(uid), top: cut(list, 10, r => ({ total: Math.round(r.total * 10) / 10 })),
+      return { month, prizes: [set.r1, set.r2, set.r3], n: list.length, admin: admins.has(uid), top: cut(list, 10, r => ({ total: r.total })),
         boards: Object.fromEntries(Object.keys(GAMES).map(g => [g, cut(boards[g] || [], 10, r => ({ score: r.score }))])), past: won };
     }
 
@@ -331,7 +330,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         connected, settings: set, who, found,
         orders: await all(`SELECT o.id, m.nick, o.name, o.code, o.cost, o.price, o.phone, o.status, o.err, o.at, o.review, o.published FROM sm_orders o JOIN sm_members m ON m.uid=o.uid ORDER BY o.status IN ('wait','check','sending') DESC, o.at DESC LIMIT 200`),
         products: await all('SELECT * FROM sm_products ORDER BY id'),
-        rank: { month, prev, paid: !!await one('SELECT 1 x FROM sm_awards WHERE month=?', prev), ...Object.fromEntries(await Promise.all([['now', month], ['last', prev]].map(async ([k, m]) => { const t = await table(m); return [k, t.all.slice(0, 10).map(w => ({ nick: w.nick, total: Math.round(w.total * 10) / 10, games: Object.fromEntries(Object.keys(GAMES).map(g => [g, t.boards[g]?.find(r => r.uid === w.uid)?.score || 0])) }))] }))) },
+        rank: { month, prev, paid: !!await one('SELECT 1 x FROM sm_awards WHERE month=?', prev), ...Object.fromEntries(await Promise.all([['now', month], ['last', prev]].map(async ([k, m]) => { const t = await table(m); return [k, t.all.slice(0, 10).map(w => ({ nick: w.nick, total: w.total, games: Object.fromEntries(Object.keys(GAMES).map(g => [g, t.boards[g]?.find(r => r.uid === w.uid)?.score || 0])) }))] }))) },
         partners: await all(`SELECT id,company,person,phone,email,kind,area,link,body,status,at FROM sm_partners ORDER BY status='new' DESC, at DESC LIMIT 300`),
         members: (await all(`SELECT m.nick, m.blocked, m.at, p.name, p.phone, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=m.uid) points, (SELECT COUNT(*) FROM sm_orders WHERE uid=m.uid AND status='sent') got FROM sm_members m LEFT JOIN sm_profiles p ON p.uid=m.uid ORDER BY m.at DESC LIMIT 500`)).map(({ name, phone, ...x }) => ({ ...x, name: name ? hideName(name) : '', tel: (phone || '').slice(-4) })),
         rounds: await all(`SELECT r.id, r.capacity, r.prizes, p.name, (SELECT COUNT(*) FROM sm_entries WHERE round=r.id) total, (SELECT COALESCE(SUM(won),0) FROM sm_entries WHERE round=r.id) wins FROM sm_rounds r JOIN sm_products p ON p.id=r.product ORDER BY r.id DESC LIMIT 30`),
