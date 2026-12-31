@@ -53,7 +53,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
     const row = uid ? await one('SELECT * FROM sm_members WHERE uid=?', uid) : null;
     const me = row && await one('SELECT 1 x FROM sm_profiles WHERE uid=?', uid) ? row : null;     // 필수 정보까지 적어야 회원
     const leftKey = async v => hash('left:' + (env.PHONE_SALT || '') + v);
-    let who = null;
+    let who = null, found = null;
     const round = await one('SELECT * FROM sm_rounds ORDER BY id DESC LIMIT 1');
     const earn = (who, amt, why, k) => q('INSERT OR IGNORE INTO sm_ledger(uid,amt,why,k,at) SELECT ?,?,?,?,? WHERE ?<>0', who, amt, why, k, now, amt);
 
@@ -213,6 +213,11 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         if (!n) no('가진 포인트보다 많이 뺄 수 없어요.');
       }
       else if (a === 'who') who = await one('SELECT m.nick, p.name, p.phone, p.birth FROM sm_members m JOIN sm_profiles p ON p.uid=m.uid WHERE m.nick=?', String(b.nick)) || no('아직 정보를 적지 않은 회원이에요.');
+      else if (a === 'find') {
+        const v = String(b.q || '').trim().toLowerCase().slice(0, 30), n = /^[\d\s-]+$/.test(v) ? v.replace(/\D/g, '') : '';
+        found = await all(`SELECT m.nick, m.blocked, m.at, p.name, p.phone, p.birth, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=m.uid) points, (SELECT COUNT(*) FROM sm_orders WHERE uid=m.uid AND status='sent') got
+          FROM sm_members m JOIN sm_profiles p ON p.uid=m.uid WHERE ?1='' OR instr(lower(m.nick),?1)>0 OR instr(lower(p.name),?1)>0 OR (?2<>'' AND instr(p.phone,?2)>0) ORDER BY m.at DESC LIMIT 500`, v, n);
+      }
       else if (a === 'block') await run('UPDATE sm_members SET blocked=? WHERE nick=?', b.block ? 1 : 0, String(b.nick));
       else if (a === 'moderate') {
         // 관리자가 읽은 글과 지금 글이 같을 때만 공개한다.
@@ -247,7 +252,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         S.orders = await all(`SELECT id, name, price, status, substr(phone,-4) tel, at, review, published FROM sm_orders WHERE uid=? ORDER BY at DESC LIMIT 30`, uid);
       }
       if (wantAdmin && user?.admin) S.A = {
-        connected, settings: set, who,
+        connected, settings: set, who, found,
         orders: await all(`SELECT o.id, m.nick, o.name, o.code, o.cost, o.price, o.phone, o.status, o.err, o.at, o.review, o.published FROM sm_orders o JOIN sm_members m ON m.uid=o.uid ORDER BY o.status IN ('wait','check','sending') DESC, o.at DESC LIMIT 200`),
         products: await all('SELECT * FROM sm_products ORDER BY id'),
         members: (await all(`SELECT m.nick, m.blocked, m.at, p.name, p.phone, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=m.uid) points, (SELECT COUNT(*) FROM sm_orders WHERE uid=m.uid AND status='sent') got FROM sm_members m LEFT JOIN sm_profiles p ON p.uid=m.uid ORDER BY m.at DESC LIMIT 500`)).map(({ name, phone, ...x }) => ({ ...x, name: name ? hideName(name) : '', tel: (phone || '').slice(-4) })),
