@@ -2,3 +2,16 @@
 
 .heroimage{aspect-ratio:2.55}@media(max-width:560px){.heroimage{aspect-ratio:2.8}}
 .portalnav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.portalnav button,.portalnav a{background:#fff;border:1px solid #dce8e0;border-radius:10px;padding:12px 16px;font-size:15px;color:#38574a;font-weight:700}.portalnav button.active{background:#176d4c;color:#fff;border-color:#176d4c}@media(max-width:560px){.portalnav{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.portalnav button,.portalnav a{font-size:13px;padding:10px 7px;text-align:center}}
+
+.lucky-nav{color:#ad401e;font-weight:800;white-space:nowrap}
+.lucky-event{display:flex;align-items:center;gap:22px;margin:0 0 20px;padding:10px 28px 10px 20px;border-radius:20px;background:linear-gradient(108deg,#d9f4e7,#eff9e8);color:#123e33;letter-spacing:-.03em}
+.lucky-event img{object-fit:contain;flex-shrink:0}
+.lucky-label{color:#23674c;font-weight:750;font-size:14px}
+.lucky-event h2{font-size:24px;line-height:1.3;letter-spacing:-.05em}
+.lucky-event p{color:#365c4d;font-size:14px;word-break:keep-all}
+.lucky-go{margin-left:auto;flex-shrink:0;border-radius:14px;background:#155841;padding:12px 24px;color:white;font-weight:800}
+.lucky-event:hover .lucky-go,.lucky-event:focus-visible .lucky-go{background:#0e4633}
+.lucky-event:focus-visible,.lucky-nav:focus-visible{outline:3px solid #db6035;outline-offset:3px}
+@media(max-width:740px){.lucky-event{gap:12px;padding:14px;margin-bottom:16px}.lucky-event img{width:68px;height:76px}.lucky-event h2{font-size:21px}.lucky-go{padding:10px 14px;font-size:14px}.lucky-label,.lucky-event p{font-size:13px}}
+@media(max-width:560px){.head{padding:0 12px}.head nav{gap:8px}.head .navbtn{padding:6px 1px}.head .cafe{padding:6px 7px}.portalnav .tips{grid-column:1/-1;grid-row:4}.lucky-event{gap:9px;padding:13px 11px}.lucky-event img{width:57px;height:68px}.lucky-event h2{font-size:19px}.lucky-go{padding:10px}.lucky-event p{font-size:12px}}
+@media(max-width:374px){.head .cafe{display:none}.lucky-event{display:grid;grid-template-columns:60px 1fr}.lucky-go{grid-column:1/-1;width:100%;text-align:center;padding:8px}}
