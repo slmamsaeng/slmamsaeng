@@ -96,7 +96,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         await admin(a.slice(6), b);
       } else {
         if (!me) no('먼저 회원가입을 마쳐 주세요.');
-        if (me.blocked) no('이용이 멈춘 계정이에요. 운영자에게 문의해 주세요.');
+        if (me.blocked) no('활동이 정지된 계정이에요. 운영자에게 문의해 주세요.');
         await member(a, b);
       }
     } else if (request.method !== 'GET') return reply({ error: '잘못된 요청이에요.' }, 405);

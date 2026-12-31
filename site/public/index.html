@@ -446,7 +446,7 @@ function adminPaint(force){
   if(!keep)box.innerHTML=`<h1>관리자 페이지</h1><div class="sum"><div class="${s.waiting?'hot':''}">처리할 발송<b>${won(s.waiting)}건</b></div><div>이번 달 발송 금액<b>${won(s.spent)}원</b></div><div>회원이 가진 포인트<b>${won(s.owed)}P</b></div><div>전체 회원<b>${won(s.members)}명</b></div></div>${A.connected?'':'<p class="warn">기프티쇼 비즈가 아직 연결되지 않았어요. 그동안은 기프티쇼 비즈 사이트에서 직접 보내고 “직접 보냈어요”를 누르면 돼요.</p>'}${LIVE?'':'<p class="fine" style="margin-bottom:12px">미리보기용 예시 회원과 신청이 들어 있어요.</p>'}<div class="atabs">${TABS.map((t,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===tab}">${t}</button>`).join('')}</div><p class="err" role="alert" id="aerr" style="margin:0 0 12px">${esc(err)}</p>${views[tab]()}`;
   calc();
 }
-const memList=()=>(S.A.found||S.A.members.filter(m=>m.nick.toLowerCase().includes(query.toLowerCase()))).map(m=>`<div class="job"><div><b>${esc(m.nick)}</b>${m.blocked?'<span class="pill c">이용 멈춤</span>':''}<p>${m.phone?`이름 ${esc(m.name)}<br>휴대폰 ${esc(m.phone.replace(/^(\d{3})(\d+)(\d{4})$/,'$1-$2-$3'))}<br>생년월일 ${esc(m.birth)}<br>`:m.name?esc(m.name)+' · 번호 끝 '+esc(m.tel)+' · ':'정보 입력 전 · '}${won(m.points)}P · 교환권 ${won(m.got)}개 받음 · ${date(m.at)} 가입</p></div><div class="acts"><button type="button" class="sb" data-adm="who" data-id="${esc(m.nick)}">회원 정보</button><button type="button" class="sb" data-adm="grant" data-id="${esc(m.nick)}">포인트 조정</button><button type="button" class="sb" data-adm="${m.blocked?'unblock':'block'}" data-id="${esc(m.nick)}">${m.blocked?'다시 허용':'이용 멈춤'}</button></div></div>`).join('')||'<p>찾는 회원이 없어요.</p>';
+const memList=()=>(S.A.found||S.A.members.filter(m=>m.nick.toLowerCase().includes(query.toLowerCase()))).map(m=>`<div class="job"><div><b>${esc(m.nick)}</b>${m.blocked?'<span class="pill c">활동정지</span>':''}<p>${m.phone?`이름 ${esc(m.name)}<br>휴대폰 ${esc(m.phone.replace(/^(\d{3})(\d+)(\d{4})$/,'$1-$2-$3'))}<br>생년월일 ${esc(m.birth)}<br>`:m.name?esc(m.name)+' · 번호 끝 '+esc(m.tel)+' · ':'정보 입력 전 · '}${won(m.points)}P · 교환권 ${won(m.got)}개 받음 · ${date(m.at)} 가입</p></div><div class="acts"><button type="button" class="sb" data-adm="who" data-id="${esc(m.nick)}">회원 정보</button><button type="button" class="sb" data-adm="grant" data-id="${esc(m.nick)}">포인트 조정</button><button type="button" class="sb" data-adm="${m.blocked?'unblock':'block'}" data-id="${esc(m.nick)}">${m.blocked?'정지 해제':'활동정지'}</button></div></div>`).join('')||'<p>찾는 회원이 없어요.</p>';
 const num=id=>Number($('#'+id).value);
 function calc(){
   if($('#s_sum'))$('#s_sum').textContent=`매일 출석하고 게임하는 회원 한 명이 30일 동안 최대 ${won(num('s_att')*30+num('s_game')*30+num('s_streak')*4)}P를 모아요.`;
@@ -462,7 +462,8 @@ $('#adm').addEventListener('click',e=>{
   if(a==='retry')show('ask',{t:'다시 대기로 돌릴까요?',d:'기프티쇼 비즈 발송내역에 이 건이 없는지 먼저 확인해 주세요. 이미 나갔다면 두 번 나갈 수 있어요.',ok:'확인했어요, 대기로 돌리기',body:()=>({action:'admin.retry',id})});
   if(a==='reject')show('ask',{t:'신청을 취소할까요?',d:o.price?`${won(o.price)}P를 회원에게 돌려줘요. 이미 문자가 나갔다면 취소하지 마세요.`:'당첨자가 교환권을 받지 못하게 돼요. 이미 문자가 나갔다면 취소하지 마세요.',input:'취소 이유 (관리자만 봐요)',ok:'신청 취소',body:why=>({action:'admin.reject',id,why})});
   if(a==='pause'||a==='resume')act('pause',{pause:a==='pause'});
-  if(a==='block'||a==='unblock')act('block',{nick:id,block:a==='block'});
+  if(a==='unblock')act('block',{nick:id,block:false});
+  if(a==='block')show('ask',{t:id+'님을 활동정지할까요?',d:'출석, 게임 포인트, 뽑기, 교환 신청, 후기 쓰기를 할 수 없게 돼요. 가진 포인트는 그대로 남고, 언제든 정지를 풀 수 있어요.',ok:'활동정지',body:()=>({action:'admin.block',nick:id,block:true})});
   if(a==='publish'||a==='hidereview')act('moderate',{id,publish:a==='publish',review:o.review});
   if(a==='all'){query='';act('find',{q:''}).then(()=>adminPaint(true))}
   if(a==='who')act('who',{nick:id}).then(x=>{if(x)show('who',x.A.who)});
