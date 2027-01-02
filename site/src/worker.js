@@ -2,6 +2,7 @@
    화면은 public/index.html, 포인트·뽑기·교환권은 api.js, 로그인은 이 파일에 있다.
    Cloudflare 비밀값: KAKAO_REST_KEY, KAKAO_SECRET, ADMIN_IDS (쉼표로 구분한 계정 번호), 기프티쇼 비즈 상용 키 GIFTISHOW_CODE, GIFTISHOW_TOKEN, GIFTISHOW_USER (GIFTISHOW_CALLBACK 은 선택, 없으면 15886474) */
 import { handle, SCHEMA } from './api.js';
+import { SEED } from './seed.js';
 
 const DAYS = 30, enc = new TextEncoder();
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
@@ -20,7 +21,7 @@ const wants = v => /^(draw|attend|account|baby|report|talk|invite|buy\d{1,9})$/.
 /* 표와 서명용 비밀값을 처음 한 번 만든다. */
 let ready;
 const setup = db => ready ??= (async () => {
-  await db.batch([...SCHEMA, 'CREATE TABLE IF NOT EXISTS sm_keys(k TEXT PRIMARY KEY, v TEXT NOT NULL)'].map(s => db.prepare(s)));
+  await db.batch([...SCHEMA, 'CREATE TABLE IF NOT EXISTS sm_keys(k TEXT PRIMARY KEY, v TEXT NOT NULL)', ...SEED].map(s => db.prepare(s)));
   for (const k of ['session', 'phone']) await db.prepare('INSERT OR IGNORE INTO sm_keys VALUES(?,?)').bind(k, b64(crypto.getRandomValues(new Uint8Array(32)))).run();
   await db.prepare('DELETE FROM sm_left WHERE at<?').bind(Date.now() - 30 * 864e5).run();
   await db.prepare('DELETE FROM sm_partners WHERE at<?').bind(Date.now() - 365 * 864e5).run();

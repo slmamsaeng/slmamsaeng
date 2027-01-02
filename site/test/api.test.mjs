@@ -1,11 +1,11 @@
-import {DatabaseSync} from 'node:sqlite';import {handle,SCHEMA,sendGift,lookup,goodsInfo,bizMoney} from '../src/api.js';import assert from 'node:assert';
+import {DatabaseSync} from 'node:sqlite';import {handle,SCHEMA,sendGift,lookup,goodsInfo,bizMoney} from '../src/api.js';import assert from 'node:assert';import {SEED} from '../src/seed.js';
 const d=new DatabaseSync(':memory:');SCHEMA.forEach(s=>d.exec(s));
 const st=(sql,a=[])=>({bind:(...x)=>st(sql,x),_r(){const r=d.prepare(sql).run(...a);const c=/^\s*(INSERT|UPDATE|DELETE)/i.test(sql)?Number(r.changes):0;return{meta:{changes:c}}},async run(){return this._r()},async all(){return{results:d.prepare(sql).all(...a).map(o=>({...o}))}},async first(){const r=d.prepare(sql).get(...a);return r?{...r}:null}});
 const db={prepare:s=>st(s),async batch(l){d.exec('BEGIN');try{const r=l.map(s=>s._r());d.exec('COMMIT');return r}catch(e){d.exec('ROLLBACK');throw e}}};
 let now=Date.parse('2027-01-04T03:00:00Z'),sent=[],mode='sent';
 const env={GIFTISHOW_CODE:'a',GIFTISHOW_TOKEN:'b',GIFTISHOW_USER:'c',GIFTISHOW_CALLBACK:'d',PHONE_SALT:'s'};
 const send=async o=>{sent.push(o.id);if(mode==='throw')throw 1;return{state:mode,message:'m',gift:'1'}};
-const tels={};const call=async(user,b,o={})=>{if(b?.action==='join')b={name:'홍길동',birth:'1990-01-01',phone:tels[user.id]??='0101'+String(1e6+Object.keys(tels).length).padStart(7,'0'),...b};const r=await handle(new Request('https://x/api/slmam?view=admin',b?{method:'POST',headers:{'Content-Type':'application/json','X-Slmam':'1'},body:JSON.stringify(b)}:{}),{db,user,env,now,send,...o});return{s:r.status,...await r.json()}};
+const tels={};const call=async(user,b,o={})=>{if(b?.action==='join')b={terms:true,name:'홍길동',birth:'1990-01-01',phone:tels[user.id]??='0101'+String(1e6+Object.keys(tels).length).padStart(7,'0'),...b};const r=await handle(new Request('https://x/api/slmam?view=admin',b?{method:'POST',headers:{'Content-Type':'application/json','X-Slmam':'1'},body:JSON.stringify(b)}:{}),{db,user,env,now,send,...o});return{s:r.status,...await r.json()}};
 const A={id:'adm',admin:true},U={id:'u1'},V={id:'u2'},rid=()=>'sm'+crypto.randomUUID().replaceAll('-','').slice(0,20),tel={phone:'010-1234-5678',agree:true};
 assert.equal((await call(null)).signed,false);assert.equal((await call(U,{action:'admin.pause'})).s,403);assert(!(await call(U)).A);
 await call(A,{action:'admin.product',name:'커피',brand:'카페',kind:'커피',code:'G1',cost:4000,price:120,stock:1,shown:1});
@@ -131,3 +131,13 @@ await call(A,{action:'admin.block',nick:'추천왕',block:true});assert((await c
 await call(G,{action:'reply',post:L.list[0].id,body:'댓글이에요'});assert(!(await call(G,{action:'leave'})).error);assert.equal(d.prepare("SELECT COUNT(*) n FROM sm_talk WHERE uid='fr2'").get().n+d.prepare("SELECT COUNT(*) n FROM sm_talkre WHERE uid='fr2'").get().n+d.prepare("SELECT COUNT(*) n FROM sm_refs WHERE uid='fr2'").get().n,0);assert.equal((await call(H)).invite.done,2);
 await call(H,{action:'leave'});assert.equal(d.prepare("SELECT COUNT(*) n FROM sm_refs WHERE host='host'").get().n+d.prepare("SELECT COUNT(*) n FROM sm_codes").get().n,0);await call(A);
 console.log('초대·소통방 통과')}
+
+{ // 운영자 글, 첫 글, 약관 동의
+const get=async(qs,user=null)=>(await handle(new Request('https://x/api/slmam?'+qs),{db,user,env,now,send})).json();
+SEED.forEach(s=>d.exec(s));SEED.forEach(s=>d.exec(s));let L=await get('view=talk');assert.equal(L.pins.filter(p=>p.staff).length,3);assert.equal(L.pins.find(p=>p.staff).nick,'슬맘생 운영자');assert.equal(d.prepare("SELECT COUNT(*) n FROM sm_talk WHERE uid='staff'").get().n,9);
+const gone=L.list[0].id;await call(A,{action:'join',nick:'슬맘생지기',agree:true});assert(!(await call(A,{action:'talk.del',id:gone})).error);SEED.forEach(s=>d.exec(s));assert.equal(d.prepare("SELECT COUNT(*) n FROM sm_talk WHERE uid='staff'").get().n,8);
+assert.match((await call({id:'z1'},{action:'join',nick:'슬맘생운영자',agree:true})).error,/오해/);assert.match((await call({id:'z1'},{action:'join',nick:'제트',agree:true,terms:false})).error,/이용약관/);await call({id:'z1'},{action:'join',nick:'제트',agree:true});
+const Z={id:'z1'},B='운영자가 쓰는 안내 글이에요 반가워요';let r=await call(A,{action:'talk',cat:'자유 이야기',title:'안내',body:B,staff:true});assert.equal((await get('view=talk&id='+r.id)).post.nick,'슬맘생 운영자');assert.equal((await get('view=talk&id='+r.id,Z)).post.mine,0);assert.equal((await get('view=talk&id='+r.id,A)).post.mine,1);
+r=await call(Z,{action:'talk',cat:'자유 이야기',title:'사칭',body:B+'요',staff:true});assert.equal((await get('view=talk&id='+r.id)).post.nick,'제트');assert((await call(Z,{action:'talk.del',id:L.pins[0].id})).error);
+await call(A,{action:'admin.talk',kind:'p',id:r.id,do:'hide'});assert.equal((await get('view=talk&id='+r.id)).post,null);assert.equal((await get('view=talk&id='+r.id,Z)).post.hide,2);assert.equal((await get('view=talk&mine=1',Z)).list[0].hide,2);assert((await call(Z,{action:'reply',post:r.id,body:'댓글'})).error);assert((await call(A)).A.talk.some(x=>x.nick==='슬맘생 운영자'));
+console.log('운영자 글 통과')}

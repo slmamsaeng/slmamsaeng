@@ -48,6 +48,8 @@ const DEFAULTS = { join: 100, att: 10, streak: 50, game: 10, review: 100, lose: 
 const GAMES = { merge: [300, 40, 3, 86400], toy: [2500, 0, 25, 86400], hush: [60, 30, 1, 86400], block: [400, 150, 1, 86400] };
 let rankCache = null;
 const CATS = ['자유 이야기', '육아 질문', '동네 이야기', '체험 후기'];
+// 운영자가 공식 이름으로 쓴 글은 uid 가 'staff'. 회원 표에는 없다
+const BY = (t) => `CASE WHEN ${t}.uid='staff' THEN '슬맘생 운영자' ELSE m.nick END nick, ${t}.uid='staff' staff`;
 const BOARD = { p: 'sm_talk', c: 'sm_talkre' };
 
 class Oops extends Error {}
@@ -132,6 +134,8 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
       if (a === 'join') {
         const nick = String(b.nick || '').trim(), name = String(b.name || '').trim().replace(/\s+/g, ' ');
         if (!/^[가-힣A-Za-z0-9_]{2,12}$/.test(nick)) no('닉네임은 한글, 영문, 숫자, 밑줄로 2~12자까지 쓸 수 있어요.');
+        if (!user.admin && nick !== me?.nick && /운영자|관리자|슬맘생/.test(nick)) no('운영자로 오해할 수 있는 닉네임은 쓸 수 없어요.');
+        if (!me && b.terms !== true) no('이용약관과 운영방침에 동의해 주세요.');
         if (!/^\p{L}[\p{L} .'-]{1,29}$/u.test(name)) no('이름을 다시 확인해 주세요.');
         const birth = birthday(b.birth, now);
         const [tel, telH] = await phone(b, '개인정보 수집·이용에 동의해 주세요.');
@@ -200,17 +204,17 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
       const my = uid || '';
       if (p.get('id')) {
         const id = Number(p.get('id')) || 0;
-        const post = await one('SELECT t.id, t.cat, t.title, t.body, t.pin, t.edited, t.at, m.nick, t.uid=? mine FROM sm_talk t JOIN sm_members m ON m.uid=t.uid WHERE t.id=? AND t.hide=0', my, id);
-        return { post: post || null, replies: post ? await all('SELECT r.id, r.body, r.at, r.hide, m.nick, r.uid=? mine FROM sm_talkre r JOIN sm_members m ON m.uid=r.uid WHERE r.post=? ORDER BY r.id LIMIT 300', my, id).then(L => L.map(x => x.hide ? { id: x.id, at: x.at, hide: 1 } : x)) : [] };
+        const post = await one('SELECT t.id, t.cat, t.title, t.body, t.pin, t.edited, t.at, t.hide, ' + BY('t') + ', t.uid IN (?1,?3) mine FROM sm_talk t LEFT JOIN sm_members m ON m.uid=t.uid WHERE t.id=?2 AND (t.hide=0 OR t.uid=?1)', my, id, user?.admin ? 'staff' : my);
+        return { post: post || null, replies: post ? await all('SELECT r.id, r.body, r.at, r.hide, ' + BY('r') + ', r.uid IN (?1,?3) mine FROM sm_talkre r LEFT JOIN sm_members m ON m.uid=r.uid WHERE r.post=?2 ORDER BY r.id LIMIT 300', my, id, user?.admin ? 'staff' : my).then(L => L.map(x => x.hide ? { id: x.id, at: x.at, hide: 1 } : x)) : [] };
       }
       const cat = CATS.includes(p.get('cat')) ? p.get('cat') : '', before = Number(p.get('before')) || 0, mine = p.get('mine') && uid;
-      const cols = `SELECT t.id, t.cat, t.title, substr(t.body,1,90) body, t.pin, t.at, m.nick, (SELECT COUNT(*) FROM sm_talkre WHERE post=t.id AND hide=0) n FROM sm_talk t JOIN sm_members m ON m.uid=t.uid WHERE t.hide=0`;
+      const cols = `SELECT t.id, t.cat, t.title, substr(t.body,1,90) body, t.pin, t.at, t.hide, ${BY('t')}, (SELECT COUNT(*) FROM sm_talkre WHERE post=t.id AND hide=0) n FROM sm_talk t LEFT JOIN sm_members m ON m.uid=t.uid WHERE ${mine ? '1' : 't.hide=0'}`;
       const list = await all(`${cols} AND (?1='' OR t.cat=?1) AND (?2=0 OR t.id<?2) AND (?3='' OR t.uid=?3) AND (?3<>'' OR t.pin=0) ORDER BY t.id DESC LIMIT 21`, cat, before, mine ? uid : '');
       return { pins: before || mine ? [] : await all(`${cols} AND t.pin=1 ORDER BY t.id DESC LIMIT 5`), list: list.slice(0, 20), more: list.length > 20 };
     }
 
     async function member(a, b) {
-      const today = day(now);
+      const today = day(now), mate = user.admin ? 'staff' : uid;
       if (a === 'attend') {
         if (!await earn(uid, set.att, '출석', `att:${uid}:${today}`).run().then(r => r.meta.changes)) no('오늘은 이미 출석했어요.');
         const w = await week();
@@ -219,28 +223,28 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
       } else if (a === 'invite') {
         if (!await one('SELECT 1 x FROM sm_codes WHERE uid=?', uid)) await run('INSERT OR IGNORE INTO sm_codes(uid,code) VALUES(?,?)', uid, [...crypto.getRandomValues(new Uint8Array(8))].map(x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join(''));
       } else if (a === 'talk') {
-        const cat = CATS.includes(b.cat) ? b.cat : no('게시판을 골라 주세요.'), title = String(b.title ?? '').trim(), body = String(b.body ?? '').trim();
+        const as = b.staff === true && user.admin ? 'staff' : uid, cat = CATS.includes(b.cat) ? b.cat : no('게시판을 골라 주세요.'), title = String(b.title ?? '').trim(), body = String(b.body ?? '').trim();
         if (title.length < 2 || title.length > 50) no('제목은 2자부터 50자까지 적을 수 있어요.');
         if (body.replace(/\s/g, '').length < 10 || body.length > 2000) no('내용은 10자부터 2,000자까지 적을 수 있어요.');
-        if (await one('SELECT 1 x FROM sm_talk WHERE uid=? AND body=? AND id<>?', uid, body, Number(b.id) || 0)) no('같은 내용의 글을 이미 올렸어요.');
-        if (b.id) { if (!await run('UPDATE sm_talk SET cat=?, title=?, body=?, edited=? WHERE id=? AND uid=? AND hide=0', cat, title, body, now, int(b.id, 1, 1e9, '글'), uid)) no('고칠 수 없는 글이에요.'); extra.id = b.id }
+        if (await one('SELECT 1 x FROM sm_talk WHERE uid=? AND body=? AND id<>?', as, body, Number(b.id) || 0)) no('같은 내용의 글을 이미 올렸어요.');
+        if (b.id) { if (!await run('UPDATE sm_talk SET cat=?, title=?, body=?, edited=? WHERE id=? AND uid IN (?,?) AND hide=0', cat, title, body, now, int(b.id, 1, 1e9, '글'), uid, mate)) no('고칠 수 없는 글이에요.'); extra.id = b.id }
         else {
-          if (!await run('INSERT INTO sm_talk(uid,cat,title,body,at) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM sm_talk WHERE uid=? AND at>=?) < 10', uid, cat, title, body, now, uid, dayStart(now))) no('글은 하루에 10개까지 쓸 수 있어요. 내일 또 들려주세요.');
-          extra.id = (await one('SELECT MAX(id) id FROM sm_talk WHERE uid=?', uid)).id;
+          if (!await run("INSERT INTO sm_talk(uid,cat,title,body,at,ok) SELECT ?1,?2,?3,?4,?5,?1='staff' WHERE ?1='staff' OR (SELECT COUNT(*) FROM sm_talk WHERE uid=?1 AND at>=?6) < 10", as, cat, title, body, now, dayStart(now))) no('글은 하루에 10개까지 쓸 수 있어요. 내일 또 들려주세요.');
+          extra.id = (await one('SELECT MAX(id) id FROM sm_talk WHERE uid=?', as)).id;
           await payRef(uid);
         }
       } else if (a === 'talk.del') {
         const id = int(b.id, 1, 1e9, '글');
-        if (!await run('DELETE FROM sm_talk WHERE id=? AND uid=?', id, uid)) no('지울 수 없는 글이에요.');
+        if (!await run('DELETE FROM sm_talk WHERE id=? AND uid IN (?,?)', id, uid, mate)) no('지울 수 없는 글이에요.');
         await wipe(id);
       } else if (a === 'reply') {
-        const body = String(b.body ?? '').trim(), post = int(b.post, 1, 1e9, '글');
+        const as = b.staff === true && user.admin ? 'staff' : uid, body = String(b.body ?? '').trim(), post = int(b.post, 1, 1e9, '글');
         if (body.length < 2 || body.length > 500) no('댓글은 2자부터 500자까지 적을 수 있어요.');
         await one('SELECT 1 x FROM sm_talk WHERE id=? AND hide=0', post) || no('숨겨졌거나 지워진 글이에요.');
-        if (!await run('INSERT INTO sm_talkre(post,uid,body,at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM sm_talkre WHERE uid=? AND at>=?) < 100', post, uid, body, now, uid, dayStart(now))) no('댓글은 하루에 100개까지 쓸 수 있어요.');
+        if (!await run("INSERT INTO sm_talkre(post,uid,body,at,ok) SELECT ?2,?1,?3,?4,?1='staff' WHERE ?1='staff' OR (SELECT COUNT(*) FROM sm_talkre WHERE uid=?1 AND at>=?5) < 100", as, post, body, now, dayStart(now))) no('댓글은 하루에 100개까지 쓸 수 있어요.');
       } else if (a === 'reply.del') {
         const id = int(b.id, 1, 1e9, '댓글');
-        if (!await run('DELETE FROM sm_talkre WHERE id=? AND uid=?', id, uid)) no('지울 수 없는 댓글이에요.');
+        if (!await run('DELETE FROM sm_talkre WHERE id=? AND uid IN (?,?)', id, uid, mate)) no('지울 수 없는 댓글이에요.');
         await run("DELETE FROM sm_flags WHERE kind='c' AND id=?", id);
       } else if (a === 'flag') {
         const T = Object.hasOwn(BOARD, b.kind) ? BOARD[b.kind] : no('잘못된 요청이에요.'), id = int(b.id, 1, 1e9, '글');
@@ -513,8 +517,8 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         rank: { month, prev, paid: !!await one('SELECT 1 x FROM sm_awards WHERE month=?', prev), ...Object.fromEntries(await Promise.all([['now', month], ['last', prev]].map(async ([k, m]) => { const t = await table(m); return [k, t.all.slice(0, 10).map(w => ({ nick: w.nick, total: w.total, games: Object.fromEntries(Object.keys(GAMES).map(g => [g, t.boards[g]?.find(r => r.uid === w.uid)?.score || 0])) }))] }))) },
         reports: await all(`SELECT r.id, r.kind, r.page, r.body, r.device, r.status, r.reply, r.at, (SELECT amt FROM sm_ledger WHERE k='rpt:'||r.id||':'||r.at) paid, m.nick FROM sm_reports r LEFT JOIN sm_members m ON m.uid=r.uid ORDER BY r.status='done', r.id DESC LIMIT 300`),
         refs: await all(`SELECT f.id, f.at, f.paid, f.hold, ${refDays} days, ${refPosts} posts, g.nick, h.nick host, h.blocked hb, (SELECT COUNT(*) FROM sm_refs z WHERE z.host=f.host AND (z.at+${KST})/${DAY}=(f.at+${KST})/${DAY}) same FROM sm_refs f LEFT JOIN sm_members g ON g.uid=f.uid LEFT JOIN sm_members h ON h.uid=f.host ORDER BY f.at DESC LIMIT 300`),
-        talk: await all(`SELECT * FROM (SELECT 'p' kind, t.id, t.id post, t.cat, t.title, t.body, t.pin, t.hide, t.at, m.nick, (SELECT COUNT(*) FROM sm_flags WHERE kind='p' AND id=t.id) flags FROM sm_talk t JOIN sm_members m ON m.uid=t.uid
-          UNION ALL SELECT 'c', r.id, r.post, '댓글', '', r.body, 0, r.hide, r.at, m.nick, (SELECT COUNT(*) FROM sm_flags WHERE kind='c' AND id=r.id) FROM sm_talkre r JOIN sm_members m ON m.uid=r.uid) ORDER BY (hide=0 AND flags>0) OR hide=1 DESC, at DESC LIMIT 200`),
+        talk: await all(`SELECT * FROM (SELECT 'p' kind, t.id, t.id post, t.cat, t.title, t.body, t.pin, t.hide, t.at, CASE WHEN t.uid='staff' THEN '슬맘생 운영자' ELSE m.nick END nick, (SELECT COUNT(*) FROM sm_flags WHERE kind='p' AND id=t.id) flags FROM sm_talk t LEFT JOIN sm_members m ON m.uid=t.uid
+          UNION ALL SELECT 'c', r.id, r.post, '댓글', '', r.body, 0, r.hide, r.at, CASE WHEN r.uid='staff' THEN '슬맘생 운영자' ELSE m.nick END, (SELECT COUNT(*) FROM sm_flags WHERE kind='c' AND id=r.id) FROM sm_talkre r LEFT JOIN sm_members m ON m.uid=r.uid) ORDER BY (hide=0 AND flags>0) OR hide=1 DESC, at DESC LIMIT 200`),
         partners: await all(`SELECT id,company,person,phone,email,kind,area,link,body,status,at FROM sm_partners ORDER BY status='new' DESC, at DESC LIMIT 300`),
         members: (await all(`SELECT m.nick, m.blocked, m.at, p.name, p.phone, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=m.uid) points, (SELECT COUNT(*) FROM sm_orders WHERE uid=m.uid AND status='sent') got FROM sm_members m LEFT JOIN sm_profiles p ON p.uid=m.uid ORDER BY m.at DESC LIMIT 500`)).map(({ name, phone, ...x }) => ({ ...x, name: name ? hideName(name) : '', tel: (phone || '').slice(-4) })),
         rounds: await all(`SELECT r.id, r.capacity, r.prizes, p.name, (SELECT COUNT(*) FROM sm_entries WHERE round=r.id) total, (SELECT COALESCE(SUM(won),0) FROM sm_entries WHERE round=r.id) wins FROM sm_rounds r JOIN sm_products p ON p.id=r.product ORDER BY r.id DESC LIMIT 30`),

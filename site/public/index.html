@@ -164,6 +164,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 </style>
 <div class="duo"><div><div class="fan" id="fan"></div><h2>미니게임 4가지</h2><p>아이 낮잠 자는 동안 한 판. 누구나 할 수 있고, 회원은 매달 순위 보상에 도전할 수 있어요.</p><a class="btn" href="#game">게임 하고 포인트 받기</a></div>
 <div><div class="talk"><span>다녀온 체험 후기</span><span>동네 육아 이야기</span></div><h2>이야기는 카페에서 이어져요</h2><p>슬맘생 네이버 카페에서 후기를 나누고, 궁금한 걸 물어보세요.</p><a class="btn" style="background:var(--yellow);color:var(--ink)" href="https://cafe.naver.com/allbaby" target="_blank" rel="noopener">네이버 카페 가기</a></div></div>
+<div class="band" id="hometalk" hidden><div class="in"><div class="bandhead"><div><h2>소통방 새 글</h2><p>오늘 있었던 일, 궁금한 것을 편하게 나눠요.</p></div><a href="#talk">소통방 가기</a></div><div class="tkl" id="htl"></div></div></div>
 <div style="background:var(--yellow)"><div class="in" style="display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justify-content:space-between;padding-block:28px"><div><h2 style="font-size:28px">제휴·협력업체를 모집해요</h2><p>체험장, 공연, 육아용품까지. 가족에게 소개하고 싶은 곳이라면 신청해 주세요.</p></div><a class="btn" href="#partner">제휴·협업 신청하기</a></div></div>
 </section>
 
@@ -342,6 +343,53 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 <h2>쿠키</h2><p>로그인을 유지하는 데 필요한 쿠키만 써요. 최대 30일 동안 유지되고, 로그아웃하면 지워져요.</p>
 <h2>문의</h2><p>개인정보 보호책임자: 유디에이치 대표<br>문의: <a href="https://cafe.naver.com/allbaby" target="_blank" rel="noopener">슬맘생 네이버 카페</a></p>
 </div></section>
+<section class="view in page" id="v-about" hidden><div class="art"><h1>슬맘생 소개</h1><p class="sub">임신부터 육아까지, 필요한 정보를 덜 헤매고 찾도록 돕는 곳이에요.</p>
+<h2>이런 걸 할 수 있어요</h2><ul class="bl"><li><a href="#town">우리동네</a>에서 전국 어린이 체험과 축제, 지원금을 지역별로 봐요.</li><li><a href="#sick">아플 때</a> 지금 문 연 소아과와 약국, 응급실을 찾아요.</li><li><a href="#info">육아정보</a>에서 아이 나이와 지역에 맞는 안내를 받아요.</li><li><a href="#talk">소통방</a>에서 다른 가족과 이야기를 나눠요.</li><li><a href="#shop">포인트샵</a>에서 출석과 활동으로 모은 포인트를 교환권으로 바꿔요.</li></ul>
+<h2>정보는 이렇게 모아요</h2><p>체험, 축제, 지원금, 병원과 약국 정보는 공공데이터와 기관 안내를 모아 매일 새로 받아와요. 육아정보와 안내 글은 슬맘생이 직접 써요. 기관 사정으로 내용이 바뀔 수 있으니 신청하거나 방문하기 전에 공식 안내를 한 번 더 확인해 주세요.</p>
+<h2>광고와 협찬</h2><p>업체에서 비용이나 상품을 받고 소개하는 내용에는 광고나 협찬이라고 표시해요.</p>
+<h2>운영하는 곳</h2><p>운영: 유디에이치<br>문의: <a href="#report">제보하기</a> 또는 <a href="https://cafe.naver.com/allbaby" target="_blank" rel="noopener">슬맘생 네이버 카페</a><br>제휴: <a href="#partner">제휴·협업 신청</a></p></div></section>
+
+<section class="view in page" id="v-help" hidden><style>.bl{padding-left:20px;margin:10px 0}.bl li{margin:7px 0}.faq details{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;font-weight:700;font-size:18px;padding:15px 0;min-height:48px}.faq details p{padding:0 0 18px}.art h3{font-size:18px;font-family:inherit;margin:18px 0 4px}</style><div class="art faq"><h1>자주 묻는 질문</h1><p class="sub">찾는 답이 없으면 <a href="#report">제보하기</a>로 물어보세요.</p>
+<h2>가입과 내 정보</h2>
+<details><summary>가입하지 않아도 쓸 수 있나요?</summary><p>네. 체험과 지원금, 병원 찾기, 육아정보, 소통방 글은 로그인 없이 볼 수 있어요. 포인트, 글쓰기, 아이 정보 저장은 회원만 쓸 수 있어요.</p></details>
+<details><summary>누가 가입할 수 있나요?</summary><p>카카오 계정이 있는 만 14세 이상이면 가입할 수 있어요. 한 사람이 계정 하나만 만들 수 있어요.</p></details>
+<details><summary>내 정보를 고치거나 탈퇴하려면요?</summary><p>화면 오른쪽 위 닉네임을 누르면 내 정보 수정과 회원 탈퇴가 나와요. 탈퇴하면 포인트와 쓴 글이 지워지고, 30일 동안은 다시 가입할 수 없어요.</p></details>
+<h2>포인트와 교환권</h2>
+<details><summary>포인트는 얼마인가요?</summary><p>교환할 때 1P를 1원으로 계산해요. 현금으로 바꿀 수는 없어요.</p></details>
+<details><summary>포인트에 유효기간이 있나요?</summary><p>지금은 없어요. 유효기간을 만들게 되면 30일 전에 먼저 알려드려요.</p></details>
+<details><summary>교환권은 언제 오나요?</summary><p>운영자가 확인한 뒤 적어주신 번호로 문자를 보내요. 진행 상태는 포인트샵의 내 교환권에서 볼 수 있어요.</p></details>
+<details><summary>번호를 잘못 적었어요.</summary><p>아직 "발송 준비 중"이라면 바로 <a href="#report">제보하기</a>로 알려주세요. 이미 보낸 교환권은 되돌리기 어려울 수 있어요.</p></details>
+<details><summary>친구를 초대했는데 포인트가 안 들어왔어요.</summary><p>친구가 <span data-cond></span> 조건을 모두 채워야 들어와요. 포인트샵의 친구 초대하기에서 얼마나 채웠는지 볼 수 있어요.</p></details>
+<h2>정보와 소통방</h2>
+<details><summary>병원이나 체험 정보가 실제와 달라요.</summary><p>기관이 등록한 정보를 보여드려서 늦게 바뀔 수 있어요. 가기 전에 전화로 확인하고, 틀린 내용은 <a href="#report">제보하기</a>로 알려주세요. 도움이 된 제보에는 포인트를 드려요.</p></details>
+<details><summary>내 글이 안 보여요.</summary><p>신고가 여러 번 들어왔거나 운영방침에 맞지 않아 숨겨졌을 수 있어요. 소통방의 "내가 쓴 글"에서 확인하고, 이유가 궁금하면 제보하기로 물어보세요.</p></details>
+<details><summary>사진은 못 올리나요?</summary><p>지금은 글만 올릴 수 있어요.</p></details></div></section>
+
+<section class="view in page" id="v-guide" hidden><div class="art"><h1>운영방침</h1><p class="sub">소통방과 포인트를 모두가 편하게 쓰기 위한 기준이에요. 2027년 1월 2일부터 적용해요.</p>
+<h2>서로 지켜주세요</h2><ul class="bl"><li>육아 방식은 집마다 달라요. 평가보다 경험을 나눠주세요.</li><li>아이의 실명, 학교나 어린이집 이름, 전화번호, 집 주소는 적지 마세요.</li><li>아이가 아플 때는 댓글보다 병원에 먼저 물어보세요. 약 이름과 용량을 권하는 글은 숨길 수 있어요.</li><li>무료로 받은 상품이나 체험의 후기에는 받은 사실을 적어주세요.</li></ul>
+<h2>올릴 수 없는 글</h2><ul class="bl"><li>욕설, 비방, 차별, 특정인을 괴롭히는 글</li><li>다른 사람의 이름, 사진, 연락처 같은 개인정보</li><li>광고, 판매, 공동구매, 다른 곳으로 끌어가는 글과 추천인 코드</li><li>확인되지 않은 의료 정보나 겁을 주는 거짓 정보</li><li>음란하거나 폭력적인 글, 법에 어긋나는 글</li><li>남의 글이나 사진을 허락 없이 옮긴 글</li><li>포인트를 모으려고 뜻 없이 반복해 올린 글</li></ul>
+<h2>신고하면 이렇게 처리해요</h2><ul class="bl"><li>글과 댓글 아래 "신고"를 누르면 운영자에게 전달돼요. 누가 신고했는지는 글쓴이에게 알리지 않아요.</li><li>서로 다른 회원 3명이 신고하면 먼저 숨기고 운영자가 확인해요.</li><li>문제가 없으면 다시 보이게 하고, 맞지 않으면 숨기거나 지워요.</li></ul>
+<h2>단계별 조치</h2><ul class="bl"><li>처음이거나 가벼우면 글을 숨겨요.</li><li>같은 일이 되풀이되면 활동을 정지해요. 정지되면 글쓰기, 출석, 포인트 적립과 교환을 할 수 없어요.</li><li>개인정보 노출, 협박, 음란물, 사기처럼 피해가 큰 일은 바로 정지할 수 있어요.</li></ul>
+<h2>포인트와 초대</h2><ul class="bl"><li>한 사람이 계정을 여러 개 만들거나, 다른 사람 정보로 가입하거나, 프로그램으로 모은 포인트는 지급을 미루거나 회수해요.</li><li>회수하기 전에 이유를 알리고, 이미 정상으로 모은 포인트는 그대로 둬요.</li><li>초대 포인트는 친구가 <span data-cond></span> 조건을 채웠을 때 들어가요. 숨겨지거나 지워진 글은 세지 않아요.</li></ul>
+<h2>조치가 잘못됐다고 생각하면</h2><p><a href="#report">제보하기</a>로 알려주세요. 활동이 정지된 회원도 제보는 보낼 수 있어요. 다시 살펴보고 답변을 남길게요.</p>
+<h2>내 권리를 침해한 글이 있으면</h2><p>사생활 침해나 명예훼손처럼 권리를 침해한 글은 글 주소와 이유를 적어 <a href="#report">제보하기</a>나 <a href="https://cafe.naver.com/allbaby" target="_blank" rel="noopener">네이버 카페</a>로 삭제를 요청할 수 있어요. 회원이 아니어도 돼요. 자세한 절차는 <a href="#terms">이용약관</a> 11번에 있어요.</p></div></section>
+
+<section class="view in page" id="v-terms" hidden><div class="art"><h1>이용약관</h1><p class="sub">슬맘생(운영: 유디에이치, 이하 “운영자”)과 회원이 지킬 약속이에요. 2027년 1월 2일부터 적용해요.</p>
+<h2>1. 약관의 적용과 변경</h2><p>가입할 때 이 약관에 동의하면 적용돼요. <a href="#guide">운영방침</a>도 약관의 일부예요. 약관을 바꿀 때는 바뀌는 내용과 이유를 적용 7일 전까지 홈페이지에 알려요. 회원에게 불리한 변경은 30일 전까지 알려요. 바뀐 약관에 동의하지 않으면 적용되기 전에 탈퇴할 수 있어요.</p>
+<h2>2. 가입</h2><p>만 14세 이상이 카카오 로그인으로 가입할 수 있고, 한 사람이 계정 하나만 쓸 수 있어요. 다른 사람의 정보나 거짓 정보로 가입하거나, 탈퇴한 지 30일이 지나지 않았거나, 이 약관을 크게 어겨 이용이 제한된 경우에는 가입을 받지 않을 수 있어요.</p>
+<h2>3. 탈퇴</h2><p>화면 오른쪽 위 닉네임을 눌러 언제든 탈퇴할 수 있어요. <b>탈퇴하면 남은 포인트와 소통방에 쓴 글, 댓글이 지워지고 되돌릴 수 없어요.</b> 발송을 준비 중인 교환권이 있으면 발송이 끝난 뒤 탈퇴할 수 있어요.</p>
+<h2>4. 서비스</h2><p>체험과 지원금 안내, 병원과 약국 찾기, 육아정보, 소통방, 미니게임, 포인트와 교환권, 이벤트를 무료로 제공해요. 점검이나 장애, 정보 제공 기관의 사정으로 일부가 잠시 멈추거나 바뀔 수 있어요. <b>서비스를 끝낼 때는 30일 전까지 알리고, 그동안 남은 포인트를 쓸 수 있게 해요.</b></p>
+<h2>5. 포인트</h2><ul class="bl"><li>포인트는 활동에 대한 혜택으로 무료로 드려요. 교환할 때 1P를 1원으로 계산하지만 <b>현금으로 바꾸거나 다른 사람에게 팔거나 넘길 수 없어요.</b></li><li>지금은 유효기간이 없어요. 유효기간을 만들거나 적립 기준을 회원에게 불리하게 바꿀 때는 30일 전까지 알려요. 이미 모은 포인트의 가치를 소급해서 낮추지 않아요.</li><li>잘못 들어간 포인트와 부정한 방법으로 모은 포인트는 이유를 알리고 회수할 수 있어요.</li></ul>
+<h2>6. 교환권</h2><ul class="bl"><li>교환권은 운영자가 확인한 뒤 회원이 적은 휴대폰 번호로 보내요. 발송은 기프티쇼 비즈(주식회사 케이티알파)에 맡겨요.</li><li>유효기간과 쓰는 방법은 받은 문자와 상품 안내를 따라요. 포인트나 이벤트로 받은 교환권은 현금 환불이나 기간 연장이 되지 않아요.</li><li>품절이나 발송 실패로 보낼 수 없으면 쓴 포인트를 돌려드려요. 번호를 잘못 적어 다른 사람이 쓴 교환권은 다시 보내드리기 어려워요.</li></ul>
+<h2>7. 이벤트와 순위 보상</h2><p>참여 방법, 경품, 당첨 수는 각 이벤트 화면에 적어요. 뽑기는 참여비가 없고 정해진 자리와 당첨 수 안에서 무작위로 뽑아요. 프로그램을 쓰거나 기록을 조작하면 참여나 보상을 취소할 수 있어요.</p>
+<h2>8. 내가 쓴 글</h2><p>글의 권리는 쓴 회원에게 있어요. 운영자는 슬맘생 홈페이지 안에서 글을 보여주고 목록을 만드는 데만 글을 쓸 수 있어요. 광고나 다른 곳에 쓰고 싶을 때는 먼저 허락을 받아요. 글은 언제든 직접 고치거나 지울 수 있어요.</p>
+<h2>9. 하면 안 되는 일</h2><p>다른 사람의 권리를 침해하는 글, 광고와 판매, 계정을 여러 개 만드는 일, 포인트를 사고파는 일, 프로그램으로 자동 이용하거나 서비스를 방해하는 일은 할 수 없어요. 자세한 기준은 <a href="#guide">운영방침</a>에 있어요.</p>
+<h2>10. 이용 제한</h2><p>약관이나 운영방침을 어기면 정도에 따라 글을 숨기거나 지우고, 활동을 정지할 수 있어요. 조치가 잘못됐다고 생각하면 <a href="#report">제보하기</a>로 다시 살펴봐 달라고 할 수 있어요. 잘못된 조치였다면 바로 되돌려요.</p>
+<h2>11. 권리를 침해한 글의 삭제 요청</h2><ul class="bl"><li>사생활 침해나 명예훼손 등으로 권리를 침해당한 사람은 글 주소와 침해된 내용을 적어 삭제나 반박 글 게재를 요청할 수 있어요.</li><li>운영자는 요청을 받으면 바로 살펴보고 삭제나 임시로 가리는 조치를 해요. 조치한 사실은 요청한 사람과 글쓴이가 알 수 있게 해요.</li><li>침해인지 판단하기 어렵거나 다툼이 예상되면 <b>30일 안에서 임시로 가릴 수 있어요.</b> 글쓴이는 이 기간에 의견을 낼 수 있어요.</li></ul>
+<h2>12. 정보를 볼 때 알아둘 점</h2><p>체험, 지원금, 병원과 약국 정보는 기관이 공개한 자료를 바탕으로 해서 실제와 다르거나 늦게 바뀔 수 있어요. 신청하거나 방문하기 전에 해당 기관에 확인해 주세요. 육아정보와 소통방 글은 의사의 진단이나 치료를 대신하지 않아요. 급할 때는 119에 전화하세요.</p>
+<h2>13. 책임</h2><p>운영자는 서비스를 안정적으로 운영하려고 노력하고, 운영자의 고의나 과실로 회원에게 손해가 생기면 법에 따라 책임져요. 천재지변처럼 운영자가 어찌할 수 없는 일이나 회원의 잘못으로 생긴 손해, 회원끼리의 거래와 다툼에는 운영자의 고의나 과실이 없는 한 책임지지 않아요.</p>
+<h2>14. 개인정보</h2><p>회원 정보는 <a href="#privacy">개인정보처리방침</a>에 따라 다뤄요.</p>
+<h2>15. 분쟁</h2><p>다툼이 생기면 먼저 서로 이야기해 풀도록 노력해요. 이 약관은 대한민국 법을 따르고, 소송은 민사소송법에 정한 법원에서 진행해요.</p></div></section>
 <section class="view in page" id="v-review" hidden><style>.rv{max-width:680px;margin:auto}.say{background:var(--mint);border-radius:20px 20px 20px 4px;padding:18px 22px;margin-bottom:12px}.say b{font-size:15px;color:var(--green)}.empty{text-align:center;padding:26px 20px}.empty svg{width:150px}</style>
 <div class="rv"><h1>교환권 후기</h1><p class="sub">간식과 함께한 짧은 휴식 이야기예요. 누구나 읽을 수 있어요.</p><div id="feed"></div></div></section>
 </main>
@@ -356,7 +404,7 @@ dialog input[type=text],dialog textarea{display:block;width:100%;border:2px soli
 dialog .big{display:block;width:170px;margin:4px auto 10px}dialog .rec{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 2px;text-align:left}
 .err{color:#b3261e;font-weight:600;margin-top:10px}
 </style>
-<footer><div class="in"><p>슬맘생 · 임신부터 육아까지 함께해요<br><span id="mode"></span></p><p><a href="https://slmamsaeng.github.io/slmamsaeng/">우리동네 체험정보</a><a href="https://cafe.naver.com/allbaby" target="_blank" rel="noopener">네이버 카페</a><a href="https://www.instagram.com/slmomsaeng/" target="_blank" rel="noopener">인스타그램</a><a href="#rules" data-open="rules">참여 방법</a><a href="#review">후기</a><a href="#partner">제휴·협업</a><a href="#report">불편·오류 제보</a><a href="#privacy"><b>개인정보처리방침</b></a><a href="#admin" id="admlink" hidden>관리자 페이지</a></p></div></footer>
+<footer><div class="in"><p>슬맘생 · 임신부터 육아까지 함께해요<br>운영 유디에이치<br><span id="mode"></span></p><p><a href="#about">슬맘생 소개</a><a href="#help">자주 묻는 질문</a><a href="https://slmamsaeng.github.io/slmamsaeng/">우리동네 체험정보</a><a href="https://cafe.naver.com/allbaby" target="_blank" rel="noopener">네이버 카페</a><a href="https://www.instagram.com/slmomsaeng/" target="_blank" rel="noopener">인스타그램</a><a href="#rules" data-open="rules">참여 방법</a><a href="#review">후기</a><a href="#partner">제휴·협업</a><a href="#report">불편·오류 제보</a><a href="#terms">이용약관</a><a href="#guide">운영방침</a><a href="#privacy"><b>개인정보처리방침</b></a><a href="#admin" id="admlink" hidden>관리자 페이지</a></p></div></footer>
 <dialog id="dlg" aria-labelledby="dt"><button class="x" type="button" aria-label="닫기" data-act="close">×</button><div id="dbody"></div></dialog>
 
 <script>
@@ -464,7 +512,7 @@ const again=()=>LIVE?'':'<button class="btn line" data-act="again">다시 돌려
 const D={
  rules:()=>`<h2 id="dt">참여 방법</h2><ol><li>인스타그램에서 슬맘생을 팔로우하고 이벤트 릴스에 좋아요를 눌러요.</li><li>카카오로 로그인하고 회원가입을 해요.</li><li>두 가지를 체크하고 캡슐을 돌려요.</li><li>당첨되면 받을 번호를 적어요. 운영자가 확인한 뒤 문자로 보내드려요.</li></ol>${S?.round?`<div class="box">${won(S.round.capacity)}자리 중 ${won(S.round.prizes)}자리가 당첨이고, 남은 자리에서 무작위로 뽑아요.<br>${esc(S.round.name)} · 한 계정에 한 번 · 참여비 없음</div>`:''}<p class="fine">인스타그램 계정은 조회하지 않아요. Instagram이 후원하거나 운영하는 이벤트가 아니에요.</p><button class="btn" data-act="close">확인했어요</button>`,
  login:()=>`<h2 id="dt">로그인하고 시작하기</h2><p>포인트와 뽑기 기록을 지키려면 로그인이 필요해요. 처음 한 번만 가입 정보를 적으면 돼요.</p>${LIVE?`<a class="btn" style="background:#fee500;color:#191919" href="/login?to=${want}">카카오로 로그인</a>`:'<button class="btn" data-act="signin">로그인 (미리보기)</button>'}<button class="btn line" data-act="close">조금 더 둘러볼게요</button>`,
- join:()=>{const m=S.member||{};return`<h2 id="dt">${S.member?'내 정보 수정':'회원가입'}</h2><form id="fj"><label for="nick">닉네임</label><input type="text" id="nick" maxlength="12" minlength="2" required placeholder="예) 초록맘" autocomplete="off" value="${esc(m.nick||S.nick||'')}"><p class="fine" style="margin-bottom:10px">다른 회원에게 보여요. 한글, 영문, 숫자, 밑줄로 2~12자.</p><label for="name">이름</label><input type="text" id="name" maxlength="30" minlength="2" required autocomplete="name" value="${esc(m.name||'')}"><label for="phone">휴대폰 번호</label><input type="text" id="phone" inputmode="numeric" autocomplete="tel" maxlength="13" required placeholder="010-0000-0000" value="${esc(m.phone||'')}"><label for="birth">생년월일</label><input type="text" id="birth" inputmode="numeric" autocomplete="bday" maxlength="10" required placeholder="예) 19900101" value="${esc(m.birth||'')}"><p class="fine">이름, 번호, 생년월일은 다른 회원에게 보이지 않아요.</p>${S.member?'':`<label for="host" style="display:block;margin-top:12px">추천인 닉네임 (선택)</label><input type="text" id="host" maxlength="12" autocomplete="off" placeholder="초대한 친구가 있으면 적어 주세요" value="${esc(IV.host())}"><p class="fine" style="margin-bottom:10px">가입한 뒤에는 바꿀 수 없어요.</p>`}<div class="box">${policy}</div><label class="tick"><input type="checkbox" id="agree" required>[필수] 개인정보 수집·이용에 동의해요</label><p class="fine"><a href="#privacy" target="_blank">개인정보처리방침 보기</a></p><button class="btn">${S.member?'저장하기':`가입하고 ${won(S.rules.join)}P 받기`}</button></form>`},
+ join:()=>{const m=S.member||{};return`<h2 id="dt">${S.member?'내 정보 수정':'회원가입'}</h2><form id="fj"><label for="nick">닉네임</label><input type="text" id="nick" maxlength="12" minlength="2" required placeholder="예) 초록맘" autocomplete="off" value="${esc(m.nick||S.nick||'')}"><p class="fine" style="margin-bottom:10px">다른 회원에게 보여요. 한글, 영문, 숫자, 밑줄로 2~12자.</p><label for="name">이름</label><input type="text" id="name" maxlength="30" minlength="2" required autocomplete="name" value="${esc(m.name||'')}"><label for="phone">휴대폰 번호</label><input type="text" id="phone" inputmode="numeric" autocomplete="tel" maxlength="13" required placeholder="010-0000-0000" value="${esc(m.phone||'')}"><label for="birth">생년월일</label><input type="text" id="birth" inputmode="numeric" autocomplete="bday" maxlength="10" required placeholder="예) 19900101" value="${esc(m.birth||'')}"><p class="fine">이름, 번호, 생년월일은 다른 회원에게 보이지 않아요.</p>${S.member?'':`<label for="host" style="display:block;margin-top:12px">추천인 닉네임 (선택)</label><input type="text" id="host" maxlength="12" autocomplete="off" placeholder="초대한 친구가 있으면 적어 주세요" value="${esc(IV.host())}"><p class="fine" style="margin-bottom:10px">가입한 뒤에는 바꿀 수 없어요.</p>`}<div class="box">${policy}</div><label class="tick"><input type="checkbox" id="agree" required>[필수] 개인정보 수집·이용에 동의해요</label>${S.member?'':'<label class="tick"><input type="checkbox" id="terms" required>[필수] 이용약관과 운영방침에 동의해요</label>'}<p class="fine"><a href="#terms" target="_blank">이용약관</a> · <a href="#guide" target="_blank">운영방침</a> · <a href="#privacy" target="_blank">개인정보처리방침</a></p><button class="btn">${S.member?'저장하기':`가입하고 ${won(S.rules.join)}P 받기`}</button></form>`},
  draw:()=>`<h2 id="dt">돌리기 전에 확인해요</h2><p>제${S.round.id}회 뽑기는 한 번만 참여할 수 있어요. <a href="https://www.instagram.com/slmomsaeng/" target="_blank" rel="noopener">슬맘생 인스타그램 열기</a></p><form id="fd"><label class="tick"><input type="checkbox" id="fol" required>슬맘생을 팔로우했어요</label><label class="tick"><input type="checkbox" id="lik" required>이벤트 릴스에 좋아요를 눌렀어요</label><button class="btn">캡슐 돌리기</button></form>`,
  result:e=>{const o=orderOf(e);return e.won?o?`<h2 id="dt">${o.status==='sent'?'교환권을 보냈어요':o.status==='reject'?'신청이 취소됐어요':'신청을 받았어요'}</h2>${giftSvg}<p>${esc(o.name)} · 번호 끝 ${esc(o.tel)}</p><p class="fine">${o.status==='reject'?'궁금한 점은 네이버 카페로 문의해 주세요.':'운영자가 확인하고 문자로 보내드려요.'}</p><button class="btn" data-act="shop">내 교환권 보기</button><button class="btn line" data-act="comment">릴스 댓글 문구 복사</button>${again()}`
    :`<h2 id="dt">캡슐 당첨!</h2>${giftSvg}<p><b>${esc(S.round.name)}</b>이 나왔어요. 받을 번호를 적어 주세요.</p><form id="fc" data-id="${esc(e.id)}">${phoneBox()}<button class="btn">교환권 받기</button></form>${again()}`
@@ -512,7 +560,7 @@ dlg.addEventListener('click',async ev=>{
 dlg.addEventListener('input',()=>{if(!$('#gsum'))return;const n=Number($('#gamt').value.replace(/[,\s]/g,'')),left=cur[1].has+n*$('[name=gs]:checked').value;$('#gsum').textContent=n>0?left<0?'가진 포인트보다 많이 뺄 수 없어요.':'적용하면 '+won(left)+'P가 돼요.':''});
 dlg.addEventListener('submit',async ev=>{
   ev.preventDefault();if(busy)return;const f=ev.target,id=f.dataset.id;
-  if(f.id==='fj'){await api({action:'join',nick:$('#nick').value.trim(),name:$('#name').value.trim(),phone:$('#phone').value,birth:$('#birth').value,agree:$('#agree').checked,...($('#host')?IV.body($('#host').value.trim()):{})})?flow():failed()}
+  if(f.id==='fj'){await api({action:'join',nick:$('#nick').value.trim(),name:$('#name').value.trim(),phone:$('#phone').value,birth:$('#birth').value,agree:$('#agree').checked,terms:!!$('#terms')?.checked,...($('#host')?IV.body($('#host').value.trim()):{})})?flow():failed()}
   if(f.id==='fc'){await api({action:'claim',id,phone:$('#phone').value,agree:$('#agree').checked})?show('result',S.entries.find(e=>e.id===id)):failed()}
   if(f.id==='fb'){await api({action:'buy',id:buyId,product:+id,phone:$('#phone').value,agree:$('#agree').checked})?show('bought'):failed()}
   if(f.id==='fg'){const g=cur[1],n=Number($('#gamt').value.replace(/[,\s]/g,'')),amt=n*$('[name=gs]:checked').value,why=$('#gwhy').value.trim();
@@ -705,7 +753,10 @@ const TK=(()=>{
   const get=async q=>{if(!LIVE)return{pins:[],list:[],replies:[],post:null};const r=await fetch('/api/slmam?view=talk&'+new URLSearchParams(q),{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
   const box=()=>$('#tk'),fail=()=>box().innerHTML='<p>글을 불러오지 못했어요. 연결을 확인하고 다시 열어 주세요.</p><p style="margin-top:14px"><button class="btn" type="button" data-tk="again">다시 불러오기</button></p>';
   const need=()=>{if(!S)return true;if(S.member)return false;if(LIVE&&!S.signed)location.href='/login?to=talk';else start('talk');return true};
-  const row=(p,pin)=>`<a class="tkr${pin?' pin':''}" href="#talk-${p.id}"><div class="tkm"><b>${pin?'공지':esc(p.cat)}</b></div><h2>${esc(p.title)}</h2><p>${esc(p.body)}</p><div class="tkm"><span>${esc(p.nick)}</span><span>${date(p.at)}</span>${p.n?`<span>댓글 ${won(p.n)}</span>`:''}</div></a>`;
+  const row=(p,pin)=>`<a class="tkr${pin?' pin':''}" href="#talk-${p.id}"><div class="tkm"><b>${pin?'공지':esc(p.cat)}</b>${p.hide?'<span class="pill c">숨겨진 글</span>':''}</div><h2>${esc(p.title)}</h2><p>${esc(p.body)}</p><div class="tkm"><span>${esc(p.nick)}</span><span>${date(p.at)}</span>${p.n?`<span>댓글 ${won(p.n)}</span>`:''}</div></a>`;
+  const staff=()=>S?.admin?'<label class="tick" style="margin-top:12px"><input type="checkbox" name="staff" checked>슬맘생 운영자 이름으로 올리기</label>':'';
+  // 홈 화면의 새 글 네 개
+  const home=async()=>{const b=$('#hometalk');if(!LIVE||!b||b._t&&Date.now()-b._t<6e4)return;b._t=Date.now();try{const d=await get({});$('#htl').innerHTML=d.list.slice(0,4).map(p=>row(p)).join('');b.hidden=!d.list.length}catch{b._t=0}};
   async function load(more){
     const me=++seq;if(!more){box().innerHTML=`<div class="tkh"><div><h1>소통방</h1><p class="sub">오늘 있었던 일, 궁금한 것, 다녀온 곳을 편하게 나눠요.</p></div><a class="btn" href="#talk-new">글쓰기</a></div><p id="tkgift" style="font-weight:700;color:var(--green);margin:-8px 0 18px"></p><div class="chips" role="group" aria-label="게시판">${['',...C].map(c=>`<button type="button" data-tkc="${c}" aria-pressed="${!mine&&c===cat}">${c||'전체'}</button>`).join('')}${S?.member?`<button type="button" data-tk="mine" aria-pressed="${mine}">내가 쓴 글</button>`:''}</div><div class="tkl" id="tkl"><p style="padding:20px 0">불러오는 중이에요.</p></div><p id="tkmore" style="margin-top:18px"></p>`;gift()}
     try{const d=await get({cat:mine?'':cat,...(mine?{mine:1}:{}),...(more?{before:list.at(-1).id}:{})});if(me!==seq)return;list=more?[...list,...d.list]:d.list;if(!more)load.pins=d.pins;
@@ -718,16 +769,16 @@ const TK=(()=>{
     try{const d=await get({id});if(me!==seq)return;post=d.post;
       if(!post){box().innerHTML='<h1>볼 수 없는 글이에요</h1><p class="sub">지워졌거나 숨겨진 글이에요.</p><p style="margin-top:18px"><a class="btn" href="#talk">소통방으로 가기</a></p>';return}
       const act=(k,x)=>x.mine?`<button type="button" data-tk="${k}del" data-id="${x.id}">지우기</button>`:`<button type="button" data-tk="flag" data-k="${k}" data-id="${x.id}">신고</button>`;
-      box().innerHTML=`<article class="tkp"><div class="tka"><a href="#talk">소통방 목록</a></div><div class="tkm"><b>${esc(post.cat)}</b></div><h1>${esc(post.title)}</h1><div class="tkm"><span>${esc(post.nick)}</span><span>${date(post.at)}${post.edited?' (고침)':''}</span></div><div class="tkb">${esc(post.body)}</div><div class="tka">${post.mine?'<a href="#talk-edit">고치기</a>':''}${act('p',post)}</div>
+      box().innerHTML=`<article class="tkp"><div class="tka"><a href="#talk">소통방 목록</a></div><div class="tkm"><b>${esc(post.cat)}</b></div><h1>${esc(post.title)}</h1>${post.hide?'<p class="warn">운영방침에 따라 숨겨져 나에게만 보이는 글이에요. 이유가 궁금하거나 다시 살펴봐 주길 원하면 <a href="#report">제보하기</a>로 알려주세요.</p>':''}<div class="tkm"><span>${esc(post.nick)}</span><span>${date(post.at)}${post.edited?' (고침)':''}</span></div><div class="tkb">${esc(post.body)}</div><div class="tka">${post.mine&&!post.hide?'<a href="#talk-edit">고치기</a>':''}${act('p',post)}</div>
        <h2 style="font-size:22px;margin:24px 0 4px">댓글 ${won(d.replies.length)}</h2>${d.replies.map(r=>r.hide?'<div class="tkc"><p class="fine">숨겨진 댓글이에요.</p></div>':`<div class="tkc"><div class="tkm"><b>${esc(r.nick)}</b><span>${date(r.at)}</span></div><p>${esc(r.body)}</p><div class="tka">${act('c',r)}</div></div>`).join('')}
-       <form class="tkf" id="tkrf"><label class="f" for="tkre">댓글 쓰기<textarea id="tkre" rows="3" minlength="2" maxlength="500" required placeholder="따뜻한 한마디를 남겨 주세요."></textarea></label><button class="btn">댓글 남기기</button><p class="err" role="alert"></p></form></article>`}
+       <form class="tkf" id="tkrf"><label class="f" for="tkre">댓글 쓰기<textarea id="tkre" rows="3" minlength="2" maxlength="500" required placeholder="따뜻한 한마디를 남겨 주세요."></textarea></label>${staff()}<button class="btn">댓글 남기기</button><p class="err" role="alert"></p></form></article>`}
     catch{if(me===seq)fail()}
   }
   function write(edit){
     ++seq;if(edit&&!post?.mine){location.hash='talk';return}if(!S){box().innerHTML='<p>불러오는 중이에요.</p>';return}
     if(!S.member){box().innerHTML='<h1>글쓰기</h1><p class="sub">글은 회원만 쓸 수 있어요. 로그인하면 바로 쓸 수 있어요.</p><p style="margin-top:18px"><button class="btn" type="button" data-tk="in">로그인하고 글쓰기</button></p>';return}
     const p=edit?post:{};
-    box().innerHTML=`<form class="tkf tkp" id="tkf"><div class="tka"><a href="#talk">소통방 목록</a></div><h1>${edit?'글 고치기':'글쓰기'}</h1><fieldset class="rpk" style="margin-top:14px"><legend>게시판</legend>${C.map(c=>`<label style="box-shadow:inset 0 0 0 2px var(--line)"><input type="radio" name="tc" value="${c}" required${c===(p.cat||cat||C[0])?' checked':''}>${c}</label>`).join('')}</fieldset><label class="f" for="tkt">제목<input type="text" id="tkt" minlength="2" maxlength="50" required value="${esc(p.title||'')}"></label><label class="f" for="tkb">내용<textarea id="tkb" rows="10" maxlength="2000" required placeholder="10자 이상 적어 주세요.">${esc(p.body||(edit?'':store.get('slmam-tk')||''))}</textarea></label><p class="fine" style="margin-top:10px">누구나 볼 수 있는 글이에요. 아이 실명, 전화번호, 집 주소는 적지 마세요. 아이가 아플 때는 댓글보다 병원에 먼저 물어보세요.</p><button class="btn">${edit?'고친 글 저장':'글 올리기'}</button><p class="err" role="alert"></p></form>`;
+    box().innerHTML=`<form class="tkf tkp" id="tkf"><div class="tka"><a href="#talk">소통방 목록</a></div><h1>${edit?'글 고치기':'글쓰기'}</h1><fieldset class="rpk" style="margin-top:14px"><legend>게시판</legend>${C.map(c=>`<label style="box-shadow:inset 0 0 0 2px var(--line)"><input type="radio" name="tc" value="${c}" required${c===(p.cat||cat||C[0])?' checked':''}>${c}</label>`).join('')}</fieldset><label class="f" for="tkt">제목<input type="text" id="tkt" minlength="2" maxlength="50" required value="${esc(p.title||'')}"></label><label class="f" for="tkb">내용<textarea id="tkb" rows="10" maxlength="2000" required placeholder="10자 이상 적어 주세요.">${esc(p.body||(edit?'':store.get('slmam-tk')||''))}</textarea></label>${edit?'':staff()}<p class="fine" style="margin-top:10px">누구나 볼 수 있는 글이에요. 아이 실명, 전화번호, 집 주소는 적지 마세요. 아이가 아플 때는 댓글보다 병원에 먼저 물어보세요. <a href="#guide" target="_blank">운영방침 보기</a></p><button class="btn">${edit?'고친 글 저장':'글 올리기'}</button><p class="err" role="alert"></p></form>`;
   }
   const open=()=>{const k=location.hash.slice(6);if(k==='new')write();else if(k==='edit')write(1);else if(/^\d+$/.test(k))view(k);else load()};
   // 가입 상태가 늦게 도착했을 때만 다시 그린다. 쓰던 글은 건드리지 않는다
@@ -741,10 +792,10 @@ const TK=(()=>{
     if(a==='flag'&&!need())ask('신고할까요?','광고, 욕설, 개인정보 노출처럼 문제가 있는 글을 알려주세요. 운영자가 확인해요.','신고하기',{action:'flag',kind:b.dataset.k,id},open)});
   $('#v-talk').addEventListener('input',e=>{if(e.target.id==='tkb'&&location.hash==='#talk-new')store.set('slmam-tk',e.target.value)});
   $('#v-talk').addEventListener('submit',async e=>{e.preventDefault();if(busy||need())return;const f=e.target,m=f.querySelector('.err'),g=f.querySelector('.btn');m.textContent='';g.disabled=true;
-    if(f.id==='tkrf'){if(await api({action:'reply',post:post.id,body:$('#tkre').value.trim()}))return view(post.id)}
-    else{const edit=location.hash==='#talk-edit',x=await api({action:'talk',...(edit?{id:post.id}:{}),cat:f.tc.value,title:$('#tkt').value.trim(),body:$('#tkb').value.trim()});if(x){if(!edit)store.set('slmam-tk','');mine=false;location.hash='talk-'+x.id;return}}
+    if(f.id==='tkrf'){if(await api({action:'reply',post:post.id,body:$('#tkre').value.trim(),staff:!!f.staff?.checked}))return view(post.id)}
+    else{const edit=location.hash==='#talk-edit',x=await api({action:'talk',...(edit?{id:post.id}:{}),cat:f.tc.value,title:$('#tkt').value.trim(),body:$('#tkb').value.trim(),staff:!!f.staff?.checked});if(x){if(!edit)store.set('slmam-tk','');mine=false;location.hash='talk-'+x.id;return}}
     m.textContent=err;g.disabled=false});
-  return{open,sync};
+  return{open,sync,home};
 })();
 
 /* 친구 초대 ---------------------------------------------------------------- */
@@ -761,6 +812,7 @@ const IV=(()=>{
   const left=()=>{const g=S?.gift,R=S?.rules;return g&&R.refNew?`초대 선물 ${won(R.refNew)}P까지 ${[R.refDay?`출석 ${Math.min(g.days,R.refDay)}/${R.refDay}일`:'',R.refPost?`글 ${Math.min(g.posts,R.refPost)}/${R.refPost}개`:''].filter(Boolean).join(', ')}`:''};
   function sync(){
     if(S?.member&&code)store.set('slmam-ref','');bar();const R=S?.rules,b=$('#iv');if(!R||!b||!('refBy' in R))return;const v=S.invite;
+    $$('[data-cond]').forEach(e=>e.textContent=cond(R.refDay,R.refPost));
     $('#ivw').hidden=!R.refBy&&!R.refNew;
     const html=`<div><h2>친구 초대하기</h2><p>친구가 내 링크로 가입하고 <b>${cond(R.refDay,R.refPost)}</b>를 채우면${R.refBy===R.refNew?` 나와 친구 모두 <b>${won(R.refBy)}P</b>를 받아요.`:` 나는 <b>${won(R.refBy)}P</b>, 친구는 <b>${won(R.refNew)}P</b>를 받아요.`} 초대하는 친구 수에는 제한이 없어요.</p>${left()?`<p style="margin-top:8px;font-weight:700;color:var(--green)">${left()}</p>`:''}</div><div>${!S.member?'<button class="btn" type="button" data-iv="in">로그인하고 초대하기</button>':!v?.code?'<button class="btn" type="button" data-iv="make">내 초대 링크 만들기</button>':`<label for="ivl" style="font-weight:700">내 초대 링크</label><input type="text" id="ivl" readonly value="${esc(link())}"><div class="ivb"><button class="btn" type="button" data-iv="send">친구에게 보내기</button><button class="btn line" type="button" data-iv="copy">링크 복사</button></div>`}<p class="err" role="alert"></p></div>`
      +(v?.n?`<div class="ivs"><p><b>초대한 친구 ${won(v.n)}명</b>, 받은 포인트 ${won(v.got)}P</p>${v.list.map(f=>`<div class="ln"><div>${esc(f.nick)}<small>${date(f.at)} 가입</small></div><div>${f.paid?'<span class="plus">포인트 받음</span>':f.hold?'운영자 확인 중':`<span style="font-weight:400">출석 ${Math.min(f.days,R.refDay)}/${R.refDay}, 글 ${Math.min(f.posts,R.refPost)}/${R.refPost}</span>`}</div></div>`).join('')}</div>`:'');
@@ -1266,10 +1318,10 @@ const BB=(()=>{
 
 /* 화면 전환 */
 function route(first){
-  const h=location.hash.slice(1),v=h.startsWith('info')?'info':/^talk(-|$)/.test(h)?'talk':h==='game'||h.startsWith('game-')?'game':['town','game','review','shop','admin','privacy','partner','report','sick'].includes(h)?h:'home';
+  const h=location.hash.slice(1),v=h.startsWith('info')?'info':/^talk(-|$)/.test(h)?'talk':h==='game'||h.startsWith('game-')?'game':['town','game','review','shop','admin','privacy','partner','report','sick','about','help','guide','terms'].includes(h)?h:'home';
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='sick'?'town':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(v==='home'&&care){care=false;town()}v==='game'?GP.show(h.slice(5)):GP.stop();if(v==='info')info(h.slice(5));if(v==='sick')SK.open();if(v==='talk')TK.open();if(v==='report')RP.open();else if(S)RP.sync();if(first!==true)scrollTo(0,0);if(v==='admin'&&S){adminPaint(true);if(LIVE&&!S.A)api()}
+  if(v==='home'&&care){care=false;town()}v==='game'?GP.show(h.slice(5)):GP.stop();if(v==='info')info(h.slice(5));if(v==='sick')SK.open();if(v==='talk')TK.open();if(v==='home')TK.home();if(v==='report')RP.open();else if(S)RP.sync();if(first!==true)scrollTo(0,0);if(v==='admin'&&S){adminPaint(true);if(LIVE&&!S.A)api()}
 }
 addEventListener('hashchange',route);
 $('#pt_go').onclick=e=>{e.preventDefault();$('#fpt')?.scrollIntoView({behavior:'smooth',block:'start'});$('#pt_company')?.focus({preventScroll:true})};
