@@ -25,6 +25,8 @@ export const SCHEMA = [
 // 한 명만 저장하던 때의 정보를 첫째로 옮긴다
 `INSERT OR IGNORE INTO sm_kids(uid,ord,name,kind,date,region,city,agreed) SELECT uid,1,name,kind,date,region,city,agreed FROM sm_baby`,
 `DELETE FROM sm_baby`,
+`CREATE TABLE IF NOT EXISTS sm_reports(id INTEGER PRIMARY KEY, uid TEXT NOT NULL, kind TEXT NOT NULL, page TEXT NOT NULL, body TEXT NOT NULL, device TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', reply TEXT NOT NULL DEFAULT '', fresh INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)`,
+`CREATE INDEX IF NOT EXISTS sm_reports_uid ON sm_reports(uid, at)`,
 `CREATE TABLE IF NOT EXISTS sm_tries(id TEXT PRIMARY KEY, n INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_left(h TEXT PRIMARY KEY, at INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_settings(k TEXT PRIMARY KEY, v INTEGER NOT NULL)`
@@ -128,7 +130,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         await admin(a.slice(6), b);
       } else {
         if (!me) no('먼저 회원가입을 마쳐 주세요.');
-        if (me.blocked) no('활동이 정지된 계정이에요. 운영자에게 문의해 주세요.');
+        if (me.blocked && !/^report/.test(a)) no('활동이 정지된 계정이에요. 운영자에게 문의해 주세요.');
         await member(a, b);
       }
     } else if (request.method === 'GET' && new URL(request.url).searchParams.get('view') === 'rank') return reply({ rank: await ranking() });
@@ -164,6 +166,13 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         if (!await earn(uid, set.att, '출석', `att:${uid}:${today}`).run().then(r => r.meta.changes)) no('오늘은 이미 출석했어요.');
         const w = await week();
         if (w === 7) await earn(uid, set.streak, '7일 연속 출석', `str:${uid}:${today}`).run();
+      } else if (a === 'report') {
+        const v = k => String(b[k] ?? '').trim();
+        if (!['고장 났어요', '정보가 틀려요', '쓰기 불편해요', '이런 게 있으면 좋겠어요', '기타'].includes(v('kind'))) no('어떤 내용인지 골라 주세요.');
+        if (v('body').length < 5 || v('body').length > 1000 || v('page').length > 80) no('내용은 5자부터 1,000자까지 적을 수 있어요.');
+        if (!await run(`INSERT INTO sm_reports(uid,kind,page,body,device,at) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM sm_reports WHERE uid=? AND at>=?) < 10`, uid, v('kind'), v('page'), v('body'), device(request.headers.get('User-Agent')), now, uid, now - DAY)) no('제보는 하루에 10번까지 보낼 수 있어요. 내일 다시 알려 주세요.');
+      } else if (a === 'report.seen') {
+        await run('UPDATE sm_reports SET fresh=0 WHERE uid=? AND fresh=1', uid);
       } else if (a === 'baby') {
         // 아이 정보는 따로 동의한 회원만 저장하고, 관리자 화면에는 내보내지 않는다
         // ord 는 몇째인지(1~5). from 이 있으면 그 아이를 고치고, 없으면 새로 넣는다.
@@ -196,7 +205,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
           q('INSERT OR REPLACE INTO sm_left(h,at) VALUES(?,?),(?,?)', await leftKey(uid), now, await leftKey((await one('SELECT phone_h FROM sm_profiles WHERE uid=?', uid)).phone_h), now),
           q('UPDATE sm_entries SET uid=? WHERE uid=?', gone, uid),
           q(`UPDATE sm_orders SET uid=?, phone='', phone_h=id, review='', published=0 WHERE uid=?`, gone, uid),
-          q('DELETE FROM sm_ledger WHERE uid=?', uid), q('DELETE FROM sm_scores WHERE uid=?', uid), q('DELETE FROM sm_runs WHERE uid=?', uid), q('UPDATE sm_awards SET uid=? WHERE uid=?', gone, uid), q('DELETE FROM sm_profiles WHERE uid=?', uid), q('DELETE FROM sm_kids WHERE uid=?', uid), q('DELETE FROM sm_members WHERE uid=?', uid)
+          q('DELETE FROM sm_ledger WHERE uid=?', uid), q('DELETE FROM sm_scores WHERE uid=?', uid), q('DELETE FROM sm_runs WHERE uid=?', uid), q('UPDATE sm_awards SET uid=? WHERE uid=?', gone, uid), q('DELETE FROM sm_profiles WHERE uid=?', uid), q('DELETE FROM sm_kids WHERE uid=?', uid), q('DELETE FROM sm_reports WHERE uid=?', uid), q('DELETE FROM sm_members WHERE uid=?', uid)
         ]);
       } else if (a === 'game') {
         if (b.run !== undefined) {
@@ -344,6 +353,15 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         const o = await one('SELECT * FROM sm_orders WHERE id=?', String(b.id));
         if (b.publish && o.review) await earn(o.uid, set.review, '후기 공개', 'rev:' + o.id).run();
       }
+      else if (a === 'report') {
+        const id = int(b.id, 1, 1e9, '제보'), reply = String(b.reply ?? '').trim();
+        if (b.remove) await run('DELETE FROM sm_reports WHERE id=?', id);
+        else {
+          if (!['new', 'look', 'done'].includes(b.status) || reply.length > 1000) no('답변은 1,000자까지 적을 수 있어요.');
+          // 답변이 새로 달리거나 바뀌었을 때만 회원에게 알린다
+          await run(`UPDATE sm_reports SET status=?, fresh=CASE WHEN ?<>'' AND reply<>? THEN 1 WHEN ?='' THEN 0 ELSE fresh END, reply=? WHERE id=?`, b.status, reply, reply, reply, reply, id);
+        }
+      }
       else if (a === 'partner') {
         const id = int(b.id, 1, 1e9, '신청');
         if (b.remove) await run('DELETE FROM sm_partners WHERE id=?', id);
@@ -365,11 +383,12 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         signed: !!uid, uid: uid || '', admin: !!user?.admin, member: m, nick: mm?.nick || '', rules, round: r || null,
         shop: await all('SELECT id,name,brand,kind,price,stock FROM sm_products WHERE shown=1 ORDER BY price'),
         feed: await all(`SELECT o.id, m.nick, o.name, o.review FROM sm_orders o JOIN sm_members m ON m.uid=o.uid WHERE o.published=1 AND o.review<>'' ORDER BY o.at DESC LIMIT 50`),
-        kids: [], points: 0, week: 0, did: {}, ledger: [], entries: [], orders: []
+        kids: [], reports: [], points: 0, week: 0, did: {}, ledger: [], entries: [], orders: []
       };
       if (m) {
         const t = day(now);
         S.kids = await all('SELECT ord, name, kind, date, region, city FROM sm_kids WHERE uid=? ORDER BY ord', uid);
+        S.reports = await all('SELECT id, kind, page, body, status, reply, fresh, at FROM sm_reports WHERE uid=? ORDER BY id DESC LIMIT 30', uid);
         S.points = await balance(); S.week = await week();
         for (const x of await all('SELECT k FROM sm_ledger WHERE k IN (?,?)', `att:${uid}:${t}`, `game:${uid}:${t}`)) S.did[x.k.split(':')[0]] = 1;
         S.ledger = await all('SELECT amt, why, at FROM sm_ledger WHERE uid=? ORDER BY id DESC LIMIT 30', uid);
@@ -382,6 +401,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         orders: await all(`SELECT o.id, m.nick, o.name, o.code, o.cost, o.price, o.phone, o.status, o.err, o.at, o.sent_at, o.gift<>'' viaApi, o.review, o.published FROM sm_orders o JOIN sm_members m ON m.uid=o.uid ORDER BY o.status IN ('wait','check','sending') DESC, o.at DESC LIMIT 200`),
         products: await all('SELECT * FROM sm_products ORDER BY id'),
         rank: { month, prev, paid: !!await one('SELECT 1 x FROM sm_awards WHERE month=?', prev), ...Object.fromEntries(await Promise.all([['now', month], ['last', prev]].map(async ([k, m]) => { const t = await table(m); return [k, t.all.slice(0, 10).map(w => ({ nick: w.nick, total: w.total, games: Object.fromEntries(Object.keys(GAMES).map(g => [g, t.boards[g]?.find(r => r.uid === w.uid)?.score || 0])) }))] }))) },
+        reports: await all(`SELECT r.id, r.kind, r.page, r.body, r.device, r.status, r.reply, r.at, m.nick FROM sm_reports r LEFT JOIN sm_members m ON m.uid=r.uid ORDER BY r.status='done', r.id DESC LIMIT 300`),
         partners: await all(`SELECT id,company,person,phone,email,kind,area,link,body,status,at FROM sm_partners ORDER BY status='new' DESC, at DESC LIMIT 300`),
         members: (await all(`SELECT m.nick, m.blocked, m.at, p.name, p.phone, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=m.uid) points, (SELECT COUNT(*) FROM sm_orders WHERE uid=m.uid AND status='sent') got FROM sm_members m LEFT JOIN sm_profiles p ON p.uid=m.uid ORDER BY m.at DESC LIMIT 500`)).map(({ name, phone, ...x }) => ({ ...x, name: name ? hideName(name) : '', tel: (phone || '').slice(-4) })),
         rounds: await all(`SELECT r.id, r.capacity, r.prizes, p.name, (SELECT COUNT(*) FROM sm_entries WHERE round=r.id) total, (SELECT COALESCE(SUM(won),0) FROM sm_entries WHERE round=r.id) wins FROM sm_rounds r JOIN sm_products p ON p.id=r.product ORDER BY r.id DESC LIMIT 30`),
@@ -457,4 +477,12 @@ export async function goodsInfo(code, env, f = fetch) {
   if (!/^[A-Za-z0-9]{5,20}$/.test(code)) no('상품코드는 G로 시작하는 영문과 숫자예요.');
   const j = await ask('goods/' + code, '0111', { goods_code: code }, env, f), g = j.result?.goodsDetail; if (j.code !== '0000' || !g) no(j.code === '0000' ? '없는 상품코드예요.' : why(j.code, j.message));
   return { code, name: String(g.goodsName || '').slice(0, 40), brand: String(g.brandName || '').slice(0, 20), type: String(g.goodsTypeDtlNm || ''), cost: Number(g.discountPrice) || 0, retail: Number(g.salePrice) || 0, days: Number(g.limitDay) || 0, on: g.goodsStateCd === 'SALE' };
+}
+
+/* 제보를 살펴볼 때 쓰는 기기 이름. 전체 접속 정보는 남기지 않는다 */
+function device(ua) {
+  ua = String(ua || '');
+  const d = /iPad/.test(ua) ? '아이패드' : /iPhone/.test(ua) ? '아이폰' : /Android/.test(ua) ? '안드로이드' : /Windows/.test(ua) ? '윈도우' : /Macintosh/.test(ua) ? '맥' : '기타 기기';
+  const w = /KAKAOTALK/i.test(ua) ? '카카오톡' : /NAVER/.test(ua) ? '네이버 앱' : /Instagram/.test(ua) ? '인스타그램' : /SamsungBrowser/.test(ua) ? '삼성 인터넷' : /Whale/.test(ua) ? '웨일' : /Edg/.test(ua) ? '엣지' : /CriOS|Chrome/.test(ua) ? '크롬' : /Firefox|FxiOS/.test(ua) ? '파이어폭스' : /Safari/.test(ua) ? '사파리' : '기타';
+  return d + ' · ' + w;
 }

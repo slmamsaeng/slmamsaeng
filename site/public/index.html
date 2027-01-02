@@ -39,7 +39,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 .tabs svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #me{border:0;background:none;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;white-space:nowrap}
 .who{display:flex;align-items:center;gap:6px}#edit{border:0;background:none;min-height:44px;padding:0 10px;color:var(--soft);font-weight:600;white-space:nowrap}#edit:hover{color:var(--green)}#me span{display:inline-block;max-width:7em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#me b{color:var(--orange);margin-left:4px}
-@media(max-width:1040px){#edit{display:none}}
+@media(max-width:1120px){#edit{display:none}}
 @media(max-width:820px){
  .top .in{height:58px;justify-content:space-between}
  .tabs{position:fixed;inset:auto 0 0;z-index:6;margin:0;gap:0;background:#fff;border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
@@ -56,9 +56,10 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 <a href="#info"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zm0 0v14"/></svg>육아정보</a>
 <a href="#game"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M9 5l1-2 11 3-3 12-4 0"/></svg>미니게임</a>
 <a href="#shop"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 17V7h3a3 3 0 0 1 0 6h-3"/></svg>포인트샵</a>
+<a href="#report"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M12 8v3.5M12 13.4v.1"/></svg>제보하기</a>
 </nav>
 <div class="who"><button id="edit" type="button" hidden>내 정보 수정</button><button id="me" type="button">로그인</button></div>
-</div></header>
+</div><div class="rpn" id="rpnew" hidden><a href="#report">제보하신 내용에 답변이 왔어요. 보러 가기</a></div></header>
 
 <main>
 <section class="view" id="v-home">
@@ -278,9 +279,21 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 <label class="tick"><input type="checkbox" id="pt_agree" required>[필수] 개인정보 수집·이용에 동의해요</label>
 <button class="btn">신청서 보내기</button><p class="err" id="pt_msg" role="alert"></p></form></div></div></div>
 </section>
+<section class="view in page" id="v-report" hidden>
+<style>
+.rpg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px 56px;align-items:start;margin-top:26px}.rpg h2{font-size:27px;margin:0 0 12px}
+#rpf{background:#fff3c4;border-radius:26px;padding:28px}#rpf.lock{cursor:pointer}#rpf [inert]{pointer-events:none}#rpf label.f{display:block;font-weight:700;margin-top:16px}#rpf select,#rpf textarea{display:block;width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:6px;background:#fff;color:inherit;font:inherit;font-size:16px;font-weight:400}#rpf select{min-height:52px}#rpf .btn{width:100%;margin-top:16px}
+.rpk{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}.rpk legend{font-weight:700;padding:0;margin-bottom:8px}.rpk label{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:14px;background:#fff;font-weight:700;cursor:pointer}.rpk input{width:18px;height:18px;margin:0;accent-color:var(--yellow)}.rpk label:has(:checked){background:var(--green);color:#fff}
+.rpi{border:2px solid var(--line);border-radius:20px;padding:18px 20px;margin-bottom:12px}.rpi .h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;color:var(--soft)}.rpi .pill{margin:0}.rpi p{white-space:pre-line;overflow-wrap:anywhere;margin-top:8px}.rpi .re{background:var(--mint);border-radius:16px 16px 16px 4px;padding:14px 16px;margin-top:12px}.rpi .re b{color:var(--green)}
+.rpn{background:var(--deep);color:#fff}.rpn a{display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:700}
+@media(max-width:820px){.rpg{grid-template-columns:1fr}#rpf{padding:22px 18px}}
+</style>
+<h1>제보하기</h1><p class="sub">불편했던 점, 고장 난 곳, 틀린 정보를 알려주세요. 운영자가 직접 읽고 답변을 남겨요.</p>
+<div class="rpg"><div id="rpbox"></div><div><h2>내 제보와 답변</h2><div id="rplist"></div></div></div>
+</section>
 <section class="view in page" id="v-privacy" hidden><div class="art"><h1>개인정보처리방침</h1><p class="sub">슬맘생(운영: 유디에이치)이 회원 정보를 어떻게 다루는지 알려드려요. 2026년 12월 31일부터 적용해요.</p>
-<h2>모으는 정보와 쓰는 곳</h2><p>가입할 때 카카오 회원번호, 닉네임, 이름, 휴대폰 번호, 생년월일을 받아요. 이용하는 동안 출석, 뽑기, 포인트, 교환권, 후기, 게임 점수 기록이 쌓여요. 육아정보에서 아이 정보를 저장하면 아이 이름(태명), 몇째인지, 출산예정일이나 생일, 사는 지역도 보관해요. 저장하기 전에 따로 동의를 받고, 시기에 맞는 정보와 혜택을 안내하는 데만 써요. 저장하지 않아도 다른 기능은 그대로 쓸 수 있어요. 게임 순위에는 닉네임과 점수가 공개돼요.</p><p>본인을 구분하고 중복 가입을 막는 일, 만 14세 이상인지 확인하는 일, 게임 순위를 매기고 보상을 주는 일, 교환권을 보내고 문의에 답하는 일에만 써요. 만 14세 미만은 가입할 수 없어요.</p>
-<h2>보관 기간과 삭제</h2><p>탈퇴하면 가입 정보와 포인트 내역, 게임 점수, 아이 정보를 바로 지워요. 아이 정보는 육아정보 화면에서 언제든 따로 지울 수 있어요. 뽑기와 교환권 기록은 누구의 것인지 알 수 없게 바꿔 숫자 집계에만 남겨요. 탈퇴와 가입을 반복하는 부정 참여를 막기 위해, 회원번호와 휴대폰 번호를 알아볼 수 없게 바꾼 값을 30일 동안 보관한 뒤 가입 확인에 쓰지 않고 지워요.</p>
+<h2>모으는 정보와 쓰는 곳</h2><p>가입할 때 카카오 회원번호, 닉네임, 이름, 휴대폰 번호, 생년월일을 받아요. 이용하는 동안 출석, 뽑기, 포인트, 교환권, 후기, 게임 점수 기록이 쌓여요. 육아정보에서 아이 정보를 저장하면 아이 이름(태명), 몇째인지, 출산예정일이나 생일, 사는 지역도 보관해요. 저장하기 전에 따로 동의를 받고, 시기에 맞는 정보와 혜택을 안내하는 데만 써요. 저장하지 않아도 다른 기능은 그대로 쓸 수 있어요. 불편이나 오류를 제보하면 적은 내용과 기기 종류, 브라우저 이름을 저장해 문제를 고치고 답변하는 데만 써요. 게임 순위에는 닉네임과 점수가 공개돼요.</p><p>본인을 구분하고 중복 가입을 막는 일, 만 14세 이상인지 확인하는 일, 게임 순위를 매기고 보상을 주는 일, 교환권을 보내고 문의에 답하는 일에만 써요. 만 14세 미만은 가입할 수 없어요.</p>
+<h2>보관 기간과 삭제</h2><p>탈퇴하면 가입 정보와 포인트 내역, 게임 점수, 아이 정보, 제보 내용을 바로 지워요. 아이 정보는 육아정보 화면에서 언제든 따로 지울 수 있어요. 뽑기와 교환권 기록은 누구의 것인지 알 수 없게 바꿔 숫자 집계에만 남겨요. 탈퇴와 가입을 반복하는 부정 참여를 막기 위해, 회원번호와 휴대폰 번호를 알아볼 수 없게 바꾼 값을 30일 동안 보관한 뒤 가입 확인에 쓰지 않고 지워요.</p>
 <h2>정보를 맡기거나 전달하는 곳</h2><p>교환권을 보낼 때 휴대폰 번호 처리를 맡겨요. 맡는 곳은 주식회사 케이티알파(기프티쇼 비즈)이고, 맡기는 일은 기프티쇼 발송과 고객센터에서의 조회, 재전송 관련 업무 일체예요. 신청할 때 따로 동의를 받아요. 발송이 끝난 신청 기록에는 번호 뒤 4자리만 남겨요.</p><p>홈페이지와 회원 정보는 미국 회사 Cloudflare, Inc.의 서비스에 보관하며, 서버가 해외에 있을 수 있어요. 가입하거나 이용할 때 인터넷으로 전송돼요. 이 밖에는 법에 따른 경우가 아니면 다른 곳에 넘기지 않아요.</p>
 <h2>제휴·협업 신청</h2><p>업체 이름, 담당자 이름, 연락처, 이메일, 제안 내용을 받아 상담에만 써요. 신청한 날부터 1년이 지나면 지우고, 그 전에도 요청하면 바로 지워요. 자동 신청을 막기 위해 접속 주소를 알아볼 수 없게 바꾼 값을 함께 저장해요.</p>
 <h2>회원의 권리</h2><p>화면 오른쪽 위 닉네임 버튼을 누르면 내 정보를 보고 고치거나 탈퇴할 수 있어요. 가입 동의는 거부할 수 있지만, 필수 정보라서 동의하지 않으면 가입할 수 없어요.</p>
@@ -301,7 +314,7 @@ dialog input[type=text],dialog textarea{display:block;width:100%;border:2px soli
 dialog .big{display:block;width:170px;margin:4px auto 10px}dialog .rec{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 2px;text-align:left}
 .err{color:#b3261e;font-weight:600;margin-top:10px}
 </style>
-<footer><div class="in"><p>슬맘생 · 임신부터 육아까지 함께해요<br><span id="mode"></span></p><p><a href="https://slmamsaeng.github.io/slmamsaeng/">우리동네 체험정보</a><a href="https://cafe.naver.com/allbaby" target="_blank" rel="noopener">네이버 카페</a><a href="https://www.instagram.com/slmomsaeng/" target="_blank" rel="noopener">인스타그램</a><a href="#rules" data-open="rules">참여 방법</a><a href="#review">후기</a><a href="#partner">제휴·협업</a><a href="#privacy"><b>개인정보처리방침</b></a><a href="#admin" id="admlink" hidden>관리자 페이지</a></p></div></footer>
+<footer><div class="in"><p>슬맘생 · 임신부터 육아까지 함께해요<br><span id="mode"></span></p><p><a href="https://slmamsaeng.github.io/slmamsaeng/">우리동네 체험정보</a><a href="https://cafe.naver.com/allbaby" target="_blank" rel="noopener">네이버 카페</a><a href="https://www.instagram.com/slmomsaeng/" target="_blank" rel="noopener">인스타그램</a><a href="#rules" data-open="rules">참여 방법</a><a href="#review">후기</a><a href="#partner">제휴·협업</a><a href="#report">불편·오류 제보</a><a href="#privacy"><b>개인정보처리방침</b></a><a href="#admin" id="admlink" hidden>관리자 페이지</a></p></div></footer>
 <dialog id="dlg" aria-labelledby="dt"><button class="x" type="button" aria-label="닫기" data-act="close">×</button><div id="dbody"></div></dialog>
 
 <script>
@@ -332,10 +345,10 @@ const demoApi=(()=>{
    signin(){D.signed=true},join(b){if(!/^[가-힣A-Za-z0-9_]{2,12}$/.test(b.nick))no('닉네임은 한글, 영문, 숫자, 밑줄로 2~12자까지 쓸 수 있어요.');if(b.birth.replace(/\D/g,'').length!==8)no('생년월일을 19900101처럼 8자리로 적어 주세요.');const first=!D.me;D.me=b.nick;D.prof={name:b.name,phone:b.phone,birth:b.birth};if(first)add(D.set.join,'가입 축하')},
    attend(){if(D.did.att)no('오늘은 이미 출석했어요.');D.did.att=1;D.week++;add(D.set.att,'출석')},'game.start'(b){D.run={id:newId(),game:b.game}},game(b){if(b.run&&D.run?.id===b.run){const k=D.run.game,o=D.sc[k].find(r=>r.me);D.run=null;if(o)o.score=Math.max(o.score,b.score);else if(b.score)D.sc[k].push({nick:D.me,me:true,score:b.score})}if(!D.did.game){D.did.game=1;add(D.set.game,'게임 한 판')}},
    baby(b){const K=D.kids||[];if(b.remove)D.kids=K.filter(k=>k.ord!==b.ord);else{if(b.from==null&&K.some(k=>k.ord===b.ord))no('이미 적은 순서예요. 다른 순서를 골라 주세요.');D.kids=[...K.filter(k=>k.ord!==b.from).map(k=>k.ord===b.ord?{...k,ord:b.from}:k),{ord:b.ord,name:b.name,kind:b.kind,date:b.date}].map(k=>({...k,region:b.region,city:b.city})).sort((x,y)=>x.ord-y.ord)}},'admin.award'(){if(D.awarded)no('이미 지급했어요.');D.awarded=[['예시_봄이맘',D.set.r1],['예시_하늘맘',D.set.r2],['예시_도도아빠',D.set.r3]].map(([nick,amt],i)=>{D.M.find(m=>m.nick===nick).points+=amt;return{month:prevM,place:i+1,amt,nick}})},'admin.unscore'(b){for(const k in D.sc)D.sc[k]=D.sc[k].filter(r=>r.nick!==b.nick)},
-   draw(){const w=n++%2===0;D.entries=[{id:'e'+n,round:D.R.id,won:+w,at:Date.now(),order:null}];D.R.total++;D.R.wins+=+w;if(!w)add(D.set.lose,'뽑기 참여')},again(){D.entries=[]},leave(){if(D.O.some(o=>o.mine&&'wait check'.includes(o.status)))no('준비 중인 교환권이 있어요. 발송이 끝난 뒤 탈퇴할 수 있어요.');Object.assign(D,{signed:false,me:null,kids:[],points:0,week:0,did:{},ledger:[],entries:[]});D.O=D.O.filter(o=>!o.mine)},
+   draw(){const w=n++%2===0;D.entries=[{id:'e'+n,round:D.R.id,won:+w,at:Date.now(),order:null}];D.R.total++;D.R.wins+=+w;if(!w)add(D.set.lose,'뽑기 참여')},again(){D.entries=[]},leave(){if(D.O.some(o=>o.mine&&'wait check'.includes(o.status)))no('준비 중인 교환권이 있어요. 발송이 끝난 뒤 탈퇴할 수 있어요.');Object.assign(D,{signed:false,me:null,kids:[],rp:[],points:0,week:0,did:{},ledger:[],entries:[]});D.O=D.O.filter(o=>!o.mine)},
    claim(b){const e=D.entries.find(e=>e.id===b.id),o=order({...b,oid:newId()},prod(D.R.product),0);e.order=o.id},
    buy(b){const p=prod(b.product);if(p.stock<1)no('지금은 품절이에요.');if(D.points<p.price)no('포인트가 모자라요.');order(b,p,p.price);p.stock--;add(-p.price,p.name+' 교환')},
-   partner(b){if(!b.agree)no('개인정보 수집·이용에 동의해 주세요.');(D.pt??=[]).unshift({...b,id:Date.now(),status:'new',at:Date.now()})},'admin.partner'(b){D.pt=(D.pt||[]).filter(p=>!(b.remove&&p.id===b.id));const p=D.pt.find(p=>p.id===b.id);if(p)p.status=b.status},
+   report(b){(D.rp??=[]).unshift({id:Date.now(),kind:b.kind,page:b.page,body:b.body,device:'미리보기',status:'new',reply:'',fresh:0,at:Date.now(),nick:D.me})},'report.seen'(){(D.rp||[]).forEach(r=>r.fresh=0)},'admin.report'(b){if(b.remove)D.rp=D.rp.filter(r=>r.id!==b.id);const r=D.rp.find(r=>r.id===b.id);if(r){r.fresh=+(!!b.reply&&b.reply!==r.reply);r.reply=b.reply;r.status=b.status}},partner(b){if(!b.agree)no('개인정보 수집·이용에 동의해 주세요.');(D.pt??=[]).unshift({...b,id:Date.now(),status:'new',at:Date.now()})},'admin.partner'(b){D.pt=(D.pt||[]).filter(p=>!(b.remove&&p.id===b.id));const p=D.pt.find(p=>p.id===b.id);if(p)p.status=b.status},
    review(b){const o=find(b.id);o.review=b.review;o.published=0},
    'admin.approve'(){no('기프티쇼 비즈 키가 아직 등록되지 않았어요. 직접 보낸 뒤 “직접 보냈어요”를 눌러 주세요.')},'admin.done'(b){sent(find(b.id))},'admin.retry'(b){find(b.id).status='wait'},
    'admin.reject'(b){const o=find(b.id);o.status='reject';o.phone=o.phone.slice(-4);if(o.mine&&o.price){add(o.price,o.name+' 취소 환급');prod(o.pid).stock++}},
@@ -346,8 +359,8 @@ const demoApi=(()=>{
   };
   return Object.assign(b=>{
    if(b)acts[b.action](b);const r=x=>({...x,name:prod(x.product).name,kind:prod(x.product).kind}),members=[...(D.me?[{nick:D.me,name:D.prof.name[0]+'**',tel:D.prof.phone.slice(-4),points:D.points,got:D.O.filter(o=>o.mine&&o.status==='sent').length,blocked:0,at:T}]:[]),...D.M],{dayMax,auto,...rules}=D.set,rk=rank();
-   return structuredClone({...(b?.action==='game.start'?{run:D.run.id}:b?.action==='game'&&b.run?{rank:rk}:{}),signed:D.signed,admin:true,member:D.me&&{nick:D.me,...D.prof},kids:D.me&&D.kids||[],nick:D.me||'',rules,points:D.points,week:D.week,did:D.did,ledger:D.ledger,entries:D.entries,round:r(D.R),shop:P.filter(p=>p.shown).sort((a,b)=>a.price-b.price),orders:D.O.filter(o=>o.mine).map(o=>({...o,tel:o.phone.slice(-4)})),feed:D.O.filter(o=>o.published&&o.review),
-    A:{rank:{month,prev:prevM,paid:!!D.awarded,now:rk.top,last:[{nick:'예시_봄이맘',total:3470,games:{merge:1320,toy:640,hush:610,block:900}},{nick:'예시_하늘맘',total:3080,games:{merge:1010,toy:730,hush:480,block:860}},{nick:'예시_도도아빠',total:2560,games:{merge:940,toy:400,hush:310,block:910}}]},partners:D.pt||[],who:D.who,found:b?.action==='admin.find'?D.found:null,connected:false,settings:D.set,orders:D.O,products:P,members,rounds:[D.R,...D.old].map(r),sum:{members:members.length,owed:members.reduce((s,m)=>s+m.points,0),spent:D.O.filter(o=>o.status==='sent').reduce((s,o)=>s+o.cost,0),waiting:D.O.filter(o=>'wait check'.includes(o.status)).length}}});},{rank});
+   return structuredClone({...(b?.action==='game.start'?{run:D.run.id}:b?.action==='game'&&b.run?{rank:rk}:{}),signed:D.signed,admin:true,member:D.me&&{nick:D.me,...D.prof},kids:D.me&&D.kids||[],reports:D.me&&D.rp||[],nick:D.me||'',rules,points:D.points,week:D.week,did:D.did,ledger:D.ledger,entries:D.entries,round:r(D.R),shop:P.filter(p=>p.shown).sort((a,b)=>a.price-b.price),orders:D.O.filter(o=>o.mine).map(o=>({...o,tel:o.phone.slice(-4)})),feed:D.O.filter(o=>o.published&&o.review),
+    A:{rank:{month,prev:prevM,paid:!!D.awarded,now:rk.top,last:[{nick:'예시_봄이맘',total:3470,games:{merge:1320,toy:640,hush:610,block:900}},{nick:'예시_하늘맘',total:3080,games:{merge:1010,toy:730,hush:480,block:860}},{nick:'예시_도도아빠',total:2560,games:{merge:940,toy:400,hush:310,block:910}}]},reports:D.rp||[],partners:D.pt||[],who:D.who,found:b?.action==='admin.find'?D.found:null,connected:false,settings:D.set,orders:D.O,products:P,members,rounds:[D.R,...D.old].map(r),sum:{members:members.length,owed:members.reduce((s,m)=>s+m.points,0),spent:D.O.filter(o=>o.status==='sent').reduce((s,o)=>s+o.cost,0),waiting:D.O.filter(o=>'wait check'.includes(o.status)).length}}});},{rank});
 })();
 let S=null,busy=false,err='';
 const inAdmin=()=>location.hash==='#admin';
@@ -376,7 +389,7 @@ const KIND={
  '기타':['#ffe791','<path d="M18 42h56v38H18z" fill="#fff"/><path d="M13 30h66v14H13zM41 30h10v50H41z" fill="#d9431f"/>']};
 const kind=k=>KIND[k]||KIND['기타'],pic=k=>`<div class="pic" style="--c:${kind(k)[0]}"><svg viewBox="0 0 92 92" aria-hidden="true">${kind(k)[1]}</svg></div>`;
 function paint(){
-  if(S&&typeof S.points==='number')setTimeout(()=>BB.sync());
+  if(S&&typeof S.points==='number')setTimeout(()=>{BB.sync();RP.sync()});
   const d=$('#draw'),r=S?.round;
   $('#me').innerHTML=S?.member?`<span>${esc(S.member.nick)}</span>님 <b>${won(S.points)}P</b>`:S?.signed?'회원가입':'로그인';$('#edit').hidden=!S?.member;
   if(!S){d.textContent=err?'다시 연결하기':'불러오는 중';d.disabled=!err;$('#seats').textContent=err;return}
@@ -421,7 +434,7 @@ const D={
  who:w=>`<h2 id="dt">${esc(w.nick)}님</h2><div class="box">이름 ${esc(w.name)}<br>휴대폰 ${esc(w.phone)}<br>생년월일 ${esc(w.birth)}</div><p class="fine">교환권 발송과 문의 응대에만 써 주세요.</p><button class="btn" data-act="close">닫기</button>`,
  grant:g=>`<h2 id="dt">${esc(g.nick)}님 포인트 조정</h2><p>지금 ${won(g.has)}P를 가지고 있어요.</p><form id="fg"><div style="display:flex;gap:22px;margin:6px 0"><label class="tick"><input type="radio" name="gs" value="1" checked>더하기</label><label class="tick"><input type="radio" name="gs" value="-1">빼기</label></div><label for="gamt">포인트</label><input type="text" id="gamt" inputmode="numeric" maxlength="9" required placeholder="예) 100"><p class="fine" style="margin-bottom:10px">한 번에 100,000P까지 조정할 수 있어요.</p><label for="gwhy">이유</label><input type="text" id="gwhy" maxlength="40" required placeholder="예) 카페 이벤트 참여"><p class="fine">이유는 회원의 포인트 내역에도 보여요.</p><p id="gsum" style="font-weight:700;margin-top:10px"></p><button class="btn">적용하기</button></form>`,
  trip:e=>{const out=e[4]==='가족 나들이',L=v=>esc(String(v||'').replaceAll('||',', ')).replace(/\s*[○●▶□■]\s*/g,'\n').replace(/\s+(※|-\s|·\s)/g,'\n$1').replace(/^\s+/,'').replace(/\n{2,}/g,'\n'),r=out?[['주소',e[9]],['안내','운영일과 요금은 방문 전에 전화나 지도에서 확인해 주세요.']]:[['내용',e[9]],['비용·지원',e[5]],['대상',e[6]],[isEvent(e)?'기간':'일정',e[7]],[isCare(e)?'신청 방법':'예약·신청',e[8]]];
-  return`<p class="fine" style="color:var(--green);font-weight:700;margin-right:50px">${esc([e[1],e[2],e[4]].filter(Boolean).join(' · '))}</p><h2 id="dt">${esc(e[3])}</h2><dl class="more2">${r.filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${L(x[1])}</dd>`).join('')}</dl>${/^https?:/.test(e[10])?`<a class="btn" href="${esc(e[10])}" target="_blank" rel="noopener">${e[10].startsWith('https://map.naver.com')?'네이버 지도에서 보기':'공식 안내 · 신청 확인'}</a>`:''}`},
+  return`<p class="fine" style="color:var(--green);font-weight:700;margin-right:50px">${esc([e[1],e[2],e[4]].filter(Boolean).join(' · '))}</p><h2 id="dt">${esc(e[3])}</h2><dl class="more2">${r.filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${L(x[1])}</dd>`).join('')}</dl>${/^https?:/.test(e[10])?`<a class="btn" href="${esc(e[10])}" target="_blank" rel="noopener">${e[10].startsWith('https://map.naver.com')?'네이버 지도에서 보기':'공식 안내 · 신청 확인'}</a>`:''}<p style="text-align:center;margin-top:8px"><button type="button" data-act="wrong" data-t="${esc([e[1],e[2],e[3]].filter(Boolean).join(' '))}" style="border:0;background:none;text-decoration:underline;color:var(--soft);min-height:44px">틀린 정보 알려주기</button></p>`},
  ask:q=>`<h2 id="dt">${esc(q.t)}</h2><p>${esc(q.d)}</p>${q.input?`<label for="askin" style="display:block;margin-top:12px">${esc(q.input)}</label><input type="text" id="askin" maxlength="40">`:''}<button class="btn" data-act="askok">${esc(q.ok)}</button><button class="btn line" data-act="close">그만두기</button>`
 };
 function show(k,arg){cur=[k,arg];$('#dbody').innerHTML=D[k](arg)+'<p class="err" role="alert"></p>';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -429,6 +442,7 @@ const hide=()=>dlg.open&&dlg.close(),failed=()=>{const e=$('#dbody .err');if(e)e
 function flow(){
   if(!S)return api();
   if(!S.signed)return show('login');if(!S.member)return show('join');
+  if(want==='report'){hide();location.hash='report';return setTimeout(()=>$('#rpt')?.focus(),120)}
   if(want==='baby'){hide();location.hash='info';return setTimeout(()=>{$('#bbx')?.scrollIntoView({block:'center'});$('#bn')?.focus()},120)}
   if(want==='draw'){const e=mine();if(e)return show('result',e);if(!shut())return show('draw')}
   if(want.startsWith('buy')){const p=S.shop.find(p=>p.id===+want.slice(3));if(p&&p.stock>0&&p.price<=S.points){buyId=newId();return show('buy',p.id)}}
@@ -440,6 +454,7 @@ dlg.addEventListener('click',async ev=>{
   if(ev.target===dlg)return hide();
   const b=ev.target.closest('[data-act]');if(!b||busy)return;const a=b.dataset.act;
   if(a==='close')hide();
+  if(a==='wrong')return RP.wrong(b.dataset.t);
   if(a==='signin'){await api({action:'signin'});flow()}
   if('game shop admin'.split(' ').includes(a)){hide();location.hash=a}
   if(a==='again'){await api({action:'again'});hide();location.hash='home';$('#machine').scrollIntoView({block:'center'})}
@@ -493,7 +508,7 @@ $('#fpt').addEventListener('submit',async e=>{
 
 /* 관리자 ---------------------------------------------------------------- */
 let tab=0,edit=null,query='',money='';
-const TABS=['교환권 발송','상품','뽑기 회차','회원·포인트','후기','설정','제휴 신청','게임 순위'];
+const TABS=['교환권 발송','상품','뽑기 회차','회원·포인트','후기','설정','제휴 신청','게임 순위','제보'];
 const fld=(id,label,v='',x='type="number" min="0" inputmode="numeric"')=>`<label for="${id}">${label}<input id="${id}" ${x} value="${esc(v)}" required></label>`;
 const pills={wait:['w','대기'],sending:['w','보내는 중'],check:['c','확인 필요'],sent:['','발송 완료'],reject:['','취소']};
 function adminPaint(force){
@@ -510,9 +525,10 @@ function adminPaint(force){
    ()=>{const t=A.settings;return`<form id="as"><div class="box2"><h2>적립 포인트</h2><div class="fields">${fld('s_join','가입',t.join)}${fld('s_att','하루 출석',t.att)}${fld('s_streak','7일 연속 보너스',t.streak)}${fld('s_game','미니게임 하루 1번',t.game)}${fld('s_lose','뽑기 꽝',t.lose)}${fld('s_review','후기 공개',t.review)}</div><p id="s_sum" style="margin-top:14px;font-weight:700"></p></div><div class="box2"><h2>게임 순위 보상 (매달)</h2><div class="fields">${fld('s_r1','1등 (P)',t.r1)}${fld('s_r2','2등 (P)',t.r2)}${fld('s_r3','3등 (P)',t.r3)}</div></div><div class="box2"><h2>지출 한도</h2><div class="fields">${fld('s_dayMax','하루 발송 한도 (원)',t.dayMax)}<label class="tick"><input type="checkbox" id="s_auto" ${t.auto?'checked':''}>승인 없이 바로 발송</label></div><p class="fine" style="margin-top:12px">처음에는 꺼 두고 신청을 하나씩 확인해 보세요. 켜면 하루 한도 안에서 자동으로 나가요.</p></div><button class="btn">설정 저장</button></form>`},
    ()=>A.partners.map(p=>`<div class="job"><div><b>${esc(p.company)}</b><span class="pill ${p.status==='new'?'w':''}">${{new:'새 신청',talk:'연락 중',done:'완료'}[p.status]}</span><p>${esc(p.kind)} · ${esc(p.area)} · ${date(p.at)}<br>담당 ${esc(p.person)} · ${esc(p.phone)}${p.email?' · '+esc(p.email):''}${/^https?:/.test(p.link)?`<br><a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer nofollow">${esc(p.link)}</a>`:''}</p><p style="white-space:pre-line;color:var(--ink);margin-top:8px">${esc(p.body)}</p></div><div class="acts">${p.status!=='talk'?`<button type="button" class="sb go" data-adm="pt" data-v="talk" data-id="${p.id}">연락 중으로</button>`:''}${p.status!=='done'?`<button type="button" class="sb" data-adm="pt" data-v="done" data-id="${p.id}">완료</button>`:''}<button type="button" class="sb" data-adm="ptdel" data-id="${p.id}">지우기</button></div></div>`).join('')||'<p>아직 제휴 신청이 없어요.</p>',
    ()=>{const k=A.rank,mo=m=>Number(m.slice(5))+'월',P=[A.settings.r1,A.settings.r2,A.settings.r3],row=(w,i,m,paid)=>`<div class="job"><div><b>${i+1}등 ${esc(w.nick)}</b>${i<3?`<span class="pill ${paid?'':'w'}">${won(P[i])}P${paid?' 지급함':''}</span>`:''}<p>종합 ${won(w.total)}점 · 간식 ${won(w.games.merge||0)} · 장난감 ${won(w.games.toy||0)} · 아기 ${won(w.games.hush||0)} · 블록 ${won(w.games.block||0)}</p></div><div class="acts">${paid?'':`<button type="button" class="sb" data-adm="unscore" data-v="${m}" data-id="${esc(w.nick)}">기록 지우기</button>`}</div></div>`;
-    return`<div class="box2"><h2>${mo(k.prev)} 보상</h2>${k.paid?'<p>지급을 마쳤어요.</p>':k.last.length?`<p>기록을 살펴보고 누르면 1~3등에게 포인트가 한 번에 들어가요. 수상한 기록이 있으면 먼저 지워 주세요.</p><p style="margin-top:12px">${btn('award',k.prev,mo(k.prev)+' 보상 지급하기','go')}</p>`:'<p>지난달 순위 기록이 없어요.</p>'}</div>${k.last.map((w,i)=>row(w,i,k.prev,k.paid)).join('')}<h2 style="margin:28px 0 10px">${mo(k.month)} 지금 순위</h2>${k.now.map((w,i)=>row(w,i,k.month,false)).join('')||'<p>아직 기록이 없어요.</p>'}`}
+    return`<div class="box2"><h2>${mo(k.prev)} 보상</h2>${k.paid?'<p>지급을 마쳤어요.</p>':k.last.length?`<p>기록을 살펴보고 누르면 1~3등에게 포인트가 한 번에 들어가요. 수상한 기록이 있으면 먼저 지워 주세요.</p><p style="margin-top:12px">${btn('award',k.prev,mo(k.prev)+' 보상 지급하기','go')}</p>`:'<p>지난달 순위 기록이 없어요.</p>'}</div>${k.last.map((w,i)=>row(w,i,k.prev,k.paid)).join('')}<h2 style="margin:28px 0 10px">${mo(k.month)} 지금 순위</h2>${k.now.map((w,i)=>row(w,i,k.month,false)).join('')||'<p>아직 기록이 없어요.</p>'}`},
+   ()=>A.reports.map(r=>`<div class="job"><div><b>${esc(r.kind)}</b><span class="pill ${r.status==='done'?'':'w'}">${{new:'새 제보',look:'확인 중',done:'완료'}[r.status]}</span><p>${esc(r.nick||'탈퇴 회원')} · ${esc(r.page)} · ${date(r.at)}<br>${esc(r.device)}</p><p style="white-space:pre-line;overflow-wrap:anywhere;color:var(--ink);margin-top:8px">${esc(r.body)}</p><label for="rp_${r.id}" style="display:block;font-weight:700;margin-top:12px">회원에게 보낼 답변<textarea id="rp_${r.id}" rows="3" maxlength="1000" style="display:block;width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:5px;font-weight:400;font-size:16px">${esc(r.reply)}</textarea></label></div><div class="acts"><button type="button" class="sb go" data-adm="rp" data-v="done" data-id="${r.id}">답변 보내고 완료</button><button type="button" class="sb" data-adm="rp" data-v="look" data-id="${r.id}">확인 중으로</button><button type="button" class="sb" data-adm="rpdel" data-id="${r.id}">지우기</button></div></div>`).join('')||'<p>아직 들어온 제보가 없어요.</p>'
   ];
-  if(!keep)box.innerHTML=`<h1>관리자 페이지</h1><div class="sum"><div class="${s.waiting?'hot':''}">처리할 발송<b>${won(s.waiting)}건</b></div><div>이번 달 발송 금액<b>${won(s.spent)}원</b></div><div>회원이 가진 포인트<b>${won(s.owed)}P</b></div><div>전체 회원<b>${won(s.members)}명</b></div></div>${A.connected?'':'<p class="warn">기프티쇼 비즈가 아직 연결되지 않았어요. 그동안은 기프티쇼 비즈 사이트에서 직접 보내고 “직접 보냈어요”를 누르면 돼요.</p>'}${LIVE?'':'<p class="fine" style="margin-bottom:12px">미리보기용 예시 회원과 신청이 들어 있어요.</p>'}<div class="atabs">${TABS.map((t,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===tab}">${t}${i===6&&A.partners.some(p=>p.status==='new')?`<span class="pill w">${A.partners.filter(p=>p.status==='new').length}</span>`:''}${i===7&&A.rank.last.length&&!A.rank.paid?'<span class="pill w">보상</span>':''}</button>`).join('')}</div><p class="err" role="alert" id="aerr" style="margin:0 0 12px">${esc(err)}</p>${views[tab]()}`;
+  if(!keep)box.innerHTML=`<h1>관리자 페이지</h1><div class="sum"><div class="${s.waiting?'hot':''}">처리할 발송<b>${won(s.waiting)}건</b></div><div>이번 달 발송 금액<b>${won(s.spent)}원</b></div><div>회원이 가진 포인트<b>${won(s.owed)}P</b></div><div>전체 회원<b>${won(s.members)}명</b></div></div>${A.connected?'':'<p class="warn">기프티쇼 비즈가 아직 연결되지 않았어요. 그동안은 기프티쇼 비즈 사이트에서 직접 보내고 “직접 보냈어요”를 누르면 돼요.</p>'}${LIVE?'':'<p class="fine" style="margin-bottom:12px">미리보기용 예시 회원과 신청이 들어 있어요.</p>'}<div class="atabs">${TABS.map((t,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===tab}">${t}${i===6&&A.partners.some(p=>p.status==='new')?`<span class="pill w">${A.partners.filter(p=>p.status==='new').length}</span>`:''}${i===8&&A.reports.some(p=>p.status==='new')?`<span class="pill w">${A.reports.filter(p=>p.status==='new').length}</span>`:''}${i===7&&A.rank.last.length&&!A.rank.paid?'<span class="pill w">보상</span>':''}</button>`).join('')}</div><p class="err" role="alert" id="aerr" style="margin:0 0 12px">${esc(err)}</p>${views[tab]()}`;
   calc();
 }
 const memList=()=>(S.A.found||S.A.members.filter(m=>m.nick.toLowerCase().includes(query.toLowerCase()))).map(m=>`<div class="job"><div><b>${esc(m.nick)}</b>${m.blocked?'<span class="pill c">활동정지</span>':''}<p>${m.phone?`이름 ${esc(m.name)}<br>휴대폰 ${esc(m.phone.replace(/^(\d{3})(\d+)(\d{4})$/,'$1-$2-$3'))}<br>생년월일 ${esc(m.birth)}<br>`:m.name?esc(m.name)+' · 번호 끝 '+esc(m.tel)+' · ':'정보 입력 전 · '}${won(m.points)}P · 교환권 ${won(m.got)}개 받음 · ${date(m.at)} 가입</p></div><div class="acts"><button type="button" class="sb" data-adm="who" data-id="${esc(m.nick)}">회원 정보</button><button type="button" class="sb" data-adm="grant" data-id="${esc(m.nick)}">포인트 조정</button><button type="button" class="sb" data-adm="${m.blocked?'unblock':'block'}" data-id="${esc(m.nick)}">${m.blocked?'정지 해제':'활동정지'}</button></div></div>`).join('')||'<p>찾는 회원이 없어요.</p>';
@@ -542,6 +558,8 @@ $('#adm').addEventListener('click',e=>{
   if(a==='publish'||a==='hidereview')act('moderate',{id,publish:a==='publish',review:o.review});
   if(a==='all'){query='';act('find',{q:''}).then(()=>adminPaint(true))}
   if(a==='who')act('who',{nick:id}).then(x=>{if(x)show('who',x.A.who)});
+  if(a==='rp')act('report',{id:+id,status:b.dataset.v,reply:$('#rp_'+id).value.trim()});
+  if(a==='rpdel')show('ask',{t:'이 제보를 지울까요?',d:'회원 화면에서도 사라지고 되돌릴 수 없어요.',ok:'지우기',body:()=>({action:'admin.report',id:+id,remove:true})});
   if(a==='pt')act('partner',{id:+id,status:b.dataset.v});
   if(a==='ptdel')show('ask',{t:'이 신청을 지울까요?',d:'연락처와 내용이 모두 지워지고 되돌릴 수 없어요.',ok:'지우기',body:()=>({action:'admin.partner',id:+id,remove:true})});
   if(a==='grant')show('grant',{nick:id,gid:newId(),has:(S.A.found||S.A.members).find(m=>m.nick===id)?.points||0})
@@ -554,6 +572,24 @@ $('#adm').addEventListener('submit',async e=>{
   if(e.target.id==='as'){b={action:'admin.settings',auto:+$('#s_auto').checked};for(const k of['join','att','streak','game','lose','review','dayMax','r1','r2','r3'])b[k]=num('s_'+k)}
   if(b&&await api(b)){edit=null;adminPaint(true);const x=$('#aerr');x.textContent='저장했어요.';x.style.color='var(--green)'}
 });
+
+/* 제보하기 ---------------------------------------------------------------- */
+const RP=(()=>{
+  const K=['고장 났어요','정보가 틀려요','쓰기 불편해요','이런 게 있으면 좋겠어요','기타'],W=['홈·뽑기','우리동네 체험·지원금','육아정보','미니게임','포인트샵·교환권','로그인·내 정보','기타'],ST={new:['w','접수'],look:['w','확인 중'],done:['','답변 완료']};
+  let who;
+  const about=()=>store.get('slmam-rp')||'';
+  const form=()=>{const ok=!!S?.member,x=about();$('#rpbox').innerHTML=`<form id="rpf"${ok?'':' class="lock"'}><div${ok?'':' inert'}><fieldset class="rpk"><legend>어떤 내용인가요?</legend>${K.map((k,i)=>`<label><input type="radio" name="rk" value="${k}" required${x?i===1?' checked':'':i?'':' checked'}>${k}</label>`).join('')}</fieldset><label class="f" for="rpw">어디에서 그랬나요?<select id="rpw">${x?`<option value="${esc(x)}">${esc(x)}</option>`:''}${W.map(w=>`<option>${w}</option>`).join('')}</select></label><label class="f" for="rpt">내용<textarea id="rpt" rows="7" minlength="5" maxlength="1000" required placeholder="${x?'어떤 점이 틀렸는지 적어주세요. 맞는 내용을 알면 함께 적어주세요.':'무엇을 눌렀을 때 어떻게 됐는지 적어주시면 빨리 고칠 수 있어요.'}"></textarea></label></div>${ok?'<p class="fine" style="margin-top:12px">문제를 찾으려고 휴대폰·컴퓨터 종류와 브라우저 이름을 함께 저장해요. 전화번호나 비밀번호는 적지 마세요.</p>':''}<button class="btn">${ok?'제보 보내기':S?'로그인하고 제보하기':'불러오는 중'}</button><p class="err" role="alert"></p></form>`;
+    const f=$('#rpf');
+    if(!ok){f.onsubmit=e=>e.preventDefault();f.onclick=()=>{if(!S)return err&&api();if(LIVE&&!S.signed)location.href='/login?to=report';else start('report')};return}
+    f.onsubmit=async e=>{e.preventDefault();const g=f.querySelector('.btn'),m=f.querySelector('.err');g.disabled=true;m.textContent='';
+      if(await api({action:'report',kind:f.rk.value,page:$('#rpw').value,body:$('#rpt').value.trim()})){store.set('slmam-rp','');form();const n=$('#rpf .err');n.textContent='제보를 받았어요. 답변은 이 화면에서 볼 수 있어요.';n.style.color='var(--green)';list()}
+      else{m.textContent=err||'잠시 뒤 다시 보내 주세요.';g.disabled=false}}};
+  const list=()=>{$('#rplist').innerHTML=!S?.member?'<p>로그인하면 보낸 제보와 답변이 여기에 모여요.</p>':S.reports.map(r=>`<div class="rpi"><div class="h"><span class="pill ${ST[r.status][0]}">${ST[r.status][1]}</span>${esc(r.kind)} · ${date(r.at)}</div><p>${esc(r.body)}</p>${r.reply?`<div class="re"><b>슬맘생 답변</b><p style="margin-top:4px">${esc(r.reply)}</p></div>`:''}</div>`).join('')||'<p>아직 보낸 제보가 없어요.</p>'};
+  // 화면을 열면 새 답변을 읽은 것으로 바꾼다
+  const read=()=>{if(!S?.member||location.hash!=='#report'||!S.reports.some(r=>r.fresh)||busy)return;api({action:'report.seen'})};
+  const sync=()=>{const n=S?.member&&location.hash!=='#report'?S.reports.filter(r=>r.fresh).length:0;$('#rpnew').hidden=!n;const m=S?!!S.member:null;if(m!==who){who=m;form()}list();setTimeout(read)};
+  return{open:()=>{form();sync()},sync,wrong:t=>{store.set('slmam-rp',t.slice(0,80));hide();location.hash==='#report'?form():location.hash='report'}};
+})();
 
 /* 우리동네 데이터 -------------------------------------------------------
    아래는 2026-12-31 사본. 실제 주소에서는 우리동네 사이트의 data.js, live-data.js 를 불러와 바꿔 끼운다. */
@@ -1047,10 +1083,10 @@ const BB=(()=>{
 
 /* 화면 전환 */
 function route(first){
-  const h=location.hash.slice(1),v=h.startsWith('info')?'info':h==='game'||h.startsWith('game-')?'game':['town','game','review','shop','admin','privacy','partner'].includes(h)?h:'home';
+  const h=location.hash.slice(1),v=h.startsWith('info')?'info':h==='game'||h.startsWith('game-')?'game':['town','game','review','shop','admin','privacy','partner','report'].includes(h)?h:'home';
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(v==='home'&&care){care=false;town()}v==='game'?GP.show(h.slice(5)):GP.stop();if(v==='info')info(h.slice(5));if(first!==true)scrollTo(0,0);if(v==='admin'&&S){adminPaint(true);if(LIVE&&!S.A)api()}
+  if(v==='home'&&care){care=false;town()}v==='game'?GP.show(h.slice(5)):GP.stop();if(v==='info')info(h.slice(5));if(v==='report')RP.open();else if(S)RP.sync();if(first!==true)scrollTo(0,0);if(v==='admin'&&S){adminPaint(true);if(LIVE&&!S.A)api()}
 }
 addEventListener('hashchange',route);
 $('#pt_go').onclick=e=>{e.preventDefault();$('#fpt')?.scrollIntoView({behavior:'smooth',block:'start'});$('#pt_company')?.focus({preventScroll:true})};

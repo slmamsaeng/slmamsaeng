@@ -63,6 +63,14 @@ assert.equal(names(await c(B,{...ok1,from:2,ord:1,name:'팥이'})),'1팥이,2콩
 assert.equal(names(await c(B,{action:'baby',remove:true,ord:1})),'4콩이');assert((await c(B,{action:'baby',remove:true})).error);
 d.prepare("INSERT INTO sm_baby VALUES('old','옛콩이','baby','2026-09-01','경기','',1)").run();SCHEMA.forEach(x=>d.exec(x));assert.equal(d.prepare("SELECT name||ord n FROM sm_kids WHERE uid='old'").get().n,'옛콩이1');assert.equal(d.prepare('SELECT COUNT(*) n FROM sm_baby').get().n,0);d.exec("DELETE FROM sm_kids WHERE uid='old'");
 await c(B,{action:'leave'});assert.equal(d.prepare("SELECT COUNT(*) n FROM sm_kids").get().n,0);}
+{ // 제보
+const c=(u,b)=>call(u,b),B={id:'rp1'},ok1={action:'report',kind:'고장 났어요',page:'미니게임',body:'버튼이 눌리지 않아요'};now=Date.parse('2027-03-10T03:00:00Z');
+assert((await c(B,ok1)).error);await c(B,{action:'join',nick:'제보맘',agree:true});for(const x of[{kind:'x'},{body:'짧다'},{body:'가'.repeat(1001)},{page:'가'.repeat(81)}])assert((await c(B,{...ok1,...x})).error);
+let r=await c(B,ok1);assert.equal(r.reports.length,1);assert(!(await c(U)).reports.length);assert.equal((await c(U,{action:'admin.report',id:1,status:'done',reply:'x'})).s,403);
+const id=(await c(A)).A.reports[0].id;r=await c(A,{action:'admin.report',id,status:'done',reply:'고쳤어요'});assert.equal(r.A.reports[0].nick,'제보맘');r=await c(B);assert.deepEqual([r.reports[0].reply,r.reports[0].fresh,r.reports[0].status],['고쳤어요',1,'done']);assert.equal((await c(B,{action:'report.seen'})).reports[0].fresh,0);
+await c(A,{action:'admin.report',id,status:'look',reply:'고쳤어요'});assert.equal((await c(B)).reports[0].fresh,0);
+for(let i=0;i<9;i++)assert(!(await c(B,ok1)).error);assert.match((await c(B,ok1)).error,/하루/);await c(A,{action:'admin.block',nick:'제보맘',block:true});now+=2*864e5;assert(!(await c(B,ok1)).error);await c(A,{action:'admin.block',nick:'제보맘',block:false});
+await c(B,{action:'leave'});assert.equal(d.prepare('SELECT COUNT(*) n FROM sm_reports').get().n,0);}
 let body;const ok=await sendGift({id:'t',code:'G',phone:'010',name:'n'},env,async(u,x)=>{body=x.body;return new Response('{"code":"0000","result":{"code":"0000","result":{"orderNo":"9"}}}')});assert.equal(ok.state,'sent');assert.equal(ok.gift,'9');assert.equal(body.get('api_code'),'0204');
 { // 규격서 v1.06 응답
 const R=o=>new Response(JSON.stringify(o)),O={id:'t',code:'G',phone:'010',name:'n'},seq=(...l)=>{const calls=[];const f=async(u,x)=>{calls.push([u.split('bizApi/')[1],Object.fromEntries(x.body)]);const v=l.shift();if(v==='x')throw Error('시간 초과');return R(v)};f.calls=calls;return f};
