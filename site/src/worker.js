@@ -1,7 +1,7 @@
 /* 슬맘생 홈페이지 서버 (Cloudflare Workers)
    화면은 public/index.html, 포인트·뽑기·교환권은 api.js, 로그인은 이 파일에 있다.
    Cloudflare 비밀값: KAKAO_REST_KEY, KAKAO_SECRET, ADMIN_IDS (쉼표로 구분한 계정 번호), 기프티쇼 비즈 상용 키 GIFTISHOW_CODE, GIFTISHOW_TOKEN, GIFTISHOW_USER (GIFTISHOW_CALLBACK 은 선택, 없으면 15886474) */
-import { handle, SCHEMA } from './api.js';
+import { handle, photos, SCHEMA } from './api.js';
 import { SEED } from './seed.js';
 
 const DAYS = 30, enc = new TextEncoder();
@@ -54,12 +54,14 @@ export default {
         return go('/?join=' + to, cookie('sm', await seal(`k${id}|${Date.now() + DAYS * 864e5}`, keys.session), DAYS * 86400), cookie('st', '', 0));
       } catch (e) { console.error('kakao', e.message); return say('카카오 로그인이 되지 않았어요. 잠시 후 다시 시도해 주세요.', 502) }
     }
-    if (path === '/api/slmam') {
+    const pic = path.match(/^\/photo\/([0-9a-f]{24})$/);
+    if (path === '/api/slmam' || path === '/api/photo' || pic) {
       const keys = await setup(env.DB), [uid, until] = ((await open(read('sm'), keys.session)) || '').split('|');
       const user = uid && Date.now() < +until ? { id: uid, admin: (env.ADMIN_IDS || '').split(',').map(s => s.trim()).includes(uid) } : null;
+      if (path !== '/api/slmam') return photos(request, { db: env.DB, user, files: env.PHOTOS, id: pic?.[1] });
       return handle(request, { db: env.DB, user, env: { ...env, PHONE_SALT: keys.phone } });
     }
     const info = path.match(/^\/info\/([a-z-]+)\/?$/);
-    return go(info ? '/#info-' + info[1] : path === '/admin' ? '/#admin' : '/');
+    return go(info ? '/#info-' + info[1] : /^\/(admin|town|sick|info|game|shop|talk|report|partner|about|help|guide|terms|privacy|rules)\/?$/.test(path) ? '/#' + path.split('/')[1] : '/');
   }
 };

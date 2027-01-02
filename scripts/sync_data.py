@@ -141,9 +141,11 @@ def norm_event(r,festival=False):
     if not title or not p or not end or end<TODAY or (not festival and not CHILD.search(title+" "+desc)):return None
     fallback="https://www.data.go.kr/data/"+("15013104" if festival else "15013106")+"/standard.do"
     return record("festival" if festival else "event",p,c,title,"지역축제" if festival else "공연·행사",val(r,"chrgeInfo","admfee","요금정보","관람요금") or "비용 확인",val(r,"entncAge","입장연령") or "대상 확인",f"{start or '시작일 확인'} ~ {end}",val(r,"presnatnInfo","예매정보") or "공식 안내 확인",desc or "공공데이터포털 등록 정보",safeurl(val(r,"homepageUrl","homepage","홈페이지주소"),fallback))
+# 이름에 '체험', '가족', '동화'가 들어가 섞이지만 아이와 갈 곳이 아닌 곳: 학교 건물, 묘지, 절 이름, 술 체험
+NOT_TRIP=re.compile(r'(초등학교|분교)\)?(본관동|\s*강당)?$|묘지|묘역|추모|^동화사|사가정|^호가정$|처음처럼|맥주|소주|막걸리|와이너리|양조')
 def norm_tour(r):
     title=val(r,"title");p,c=region(val(r,"addr1"))
-    if not title or not p or not CHILD.search(title) or ADULT.search(title):return None
+    if not title or not p or not CHILD.search(title) or ADULT.search(title) or NOT_TRIP.search(title):return None
     return record("tour",p,c,title,"가족 나들이","비용 확인","대상 확인","운영일 확인","방문 전 전화 확인",val(r,"addr1","addr2") or "공식 관광 정보","https://map.naver.com/p/search/"+quote(clean(c+" "+title),safe=""))
 def norm_benefit(r):
     title=val(r,"서비스명");desc=val(r,"서비스목적요약","지원내용")

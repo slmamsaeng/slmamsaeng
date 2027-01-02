@@ -37,6 +37,10 @@ export const SCHEMA = [
 `CREATE TABLE IF NOT EXISTS sm_talkre(id INTEGER PRIMARY KEY AUTOINCREMENT, post INTEGER NOT NULL, uid TEXT NOT NULL, body TEXT NOT NULL, hide INTEGER NOT NULL DEFAULT 0, ok INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)`,
 `CREATE INDEX IF NOT EXISTS sm_talkre_post ON sm_talkre(post, id)`,
 `CREATE INDEX IF NOT EXISTS sm_talkre_uid ON sm_talkre(uid, at)`,
+// 소통방 사진. 파일은 KV(PHOTOS)에 있고 여기에는 주인과 글만 적는다. post 가 비면 아직 올리지 않은 사진
+`CREATE TABLE IF NOT EXISTS sm_photos(id TEXT PRIMARY KEY, uid TEXT NOT NULL, post INTEGER, ord INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)`,
+`CREATE INDEX IF NOT EXISTS sm_photos_post ON sm_photos(post, ord)`,
+`CREATE INDEX IF NOT EXISTS sm_photos_uid ON sm_photos(uid, at)`,
 `CREATE TABLE IF NOT EXISTS sm_flags(kind TEXT NOT NULL, id INTEGER NOT NULL, uid TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(kind, id, uid))`,
 `CREATE TABLE IF NOT EXISTS sm_tries(id TEXT PRIMARY KEY, n INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_left(h TEXT PRIMARY KEY, at INTEGER NOT NULL)`,
@@ -78,6 +82,32 @@ export function standings(rows) {
 }
 const newId = () => 'sm' + crypto.randomUUID().replaceAll('-', '').slice(0, 20);          // 기프티쇼 tr_id 는 25자 이하
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+/* 사진 올리기(POST)와 보기(GET). 화면에서 줄이고 위치 정보를 지운 JPEG 만 받는다. */
+export async function photos(request, { db, user, files, id, now = Date.now() }) {
+  const q = (s, ...a) => db.prepare(s).bind(...a), out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  const drop = async L => { for (const r of L) { await files.delete(r.id); await q('DELETE FROM sm_photos WHERE id=?', r.id).run() } };
+  if (!files) return out({ error: '사진 올리기를 준비하고 있어요.' }, 503);
+  if (request.method === 'GET') {
+    const r = await q('SELECT p.uid, t.hide FROM sm_photos p LEFT JOIN sm_talk t ON t.id=p.post WHERE p.id=?', id).first();
+    const ok = r && (r.hide === 0 || user && (user.id === r.uid || user.admin)), f = ok && await files.get(id, 'stream');
+    return f ? new Response(f, { headers: { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=3600' } }) : new Response('', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+  if (request.method !== 'POST' || request.headers.get('X-Slmam') !== '1') return out({ error: '잘못된 요청이에요.' }, 400);
+  const m = user && await q('SELECT m.blocked FROM sm_members m JOIN sm_profiles p ON p.uid=m.uid WHERE m.uid=?', user.id).first();
+  if (!m) return out({ error: '로그인하고 가입한 뒤 올릴 수 있어요.' }, 401);
+  if (m.blocked) return out({ error: '활동이 정지된 계정이에요.' }, 403);
+  if (Number(request.headers.get('Content-Length')) > 9e5) return out({ error: '사진이 너무 커요.' }, 413);
+  const b = new Uint8Array(await request.arrayBuffer());
+  if (b.length > 9e5) return out({ error: '사진이 너무 커요.' }, 413);
+  if (b.length < 100 || b[0] !== 255 || b[1] !== 216 || b[2] !== 255) return out({ error: '사진 파일이 아니에요.' }, 400);
+  if (!user.admin && (await q('SELECT COUNT(*) n FROM sm_photos WHERE uid=? AND at>?', user.id, now - 864e5).first()).n >= 20) return out({ error: '사진은 하루에 20장까지 올릴 수 있어요.' }, 429);
+  await drop((await q('SELECT id FROM sm_photos WHERE post IS NULL AND at<? LIMIT 10', now - 864e5).all()).results);   // 글로 이어지지 않은 사진 치우기
+  const k = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
+  await files.put(k, b.buffer);
+  await q('INSERT INTO sm_photos(id,uid,at) VALUES(?,?,?)', k, user.id, now).run();
+  return out({ id: k });
+}
 
 export async function handle(request, { db, user, env = {}, now = Date.now(), send = sendGift, net = fetch }) {
   const q = (sql, ...a) => db.prepare(sql).bind(...a);
@@ -197,7 +227,8 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
       return [p, await hash(env.PHONE_SALT + p)];
     }
 
-    function wipe(id) { return db.batch([q("DELETE FROM sm_flags WHERE kind='p' AND id=?", id), q("DELETE FROM sm_flags WHERE kind='c' AND id IN (SELECT id FROM sm_talkre WHERE post=?)", id), q('DELETE FROM sm_talkre WHERE post=?', id)]) }
+    async function dropPhotos(where, ...a) { for (const r of await all('SELECT id FROM sm_photos WHERE ' + where, ...a)) { await env.PHOTOS?.delete(r.id); await run('DELETE FROM sm_photos WHERE id=?', r.id) } }
+    async function wipe(id) { await dropPhotos('post=?', id); await db.batch([q("DELETE FROM sm_flags WHERE kind='p' AND id=?", id), q("DELETE FROM sm_flags WHERE kind='c' AND id IN (SELECT id FROM sm_talkre WHERE post=?)", id), q('DELETE FROM sm_talkre WHERE post=?', id)]) }
 
     /* 소통방 읽기는 로그인 없이. 계정 번호는 내보내지 않는다. */
     async function talk(p) {
@@ -205,10 +236,10 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
       if (p.get('id')) {
         const id = Number(p.get('id')) || 0;
         const post = await one('SELECT t.id, t.cat, t.title, t.body, t.pin, t.edited, t.at, t.hide, ' + BY('t') + ', t.uid IN (?1,?3) mine FROM sm_talk t LEFT JOIN sm_members m ON m.uid=t.uid WHERE t.id=?2 AND (t.hide=0 OR t.uid=?1)', my, id, user?.admin ? 'staff' : my);
-        return { post: post || null, replies: post ? await all('SELECT r.id, r.body, r.at, r.hide, ' + BY('r') + ', r.uid IN (?1,?3) mine FROM sm_talkre r LEFT JOIN sm_members m ON m.uid=r.uid WHERE r.post=?2 ORDER BY r.id LIMIT 300', my, id, user?.admin ? 'staff' : my).then(L => L.map(x => x.hide ? { id: x.id, at: x.at, hide: 1 } : x)) : [] };
+        return { post: post ? { ...post, photos: (await all('SELECT id FROM sm_photos WHERE post=? ORDER BY ord', id)).map(x => x.id) } : null, replies: post ? await all('SELECT r.id, r.body, r.at, r.hide, ' + BY('r') + ', r.uid IN (?1,?3) mine FROM sm_talkre r LEFT JOIN sm_members m ON m.uid=r.uid WHERE r.post=?2 ORDER BY r.id LIMIT 300', my, id, user?.admin ? 'staff' : my).then(L => L.map(x => x.hide ? { id: x.id, at: x.at, hide: 1 } : x)) : [] };
       }
       const cat = CATS.includes(p.get('cat')) ? p.get('cat') : '', before = Number(p.get('before')) || 0, mine = p.get('mine') && uid;
-      const cols = `SELECT t.id, t.cat, t.title, substr(t.body,1,90) body, t.pin, t.at, t.hide, ${BY('t')}, (SELECT COUNT(*) FROM sm_talkre WHERE post=t.id AND hide=0) n FROM sm_talk t LEFT JOIN sm_members m ON m.uid=t.uid WHERE ${mine ? '1' : 't.hide=0'}`;
+      const cols = `SELECT t.id, t.cat, t.title, substr(t.body,1,90) body, t.pin, t.at, t.hide, ${BY('t')}, (SELECT COUNT(*) FROM sm_talkre WHERE post=t.id AND hide=0) n, (SELECT COUNT(*) FROM sm_photos WHERE post=t.id) pics FROM sm_talk t LEFT JOIN sm_members m ON m.uid=t.uid WHERE ${mine ? '1' : 't.hide=0'}`;
       const list = await all(`${cols} AND (?1='' OR t.cat=?1) AND (?2=0 OR t.id<?2) AND (?3='' OR t.uid=?3) AND (?3<>'' OR t.pin=0) ORDER BY t.id DESC LIMIT 21`, cat, before, mine ? uid : '');
       return { pins: before || mine ? [] : await all(`${cols} AND t.pin=1 ORDER BY t.id DESC LIMIT 5`), list: list.slice(0, 20), more: list.length > 20 };
     }
@@ -226,12 +257,20 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         const as = b.staff === true && user.admin ? 'staff' : uid, cat = CATS.includes(b.cat) ? b.cat : no('게시판을 골라 주세요.'), title = String(b.title ?? '').trim(), body = String(b.body ?? '').trim();
         if (title.length < 2 || title.length > 50) no('제목은 2자부터 50자까지 적을 수 있어요.');
         if (body.replace(/\s/g, '').length < 10 || body.length > 2000) no('내용은 10자부터 2,000자까지 적을 수 있어요.');
+        const pics = [...new Set(Array.isArray(b.photos) ? b.photos.map(String) : [])];
+        if (pics.length > 4) no('사진은 네 장까지 올릴 수 있어요.');
+        for (const p of pics) await one('SELECT 1 x FROM sm_photos WHERE id=? AND uid IN (?,?) AND (post IS NULL OR post=?)', p, uid, mate, Number(b.id) || 0) || no('사진을 다시 골라 주세요.');
         if (await one('SELECT 1 x FROM sm_talk WHERE uid=? AND body=? AND id<>?', as, body, Number(b.id) || 0)) no('같은 내용의 글을 이미 올렸어요.');
         if (b.id) { if (!await run('UPDATE sm_talk SET cat=?, title=?, body=?, edited=? WHERE id=? AND uid IN (?,?) AND hide=0', cat, title, body, now, int(b.id, 1, 1e9, '글'), uid, mate)) no('고칠 수 없는 글이에요.'); extra.id = b.id }
         else {
           if (!await run("INSERT INTO sm_talk(uid,cat,title,body,at,ok) SELECT ?1,?2,?3,?4,?5,?1='staff' WHERE ?1='staff' OR (SELECT COUNT(*) FROM sm_talk WHERE uid=?1 AND at>=?6) < 10", as, cat, title, body, now, dayStart(now))) no('글은 하루에 10개까지 쓸 수 있어요. 내일 또 들려주세요.');
           extra.id = (await one('SELECT MAX(id) id FROM sm_talk WHERE uid=?', as)).id;
           await payRef(uid);
+        }
+        if (Array.isArray(b.photos)) {
+          const own = (await one('SELECT uid FROM sm_talk WHERE id=?', extra.id)).uid;
+          for (const [i, p] of pics.entries()) await run('UPDATE sm_photos SET post=?, ord=?, uid=? WHERE id=?', extra.id, i, own, p);
+          await dropPhotos(`post=? AND id NOT IN (SELECT value FROM json_each(?))`, extra.id, JSON.stringify(pics));
         }
       } else if (a === 'talk.del') {
         const id = int(b.id, 1, 1e9, '글');
@@ -287,6 +326,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         if (await one(`SELECT 1 x FROM sm_orders WHERE uid=? AND status IN ('wait','sending','check')`, uid)) no('준비 중인 교환권이 있어요. 발송이 끝난 뒤 탈퇴할 수 있어요.');
         // 참여 수와 지출 합계는 남기되 누구의 기록인지는 되돌릴 수 없게 지운다.
         const gone = 'gone-' + crypto.randomUUID();
+        await dropPhotos('uid=?', uid);
         await db.batch([
           q('INSERT OR REPLACE INTO sm_left(h,at) VALUES(?,?),(?,?)', await leftKey(uid), now, await leftKey((await one('SELECT phone_h FROM sm_profiles WHERE uid=?', uid)).phone_h), now),
           q('UPDATE sm_entries SET uid=? WHERE uid=?', gone, uid),
@@ -517,8 +557,8 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         rank: { month, prev, paid: !!await one('SELECT 1 x FROM sm_awards WHERE month=?', prev), ...Object.fromEntries(await Promise.all([['now', month], ['last', prev]].map(async ([k, m]) => { const t = await table(m); return [k, t.all.slice(0, 10).map(w => ({ nick: w.nick, total: w.total, games: Object.fromEntries(Object.keys(GAMES).map(g => [g, t.boards[g]?.find(r => r.uid === w.uid)?.score || 0])) }))] }))) },
         reports: await all(`SELECT r.id, r.kind, r.page, r.body, r.device, r.status, r.reply, r.at, (SELECT amt FROM sm_ledger WHERE k='rpt:'||r.id||':'||r.at) paid, m.nick FROM sm_reports r LEFT JOIN sm_members m ON m.uid=r.uid ORDER BY r.status='done', r.id DESC LIMIT 300`),
         refs: await all(`SELECT f.id, f.at, f.paid, f.hold, ${refDays} days, ${refPosts} posts, g.nick, h.nick host, h.blocked hb, (SELECT COUNT(*) FROM sm_refs z WHERE z.host=f.host AND (z.at+${KST})/${DAY}=(f.at+${KST})/${DAY}) same FROM sm_refs f LEFT JOIN sm_members g ON g.uid=f.uid LEFT JOIN sm_members h ON h.uid=f.host ORDER BY f.at DESC LIMIT 300`),
-        talk: await all(`SELECT * FROM (SELECT 'p' kind, t.id, t.id post, t.cat, t.title, t.body, t.pin, t.hide, t.at, CASE WHEN t.uid='staff' THEN '슬맘생 운영자' ELSE m.nick END nick, (SELECT COUNT(*) FROM sm_flags WHERE kind='p' AND id=t.id) flags FROM sm_talk t LEFT JOIN sm_members m ON m.uid=t.uid
-          UNION ALL SELECT 'c', r.id, r.post, '댓글', '', r.body, 0, r.hide, r.at, CASE WHEN r.uid='staff' THEN '슬맘생 운영자' ELSE m.nick END, (SELECT COUNT(*) FROM sm_flags WHERE kind='c' AND id=r.id) FROM sm_talkre r LEFT JOIN sm_members m ON m.uid=r.uid) ORDER BY (hide=0 AND flags>0) OR hide=1 DESC, at DESC LIMIT 200`),
+        talk: await all(`SELECT * FROM (SELECT 'p' kind, t.id, t.id post, t.cat, t.title, t.body, t.pin, t.hide, t.at, (SELECT group_concat(id) FROM sm_photos WHERE post=t.id) pics, CASE WHEN t.uid='staff' THEN '슬맘생 운영자' ELSE m.nick END nick, (SELECT COUNT(*) FROM sm_flags WHERE kind='p' AND id=t.id) flags FROM sm_talk t LEFT JOIN sm_members m ON m.uid=t.uid
+          UNION ALL SELECT 'c', r.id, r.post, '댓글', '', r.body, 0, r.hide, r.at, NULL, CASE WHEN r.uid='staff' THEN '슬맘생 운영자' ELSE m.nick END, (SELECT COUNT(*) FROM sm_flags WHERE kind='c' AND id=r.id) FROM sm_talkre r LEFT JOIN sm_members m ON m.uid=r.uid) ORDER BY (hide=0 AND flags>0) OR hide=1 DESC, at DESC LIMIT 200`),
         partners: await all(`SELECT id,company,person,phone,email,kind,area,link,body,status,at FROM sm_partners ORDER BY status='new' DESC, at DESC LIMIT 300`),
         members: (await all(`SELECT m.nick, m.blocked, m.at, p.name, p.phone, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=m.uid) points, (SELECT COUNT(*) FROM sm_orders WHERE uid=m.uid AND status='sent') got FROM sm_members m LEFT JOIN sm_profiles p ON p.uid=m.uid ORDER BY m.at DESC LIMIT 500`)).map(({ name, phone, ...x }) => ({ ...x, name: name ? hideName(name) : '', tel: (phone || '').slice(-4) })),
         rounds: await all(`SELECT r.id, r.capacity, r.prizes, p.name, (SELECT COUNT(*) FROM sm_entries WHERE round=r.id) total, (SELECT COALESCE(SUM(won),0) FROM sm_entries WHERE round=r.id) wins FROM sm_rounds r JOIN sm_products p ON p.id=r.product ORDER BY r.id DESC LIMIT 30`),

@@ -141,3 +141,15 @@ const Z={id:'z1'},B='운영자가 쓰는 안내 글이에요 반가워요';let r
 r=await call(Z,{action:'talk',cat:'자유 이야기',title:'사칭',body:B+'요',staff:true});assert.equal((await get('view=talk&id='+r.id)).post.nick,'제트');assert((await call(Z,{action:'talk.del',id:L.pins[0].id})).error);
 await call(A,{action:'admin.talk',kind:'p',id:r.id,do:'hide'});assert.equal((await get('view=talk&id='+r.id)).post,null);assert.equal((await get('view=talk&id='+r.id,Z)).post.hide,2);assert.equal((await get('view=talk&mine=1',Z)).list[0].hide,2);assert((await call(Z,{action:'reply',post:r.id,body:'댓글'})).error);assert((await call(A)).A.talk.some(x=>x.nick==='슬맘생 운영자'));
 console.log('운영자 글 통과')}
+{ // 사진
+const {photos}=await import('../src/api.js');const store=new Map(),files={put:async(k,v)=>{store.set(k,v)},get:async k=>store.get(k)||null,delete:async k=>{store.delete(k)}};env.PHOTOS=files;
+const jpg=(n=500)=>{const b=new Uint8Array(n);b.set([255,216,255,224]);return b},up=async(user,body=jpg(),h={'X-Slmam':'1'})=>(await photos(new Request('https://x/api/photo',{method:'POST',headers:h,body}),{db,user,files,now})).json(),see=async(id,user=null)=>(await photos(new Request('https://x/photo/'+id),{db,user,files,id,now})).status;
+const P={id:'pic1'},Q={id:'pic2'};assert.match((await up(P)).error,/로그인/);for(const[u,n]of[[P,'사진맘'],[Q,'사진맘둘']])await call(u,{action:'join',nick:n,agree:true});
+assert.match((await up(P,new TextEncoder().encode('<svg onload=alert(1)>'.repeat(9)))).error,/파일/);assert.match((await up(P,jpg(950000))).error,/커요/);assert.match((await up(P,jpg(),{})).error,/잘못/);
+const ids=[];for(let i=0;i<5;i++)ids.push((await up(P)).id);assert.equal(await see(ids[0]),404);assert.equal(await see(ids[0],P),200);assert.equal(await see(ids[0],Q),404);
+const T=(u,x)=>call(u,{action:'talk',cat:'체험 후기',title:'사진 글',body:'사진을 함께 올리는 체험 후기예요',...x});assert.match((await T(P,{photos:ids})).error,/네 장/);assert.match((await T(Q,{photos:[ids[0]]})).error,/다시/);
+let r=await T(P,{photos:ids.slice(0,3)});const pid=r.id,get=async(u=null)=>(await handle(new Request('https://x/api/slmam?view=talk&id='+pid),{db,user:u,env,now,send})).json();assert.deepEqual((await get()).post.photos,ids.slice(0,3));assert.equal(await see(ids[0]),200);
+assert(!(await T(P,{id:pid,photos:[ids[2],ids[0]]})).error);assert.deepEqual((await get()).post.photos,[ids[2],ids[0]]);assert(!store.has(ids[1]));assert((await T(P,{photos:[ids[0]],body:'다른 글에 같은 사진을 붙이려는 글'})).error);
+await call(A,{action:'admin.talk',kind:'p',id:pid,do:'hide'});assert.equal(await see(ids[0]),404);assert.equal(await see(ids[0],P),200);assert.equal(await see(ids[0],A),200);await call(A,{action:'admin.talk',kind:'p',id:pid,do:'show'});
+await call(P,{action:'talk.del',id:pid});assert(!store.has(ids[0])&&!store.has(ids[2]));await T(P,{photos:[ids[3]]});now+=2*864e5;await up(Q);assert(!store.has(ids[4])&&store.has(ids[3]));await call(P,{action:'leave'});assert(!store.has(ids[3]));
+for(let i=0;i<19;i++)await up(Q);assert.match((await up(Q)).error,/20장/);console.log('사진 통과')}
