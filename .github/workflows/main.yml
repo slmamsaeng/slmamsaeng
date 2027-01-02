@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   # 화면 수정은 바로 배포하고, 오래 걸리는 데이터 수집은 따로 돌린다 (커밋 제목에 [수집]을 넣으면 수집도 실행)
-  group: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[수집]')) && 'slmamsaeng-deploy' || 'slmamsaeng-collect' }}
+  group: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[수집]') && !contains(github.event.head_commit.message, '[병원]')) && 'slmamsaeng-deploy' || 'slmamsaeng-collect' }}
   cancel-in-progress: false
 
 jobs:
@@ -35,12 +35,19 @@ jobs:
           mkdir -p data
           python scripts/sync_data.py
 
+      - name: 병원·약국 운영시간 수집
+        if: ${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[수집]') || contains(github.event.head_commit.message, '[병원]') }}
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+        run: python scripts/sync_medical.py
+
       - name: 데이터 저장
-        if: ${{ !(github.event_name == 'push' && !contains(github.event.head_commit.message, '[수집]')) }}
+        if: ${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[수집]') || contains(github.event.head_commit.message, '[병원]') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/cache.json public/live-data.js
+          [ -d public/med ] && git add public/med
           if ! git diff --cached --quiet; then
             git commit -m "Update public data snapshot"
             git pull --rebase origin main
