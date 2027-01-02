@@ -69,7 +69,7 @@ def main():
     for src,box,kind in ((moon,"h",2),(hosp,"h",None),(phar,"p",0)):
         for r in src:
             if (box,r.get("hpid")) in seen:continue
-            k=kind if kind is not None else (2 if r.get("hpid") in ids else 1 if re.search("소아|아동|어린이|키즈|아이",r.get("dutyName","")) else 0)
+            k=kind if kind is not None else (2 if r.get("hpid") in ids else 1 if re.search("소아|아동|어린이|키즈|아이들",r.get("dutyName","")) and not re.search("치과|한의|한방|산부|여성|피부|성형|안과|요양",r.get("dutyName","")) else 0)
             x=record(r,k)
             if not x:miss[clean(r.get("dutyAddr")).split(" ")[0][:12]]+=1;continue
             if k==2:x[1][6]=merge(day.get(r.get("hpid"),""),x[1][6])
