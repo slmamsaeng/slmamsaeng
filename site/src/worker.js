@@ -15,7 +15,7 @@ export async function open(token, secret) {
 const cookies = r => Object.fromEntries((r.headers.get('Cookie') || '').split(/;\s*/).map(c => { const i = c.indexOf('='); return [c.slice(0, i), c.slice(i + 1)] }));
 const go = (to, ...set) => { const h = new Headers({ Location: to, 'Cache-Control': 'no-store' }); set.forEach(c => h.append('Set-Cookie', c)); return new Response(null, { status: 302, headers: h }) };
 const say = (t, status = 503) => new Response(`<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>슬맘생</title><body style="font:18px/1.7 sans-serif;padding:15vh 24px;text-align:center;word-break:keep-all"><p>${t}</p><p><a href="/">홈으로 가기</a></p>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
-const wants = v => /^(draw|attend|account|baby|report|buy\d{1,9})$/.test(v || '') ? v : 'account';
+const wants = v => /^(draw|attend|account|baby|report|talk|invite|buy\d{1,9})$/.test(v || '') ? v : 'account';
 
 /* 표와 서명용 비밀값을 처음 한 번 만든다. */
 let ready;
@@ -44,7 +44,7 @@ export default {
       const keys = await setup(env.DB), st = url.searchParams.get('state'), mine = decodeURIComponent(read('st') || ''), ok = st && st === mine && await open(st, keys.session);
       const [, to, until] = (ok || '').split('|'), code = url.searchParams.get('code');
       if (!ok || Date.now() > +until) return say('로그인 시간이 지났어요. 다시 로그인해 주세요.', 400);
-      if (!code) return go(to === 'baby' ? '/#info' : to === 'report' ? '/#report' : '/', cookie('st', '', 0));                    // 카카오 화면에서 취소
+      if (!code) return go(to === 'baby' ? '/#info' : to === 'report' ? '/#report' : to === 'talk' ? '/#talk' : '/', cookie('st', '', 0));                    // 카카오 화면에서 취소
       try {
         const t = await net('https://kauth.kakao.com/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' }, body: new URLSearchParams({ grant_type: 'authorization_code', client_id: env.KAKAO_REST_KEY, client_secret: env.KAKAO_SECRET, redirect_uri: back, code }) });
         const tj = await t.json(); if (!t.ok) throw Error('token ' + tj.error_code);

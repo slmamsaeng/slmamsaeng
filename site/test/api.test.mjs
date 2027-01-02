@@ -23,7 +23,7 @@ id=rid();await call(U,{action:'buy',id,product:1,...tel});mode='sent';await Prom
 await call(U,{action:'review',id,review:'굿'});assert.equal((await call(null)).feed.length,0);await call(A,{action:'admin.moderate',id,publish:true,review:'굿'});r=await call(U);assert.equal(r.points,210);assert.equal(r.feed.length,1);
 let wins=0,ws=[];for(let i=0;i<25;i++){const u={id:'m'+i};await call(u,{action:'join',nick:'회원'+i,agree:true});await call(u,{action:'draw',round:1,follow:true,like:true});const x=await call(u,{action:'draw',round:1,follow:true,like:true});if(i<20){assert.equal(x.entries.length,1);if(x.entries[0].won){wins++;ws.push([u,x.entries[0].id])}else assert.equal(x.points,110)}else assert(x.error)}
 assert.equal(wins,3);await call(ws[0][0],{action:'claim',id:ws[0][1],...tel});assert.match((await call(ws[1][0],{action:'claim',id:ws[1][1],...tel})).error,/번호/);assert(( await call(U,{action:'claim',id:ws[2][1],...tel})).error);
-const base={join:100,att:10,streak:50,game:10,review:100,lose:10,report:300,dayMax:5000,auto:0,r1:1000,r2:500,r3:100};await call(A,{action:'admin.settings',...base});id=(await call(ws[0][0])).orders[0].id;assert.match((await call(A,{action:'admin.approve',id})).error,/한도/);assert.match((await call(A,{action:'admin.approve',id},{env:{PHONE_SALT:'s'}})).error,/키/);
+const base={join:100,att:10,streak:50,game:10,review:100,lose:10,report:300,refBy:500,refNew:500,refDay:3,refPost:3,dayMax:5000,auto:0,r1:1000,r2:500,r3:100};await call(A,{action:'admin.settings',...base});id=(await call(ws[0][0])).orders[0].id;assert.match((await call(A,{action:'admin.approve',id})).error,/한도/);assert.match((await call(A,{action:'admin.approve',id},{env:{PHONE_SALT:'s'}})).error,/키/);
 await call(A,{action:'admin.done',id});assert.equal((await call(ws[0][0])).orders[0].status,'sent');
 assert((await call(A,{action:'admin.grant',nick:'초록맘',amt:-9999,why:'x',id:'1'})).error);await call(A,{action:'admin.grant',nick:'초록맘',amt:5,why:'x',id:'2'});assert.equal((await call(U)).points,215);
 await call(A,{action:'admin.block',nick:'초록맘',block:true});assert((await call(U,{action:'attend'})).error);
@@ -100,3 +100,34 @@ console.log('서버 테스트 모두 통과',(await call(A)).A.sum);
 const W={id:'many'};await call(W,{action:'join',nick:'많이바꿔',agree:true});await call(A,{action:'admin.product',name:'젤리',brand:'편의점',kind:'간식',code:'G9',cost:10,price:20,stock:50,shown:1});
 const pid=(await call(W)).shop.find(x=>x.name==='젤리').id;for(let i=0;i<5;i++)assert(!(await call(W,{action:'buy',id:rid(),product:pid,phone:'010-7777-1234',agree:true})).error);
 const z=await call(W);assert.equal(z.points,0);assert.equal(z.orders.length,5);assert.match((await call(W,{action:'buy',id:rid(),product:pid,phone:'010-7777-1234',agree:true})).error,/모자라/);}
+
+{ // 친구 초대와 소통방
+const J=(id,nick,x={})=>call({id},{action:'join',nick,agree:true,...x}),body=n=>`오늘 아이와 공원에 다녀온 이야기 ${n}번째예요`,post=(u,n,x={})=>call(u,{action:'talk',cat:'자유 이야기',title:'공원 나들이',body:body(n),...x});
+const get=async(qs,user=null)=>(await handle(new Request('https://x/api/slmam?'+qs),{db,user,env,now,send})).json();
+const H={id:'host'},F={id:'fr1'},G={id:'fr2'};await J('host','추천왕');let h=await call(H,{action:'invite'});const code=h.invite.code;assert.match(code,/^[a-z2-9]{8}$/);assert.equal((await call(H,{action:'invite'})).invite.code,code);
+assert.deepEqual(await get('view=ref&c='+code),{nick:'추천왕',gift:500,day:3,post:3});assert.equal((await get('view=ref&c=x')).nick,'');
+assert.match((await J('fr1','친구하나',{host:'없는사람임'})).error,/추천인/);assert.equal((await call(F)).member,null);
+let f=await J('fr1','친구하나',{invite:code});assert.deepEqual({...f.gift},{days:0,posts:0});await J('fr2','친구둘',{host:'추천왕'});await J('fr3','친구셋',{invite:'없는코드'});assert.equal((await call({id:'fr3'})).gift,null);
+await J('fr3','친구셋',{host:'추천왕'});assert.equal((await call({id:'fr3'})).gift,null);                     // 가입 뒤에는 추천인을 넣을 수 없다
+h=await call(H);assert.equal(h.invite.n,2);assert.equal(h.invite.done,0);const p0=h.points;
+for(let i=0;i<3;i++){await call(F,{action:'attend'});now+=864e5}assert.equal((await call(H)).points,p0);        // 출석만으로는 안 준다
+assert.match((await post(F,1,{body:'짧아요'})).error,/10자/);assert.match((await post(F,1,{cat:'x'})).error,/게시판/);
+await post(F,1);assert.match((await post(F,1)).error,/같은/);f=await post(F,2);const id2=f.id;await call(F,{action:'talk.del',id:id2});await post(F,3);assert.equal((await call(H)).points,p0);
+const fp=(await call(F)).points;await Promise.all([post(F,4),post(F,5)]);f=await call(F);assert.equal(f.points,fp+500);assert.equal(f.gift,null);h=await call(H);assert.equal(h.points,p0+500);assert.equal(h.invite.got,500);assert.equal(h.invite.done,1);
+await call(F,{action:'attend'});assert.equal((await call(H)).points,p0+500);
+// 글이 먼저, 출석이 나중. 보류하면 안 주고 풀면 준다
+for(let i=0;i<3;i++)await post(G,10+i);let a=await call(A);const g=a.A.refs.find(x=>x.nick==='친구둘');assert.equal(g.host,'추천왕');assert.equal(g.same,2);await call(A,{action:'admin.ref',id:g.id,hold:true});
+for(let i=0;i<3;i++){await call(G,{action:'attend'});now+=864e5}assert.equal((await call(H)).points,p0+500);assert.equal((await call(G)).gift,null);await call(A,{action:'admin.ref',id:g.id,hold:false});assert.equal((await call(H)).points,p0+1000);assert.match((await call(A,{action:'admin.ref',id:g.id,hold:true})).error,/이미/);
+// 소통방 읽기, 댓글, 신고
+let L=await get('view=talk');assert(L.list.length>=6&&!JSON.stringify(L).includes('fr1'));const pid=L.list[0].id;assert.equal((await get('view=talk&cat='+encodeURIComponent('육아 질문'))).list.length,0);assert.equal((await get('view=talk&mine=1',F)).list.length,4);assert(!(await get('view=talk&before='+pid)).list.some(x=>x.id>=pid));
+await call(F,{action:'reply',post:pid,body:'좋은 이야기네요'});let P=await get('view=talk&id='+pid,F);assert.equal(P.replies.length,1);assert.equal(P.replies[0].mine,1);assert.equal(P.post.mine,0);assert.equal((await get('view=talk&id='+pid,G)).post.mine,1);
+assert.match((await call(G,{action:'flag',kind:'p',id:pid})).error,/내가/);assert((await call(F,{action:'talk',id:pid,cat:'자유 이야기',title:'남의 글',body:body(99)})).error);assert((await call(F,{action:'talk.del',id:pid})).error);assert.equal((await call(F,{action:'admin.talk',kind:'p',id:pid,do:'del'})).s,403);
+await call(F,{action:'flag',kind:'p',id:pid});assert((await call(F,{action:'flag',kind:'p',id:pid})).error);await call(H,{action:'flag',kind:'p',id:pid});assert((await get('view=talk&id='+pid)).post);await call({id:'fr3'},{action:'flag',kind:'p',id:pid});assert.equal((await get('view=talk&id='+pid)).post,null);
+a=await call(A);assert.equal(a.A.talk[0].id,pid);assert.equal(a.A.talk[0].flags,3);await call(A,{action:'admin.talk',kind:'p',id:pid,do:'show'});assert((await get('view=talk&id='+pid)).post);for(const u of[F,H,{id:'fr3'}])await call(u,{action:'flag',kind:'p',id:pid});assert((await get('view=talk&id='+pid)).post);
+await call(A,{action:'admin.talk',kind:'p',id:pid,do:'pin'});L=await get('view=talk');assert.equal(L.pins[0].id,pid);assert(!L.list.some(x=>x.id===pid));
+await call(A,{action:'admin.talk',kind:'c',id:P.replies[0].id,do:'hide'});P=await get('view=talk&id='+pid);assert.equal(P.replies[0].hide,1);assert(!('body' in P.replies[0]));
+// 활동정지된 추천인에게는 안 간다. 탈퇴하면 글과 댓글, 초대 코드가 지워진다
+await call(A,{action:'admin.block',nick:'추천왕',block:true});assert((await call(H,{action:'talk'})).error);assert.equal((await get('view=ref&c='+code)).nick,'');await call(A,{action:'admin.block',nick:'추천왕',block:false});
+await call(G,{action:'reply',post:L.list[0].id,body:'댓글이에요'});assert(!(await call(G,{action:'leave'})).error);assert.equal(d.prepare("SELECT COUNT(*) n FROM sm_talk WHERE uid='fr2'").get().n+d.prepare("SELECT COUNT(*) n FROM sm_talkre WHERE uid='fr2'").get().n+d.prepare("SELECT COUNT(*) n FROM sm_refs WHERE uid='fr2'").get().n,0);assert.equal((await call(H)).invite.done,2);
+await call(H,{action:'leave'});assert.equal(d.prepare("SELECT COUNT(*) n FROM sm_refs WHERE host='host'").get().n+d.prepare("SELECT COUNT(*) n FROM sm_codes").get().n,0);await call(A);
+console.log('초대·소통방 통과')}
