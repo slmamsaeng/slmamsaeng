@@ -1,5 +1,5 @@
 """병원·약국 운영시간을 공공데이터(국립중앙의료원)에서 받아 지역별 파일로 저장한다. GitHub Actions 에서만 돈다."""
-import json,re,sys,time
+import json,re,time
 import xml.etree.ElementTree as ET
 from collections import Counter
 from urllib.parse import urlencode
@@ -10,7 +10,11 @@ BASE="https://apis.data.go.kr/B552657/"
 HOSP=BASE+"HsptlAsembySearchService/getHsptlMdcncListInfoInqire"
 MOON=BASE+"HsptlAsembySearchService/getBabyListInfoInqire"
 PHAR=BASE+"ErmctInsttInfoInqireService/getParmacyListInfoInqire"
+EMER=BASE+"ErmctInfoInqireService/getEgytListInfoInqire"
 OUT=ROOT/"public/med"
+# 이름으로 나누는 진료과. 앞 글자 하나로 저장한다
+KIDS={"n":"이비인후과","t":"치과","s":"피부과","y":"안과"}
+ADULT={"o":"산부인과|산부의|여성의원|여성병원|여성전문","i":"내과|가정의학","b":"정형외과"}
 def call(url,params):
     last=""
     for n in range(4):
@@ -25,7 +29,7 @@ def call(url,params):
     raise RuntimeError(last)
 def rows(name,url,extra=None,size=1000):
     out=[];page=1
-    while page<=60:
+    while page<=130:
         root=call(url,{"pageNo":page,"numOfRows":size,**(extra or {})})
         items=[{c.tag:clean(c.text) for c in i} for i in root.iter("item")];total=int(clean(root.findtext(".//totalCount")) or 0)
         out+=items;print(name,page,"쪽",len(out),"/",total,flush=True)
@@ -60,6 +64,35 @@ def record(r,kind):
     if not p or not name:return None
     addr=re.sub(r"^\S+\s*","",r["dutyAddr"])
     return p,[name,city,addr,re.sub(r"[^\d-]","",r.get("dutyTel1","")),num(r.get("wgs84Lat")),num(r.get("wgs84Lon")),times(r),kind]
+def lines(key,L):
+    return '"'+key+'":[\n'+",\n".join(json.dumps(x,ensure_ascii=False,separators=(",",":")) for x in L)+"\n]"
+def emergency():
+    out=[]
+    for r in rows("응급의료기관",EMER):
+        x=record({**r,"dutyTel1":r.get("dutyTel3") or r.get("dutyTel1","")},r.get("dutyEmclsName",""))
+        if x:out.append(x[1]+[x[0]])
+    if len(out)<300:raise RuntimeError(f"응급실 건수가 너무 적음: {len(out)}")
+    OUT.mkdir(parents=True,exist_ok=True);out.sort(key=lambda x:(x[8],x[1],x[0]))
+    (OUT/"er.json").write_text("{"+lines("e",out)+"}\n")
+    print("::notice::응급실 저장:",len(out),dict(Counter(x[7] for x in out)),"전화 없음",sum(not x[3] for x in out))
+def others():
+    """아이가 자주 가는 다른 과(-k)와 엄마 아빠 병원(-a)."""
+    L=rows("전체 병·의원",HOSP)
+    if len(L)<50000:raise RuntimeError(f"전체 병원 건수가 너무 적음: {len(L)}")
+    data={};n=Counter();seen=set()
+    for r in L:
+        name=r.get("dutyName","")
+        if r.get("hpid") in seen or re.search("한방|한의|요양",name):continue
+        seen.add(r.get("hpid"))
+        for box,M in(("k",KIDS),("a",ADULT)):
+            c="".join(k for k,v in M.items() if re.search(v,name))
+            if not c:continue
+            x=record(r,c)
+            if x:data.setdefault(x[0],{"k":[],"a":[]})[box].append(x[1]);n.update(c)
+    for p,d in data.items():
+        for b,v in d.items():
+            v.sort(key=lambda x:(x[1],x[0],x[2]));(OUT/f"{p}-{b}.json").write_text("{"+lines(b,v)+"}\n")
+    print("::notice::다른 과 저장:",dict(n),"지역",len(data))
 def main():
     moon=rows("달빛어린이병원",MOON);ids={r.get("hpid") for r in moon}
     hosp=rows("소아청소년과",HOSP,{"QD":"D002"});phar=rows("약국",PHAR)
@@ -89,5 +122,7 @@ def main():
     print("::notice::병원·약국 저장:",", ".join(f"{p} 병원 {len(d['h'])} 약국 {len(d['p'])}" for p,d in sorted(data.items())))
     print("::notice::시간 있음",sum(bool(x[6]) for x in every),"좌표 있음",sum(bool(x[4]) for x in every),"전체",len(every),"달빛",sum(x[7]==2 for x in every),"공휴일 시간",sum(x[6].count(",")==7 for x in every),"지역 모름",dict(miss.most_common(5)))
 if __name__=="__main__":
-    try:main()
-    except Exception as e:print("::warning::병원·약국 수집 실패:",str(e) if isinstance(e,RuntimeError) else type(e).__name__);sys.exit(0)
+    # 하나가 실패해도 나머지는 저장하고, 실패한 것은 어제 자료를 그대로 쓴다
+    for label,job in(("응급실",emergency),("소아과·약국",main),("다른 과",others)):
+        try:job()
+        except Exception as e:print("::warning::"+label+" 수집 실패:",str(e) if isinstance(e,RuntimeError) else type(e).__name__,flush=True)
