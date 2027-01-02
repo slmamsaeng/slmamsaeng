@@ -51,12 +51,18 @@ const b4=(await c(P[0])).points;const two=await Promise.all([1,2].map(()=>c(A,{a
 assert.equal((await c(P[0])).points,b4+1000);assert((await c(P[1])).ledger[0].amt===500&&(await c(P[2])).ledger[0].amt===100);assert.equal((await rk(null)).past.length,3);assert((await ad()).paid);
 await play(P[0],'hush',50,10);await c(A,{action:'admin.block',nick:'선수1',block:true});assert.equal((await rk(null)).top.length,0);await c(A,{action:'admin.block',nick:'선수1',block:false});assert.equal((await rk(null)).top.length,1);await c(A,{action:'admin.unscore',nick:'선수1',month:'2027-06'});assert.equal((await rk(null)).top.length,0);
 await c(P[0],{action:'leave'});assert.equal((await rk(null)).past[0].nick,null);}
-{ // 아이 정보
-const c=(u,b)=>call(u,b),B={id:'bb1'},ok1={action:'baby',name:'콩이',kind:'baby',date:'2026-09-01',region:'경기',city:'수원시',agree:true};now=Date.parse('2027-01-10T03:00:00Z');
-assert((await c(B,ok1)).error);await c(B,{action:'join',nick:'콩이맘',agree:true});assert.equal((await c(B)).baby,null);assert.match((await c(B,{...ok1,agree:undefined})).error,/동의/);
-for(const x of[{date:'2026-02-30'},{date:'1990-01-01'},{kind:'x'},{name:'가'.repeat(13)},{region:'<b>'}])assert((await c(B,{...ok1,...x})).error);
-assert.deepEqual((await c(B,ok1)).baby,{name:'콩이',kind:'baby',date:'2026-09-01',region:'경기',city:'수원시'});assert.equal((await c(U)).baby,null);assert(!JSON.stringify((await c(A)).A).includes('콩이"'));
-await c(B,{action:'baby',remove:true});assert.equal((await c(B)).baby,null);await c(B,ok1);await c(B,{action:'leave'});assert.equal(d.prepare("SELECT COUNT(*) n FROM sm_baby").get().n,0);}
+{ // 아이 정보. 다섯까지, 몇째인지 고른다
+const c=(u,b)=>call(u,b),B={id:'bb1'},ok1={action:'baby',ord:1,name:'콩이',kind:'baby',date:'2026-09-01',region:'경기',city:'수원시',agree:true};now=Date.parse('2027-01-10T03:00:00Z');
+const names=r=>r.kids.map(k=>k.ord+k.name).join();
+assert((await c(B,ok1)).error);await c(B,{action:'join',nick:'콩이맘',agree:true});assert.deepEqual((await c(B)).kids,[]);assert.match((await c(B,{...ok1,agree:undefined})).error,/동의/);
+for(const x of[{date:'2026-02-30'},{date:'1990-01-01'},{kind:'x'},{name:'가'.repeat(13)},{region:'<b>'},{ord:0},{ord:6},{ord:'1'},{ord:undefined},{from:3}])assert((await c(B,{...ok1,...x})).error);
+assert.deepEqual((await c(B,ok1)).kids,[{ord:1,name:'콩이',kind:'baby',date:'2026-09-01',region:'경기',city:'수원시'}]);assert(!(await c(U)).kids?.length);assert(!JSON.stringify((await c(A)).A).includes('콩이"'));
+assert.match((await c(B,{...ok1,name:'팥이'})).error,/이미/);assert.equal(names(await c(B,{...ok1,ord:2,name:'팥이',region:'서울',city:'마포구'})),'1콩이,2팥이');
+assert((await c(B)).kids.every(k=>k.region==='서울'&&k.city==='마포구'));
+assert.equal(names(await c(B,{...ok1,from:2,ord:1,name:'팥이'})),'1팥이,2콩이');assert.equal(names(await c(B,{...ok1,from:2,ord:4,name:'콩이'})),'1팥이,4콩이');
+assert.equal(names(await c(B,{action:'baby',remove:true,ord:1})),'4콩이');assert((await c(B,{action:'baby',remove:true})).error);
+d.prepare("INSERT INTO sm_baby VALUES('old','옛콩이','baby','2026-09-01','경기','',1)").run();SCHEMA.forEach(x=>d.exec(x));assert.equal(d.prepare("SELECT name||ord n FROM sm_kids WHERE uid='old'").get().n,'옛콩이1');assert.equal(d.prepare('SELECT COUNT(*) n FROM sm_baby').get().n,0);d.exec("DELETE FROM sm_kids WHERE uid='old'");
+await c(B,{action:'leave'});assert.equal(d.prepare("SELECT COUNT(*) n FROM sm_kids").get().n,0);}
 let body;const ok=await sendGift({id:'t',code:'G',phone:'010',name:'n'},env,async(u,x)=>{body=x.body;return new Response('{"code":"0000","result":{"code":"0000","result":{"orderNo":"9"}}}')});assert.equal(ok.state,'sent');assert.equal(ok.gift,'9');assert.equal(body.get('api_code'),'0204');
 { // 규격서 v1.06 응답
 const R=o=>new Response(JSON.stringify(o)),O={id:'t',code:'G',phone:'010',name:'n'},seq=(...l)=>{const calls=[];const f=async(u,x)=>{calls.push([u.split('bizApi/')[1],Object.fromEntries(x.body)]);const v=l.shift();if(v==='x')throw Error('시간 초과');return R(v)};f.calls=calls;return f};

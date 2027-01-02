@@ -21,6 +21,10 @@ export const SCHEMA = [
 `CREATE TABLE IF NOT EXISTS sm_scores(month TEXT NOT NULL, uid TEXT NOT NULL, game TEXT NOT NULL, score INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(month, uid, game))`,
 `CREATE TABLE IF NOT EXISTS sm_awards(month TEXT NOT NULL, place INTEGER NOT NULL, uid TEXT NOT NULL, amt INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(month, place))`,
 `CREATE TABLE IF NOT EXISTS sm_baby(uid TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, date TEXT NOT NULL, region TEXT NOT NULL, city TEXT NOT NULL, agreed INTEGER NOT NULL)`,
+`CREATE TABLE IF NOT EXISTS sm_kids(uid TEXT NOT NULL, ord INTEGER NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, date TEXT NOT NULL, region TEXT NOT NULL, city TEXT NOT NULL, agreed INTEGER NOT NULL, PRIMARY KEY(uid, ord))`,
+// 한 명만 저장하던 때의 정보를 첫째로 옮긴다
+`INSERT OR IGNORE INTO sm_kids(uid,ord,name,kind,date,region,city,agreed) SELECT uid,1,name,kind,date,region,city,agreed FROM sm_baby`,
+`DELETE FROM sm_baby`,
 `CREATE TABLE IF NOT EXISTS sm_tries(id TEXT PRIMARY KEY, n INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_left(h TEXT PRIMARY KEY, at INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_settings(k TEXT PRIMARY KEY, v INTEGER NOT NULL)`
@@ -162,13 +166,27 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         if (w === 7) await earn(uid, set.streak, '7일 연속 출석', `str:${uid}:${today}`).run();
       } else if (a === 'baby') {
         // 아이 정보는 따로 동의한 회원만 저장하고, 관리자 화면에는 내보내지 않는다
-        if (b.remove) await run('DELETE FROM sm_baby WHERE uid=?', uid);
+        // ord 는 몇째인지(1~5). from 이 있으면 그 아이를 고치고, 없으면 새로 넣는다.
+        const nth = v => Number.isInteger(v) && v >= 1 && v <= 5;
+        if (b.remove) { if (!nth(b.ord)) no('지울 아이를 다시 골라 주세요.'); await run('DELETE FROM sm_kids WHERE uid=? AND ord=?', uid, b.ord) }
         else {
           if (b.agree !== true) no('아이 정보 저장에 동의해 주세요.');
           const v = k => String(b[k] ?? '').trim(), d = v('date'), t = new Date(d + 'T00:00:00Z');
+          if (!nth(b.ord) || b.from != null && !nth(b.from)) no('몇째인지 골라 주세요.');
           if (!['preg', 'baby'].includes(b.kind) || !/^\d{4}-\d\d-\d\d$/.test(d) || isNaN(t) || t.toISOString().slice(0, 10) !== d || Math.abs(t - now) > 8 * 366 * 864e5) no('날짜를 다시 확인해 주세요.');
           if (v('name').length > 12 || !/^[가-힣]{2}$/.test(v('region')) || v('city').length > 20) no('아이 이름은 12자까지, 지역은 목록에서 골라 주세요.');
-          await run('INSERT OR REPLACE INTO sm_baby(uid,name,kind,date,region,city,agreed) VALUES(?,?,?,?,?,?,?)', uid, v('name'), b.kind, d, v('region'), v('city'), now);
+          const have = async n => one('SELECT 1 x FROM sm_kids WHERE uid=? AND ord=?', uid, n), L = [];
+          if (b.from != null) {
+            if (!await have(b.from)) no('아이 정보가 바뀌었어요. 새로고침한 뒤 다시 해 주세요.');
+            // 이미 있는 순서로 바꾸면 두 아이의 순서를 맞바꾼다
+            if (b.from !== b.ord) L.push(q('UPDATE sm_kids SET ord=0 WHERE uid=? AND ord=?', uid, b.from), q('UPDATE sm_kids SET ord=? WHERE uid=? AND ord=?', b.from, uid, b.ord), q('UPDATE sm_kids SET ord=? WHERE uid=? AND ord=0', b.ord, uid));
+            L.push(q('UPDATE sm_kids SET name=?, kind=?, date=? WHERE uid=? AND ord=?', v('name'), b.kind, d, uid, b.ord));
+          } else {
+            if (await have(b.ord)) no('이미 적은 순서예요. 다른 순서를 골라 주세요.');
+            L.push(q('INSERT INTO sm_kids(uid,ord,name,kind,date,region,city,agreed) VALUES(?,?,?,?,?,?,?,?)', uid, b.ord, v('name'), b.kind, d, v('region'), v('city'), now));
+          }
+          // 사는 지역은 한 가족이 함께 쓴다
+          await db.batch([...L, q('UPDATE sm_kids SET region=?, city=? WHERE uid=?', v('region'), v('city'), uid)]);
         }
       } else if (a === 'leave') {
         if (await one(`SELECT 1 x FROM sm_orders WHERE uid=? AND status IN ('wait','sending','check')`, uid)) no('준비 중인 교환권이 있어요. 발송이 끝난 뒤 탈퇴할 수 있어요.');
@@ -178,7 +196,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
           q('INSERT OR REPLACE INTO sm_left(h,at) VALUES(?,?),(?,?)', await leftKey(uid), now, await leftKey((await one('SELECT phone_h FROM sm_profiles WHERE uid=?', uid)).phone_h), now),
           q('UPDATE sm_entries SET uid=? WHERE uid=?', gone, uid),
           q(`UPDATE sm_orders SET uid=?, phone='', phone_h=id, review='', published=0 WHERE uid=?`, gone, uid),
-          q('DELETE FROM sm_ledger WHERE uid=?', uid), q('DELETE FROM sm_scores WHERE uid=?', uid), q('DELETE FROM sm_runs WHERE uid=?', uid), q('UPDATE sm_awards SET uid=? WHERE uid=?', gone, uid), q('DELETE FROM sm_profiles WHERE uid=?', uid), q('DELETE FROM sm_baby WHERE uid=?', uid), q('DELETE FROM sm_members WHERE uid=?', uid)
+          q('DELETE FROM sm_ledger WHERE uid=?', uid), q('DELETE FROM sm_scores WHERE uid=?', uid), q('DELETE FROM sm_runs WHERE uid=?', uid), q('UPDATE sm_awards SET uid=? WHERE uid=?', gone, uid), q('DELETE FROM sm_profiles WHERE uid=?', uid), q('DELETE FROM sm_kids WHERE uid=?', uid), q('DELETE FROM sm_members WHERE uid=?', uid)
         ]);
       } else if (a === 'game') {
         if (b.run !== undefined) {
@@ -347,11 +365,11 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         signed: !!uid, uid: uid || '', admin: !!user?.admin, member: m, nick: mm?.nick || '', rules, round: r || null,
         shop: await all('SELECT id,name,brand,kind,price,stock FROM sm_products WHERE shown=1 ORDER BY price'),
         feed: await all(`SELECT o.id, m.nick, o.name, o.review FROM sm_orders o JOIN sm_members m ON m.uid=o.uid WHERE o.published=1 AND o.review<>'' ORDER BY o.at DESC LIMIT 50`),
-        baby: null, points: 0, week: 0, did: {}, ledger: [], entries: [], orders: []
+        kids: [], points: 0, week: 0, did: {}, ledger: [], entries: [], orders: []
       };
       if (m) {
         const t = day(now);
-        S.baby = await one('SELECT name, kind, date, region, city FROM sm_baby WHERE uid=?', uid) || null;
+        S.kids = await all('SELECT ord, name, kind, date, region, city FROM sm_kids WHERE uid=? ORDER BY ord', uid);
         S.points = await balance(); S.week = await week();
         for (const x of await all('SELECT k FROM sm_ledger WHERE k IN (?,?)', `att:${uid}:${t}`, `game:${uid}:${t}`)) S.did[x.k.split(':')[0]] = 1;
         S.ledger = await all('SELECT amt, why, at FROM sm_ledger WHERE uid=? ORDER BY id DESC LIMIT 30', uid);
