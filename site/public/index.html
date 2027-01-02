@@ -635,8 +635,10 @@ const SK=(()=>{
   const far=(x,p)=>{const r=Math.PI/180,a=(x[4]-p[0])*r,b=(x[5]-p[1])*r*Math.cos(p[0]*r);return 6371*Math.hypot(a,b)};
   // 이비인후과·치과 등(k)과 엄마 아빠 병원(a)은 따로 나눈 파일, 응급실(e)은 전국 한 파일
   const SUB={k:[['n','이비인후과'],['t','치과'],['s','피부과'],['y','안과']],a:[['o','산부인과'],['i','내과·가정의학과'],['b','정형외과']]},sub={k:'n',a:'o'};
+  // 등록된 번호의 흔한 잘못(대표번호 앞 지역번호, 지역번호 두 번, 끝의 -9)을 고치고, 걸 수 없는 번호는 버튼을 숨긴다
+  const tel=t=>{t=String(t||'').replace(/(\d{4})-\d$/,'$1');if(/-\d{5}$/.test(t))return'';let d=t.replace(/\D/g,'');d=d.replace(/^0(?:2|[3-6]\d)(1[568]\d{6})$/,'$1').replace(/^0(?:2|[3-6]\d)(0(?:2|[3-6]\d)\d{7,8})$/,'$1');return/^(02[2-9]\d{6,7}|0[3-6][1-5][2-9]\d{6,7}|070\d{8}|01\d{8,9}|050\d{8,9}|080\d{7,8}|1[568]\d{6})$/.test(d)&&!/0{6}$/.test(d)?d:''};
   const file=(n,f)=>box[n]??=fetch(TOWN+'med/'+encodeURIComponent(n)+'.json').then(x=>{if(!x.ok)throw 0;return x.json()}).then(d=>{f(d);return d}).catch(e=>{delete box[n];throw e});
-  const get=async r=>{if(kind==='e')return{e:(await file('er',d=>d.e.forEach(x=>x.r=x[8]))).e.filter(x=>x.r===r)};const k='ka'.includes(kind)?'-'+kind:'';return file(r+k,d=>Object.values(d).forEach(l=>l.forEach(x=>x.r=r)))};
+  const get=async r=>{if(kind==='e')return{e:(await file('er',d=>d.e.forEach(x=>{x.r=x[8];x[3]=tel(x[3])}))).e.filter(x=>x.r===r)};const k='ka'.includes(kind)?'-'+kind:'';return file(r+k,d=>Object.values(d).forEach(l=>l.forEach(x=>{x.r=r;x[3]=tel(x[3])})))};
   const meta=async()=>info??=await fetch(TOWN+'med/status.json').then(x=>x.json());
   const lv=x=>{const i=['권역','지역응급의료센터','지역응급의료기관'].findIndex(t=>x[7].startsWith(t));return i<0?3:i};
   const erc=({x,d})=>{const q=[x.r,x[1],x[0]].join(' ');return`<div class="ski"><span class="mb">${esc(x[7]||'응급실')}</span><h3>${esc(x[0])}</h3><p>${d!=null?`<b>${d.toFixed(1)}km</b> · `:''}${esc(x.r+' '+x[2])}</p><div class="go">${x[3]?`<a class="btn" href="tel:${x[3]}" aria-label="${esc(x[0])} 응급실에 전화하기">응급실 전화</a>`:''}<a class="btn line" href="https://map.naver.com/p/search/${encodeURIComponent(q)}" target="_blank" rel="noopener" aria-label="${esc(x[0])} 길찾기">길찾기</a></div></div>`};
@@ -644,7 +646,7 @@ const SK=(()=>{
   const near=()=>{const S0=info.c.map(c=>[c[0],far([0,0,0,0,c[2],c[3]],pos)]).sort((a,b)=>a[1]-b[1]);return[...new Set([S0[0][0],...S0.filter(c=>c[1]<15).map(c=>c[0])])].slice(0,3)};
   async function draw(){
     if(location.hash!=='#sick')return;
-    const R=$('#skr').value,me=++seq;let L;$$('[data-sk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sk===kind)));$('#skal').hidden=kind!=='h';$('#skt').style.display=kind==='e'?'none':'';$('#ske').hidden=kind!=='e';
+    const R=$('#skr').value,me=++seq;let L;$$('[data-sk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sk===kind)));$('#skal').style.display=kind==='h'?'':'none';$('#skt').style.display=kind==='e'?'none':'';$('#ske').hidden=kind!=='e';
     const sb=SUB[kind];$('#sks').hidden=!sb;if(sb){$('#sks').innerHTML=sb.map(([c,t])=>`<button type="button" data-sub="${c}" aria-pressed="${c===sub[kind]}">${t}</button>`).join('');$$('[data-sub]').forEach(b=>b.onclick=()=>{sub[kind]=b.dataset.sub;again();$(`[data-sub="${sub[kind]}"]`)?.focus()})}
     try{await meta();if(!pos&&!R){$('#skc').hidden=true;$('#skl').innerHTML='';$('#skmore').hidden=true;$('#skm').textContent=bad||'지역을 고르거나 내 주변 찾기를 눌러 주세요.';return}
       if(!$('#skl').firstChild)$('#skm').textContent='불러오는 중이에요.';
