@@ -114,6 +114,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 @media(max-width:820px){.daily .in{grid-template-columns:1fr auto;gap:12px 16px}.daily .dots{grid-column:1/-1;grid-row:2}.daily .btn{grid-column:1/-1}.daily a{grid-column:2;grid-row:1}}
 </style>
 <div class="daily"><div class="in"><p class="jua">매일 출석 포인트</p><div class="dots" data-dots></div><button class="btn" type="button" data-attend>출석하기</button><a href="#shop">포인트샵</a></div></div>
+<div style="background:var(--mint)"><div class="in" style="display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding-block:16px"><p><b style="font-size:18px">아이가 아픈가요?</b><br>지금 문 연 소아과와 약국을 찾아보세요.</p><a class="btn" href="#sick">문 연 곳 찾기</a></div></div>
 
 <style>
 .band{padding-block:56px}.bandhead{display:flex;justify-content:space-between;align-items:end;gap:12px 24px;flex-wrap:wrap;margin-bottom:20px}.bandhead p{color:var(--soft);margin-top:6px}
@@ -172,7 +173,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 .out{margin-top:26px;background:var(--yellow);border-radius:20px;padding:24px 26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.out .jua{font-size:23px}
 </style>
 <h1>우리동네 체험</h1><p class="sub">전국 어린이 체험과 나들이, 육아 지원금을 공식 안내나 네이버 지도로 바로 연결해요.</p>
-<div class="chips" style="margin-bottom:14px"><button type="button" data-care="0" aria-pressed="true">체험·나들이</button><button type="button" data-care="1" aria-pressed="false">지원금·보육</button></div>
+<div class="chips" style="margin-bottom:14px"><button type="button" data-care="0" aria-pressed="true">체험·나들이</button><button type="button" data-care="1" aria-pressed="false">지원금·보육</button><button type="button" onclick="location.hash='sick'">아플 때 병원·약국</button></div>
 <div class="find"><input type="search" id="q" aria-label="체험 검색" placeholder="체험 이름, 지역, 대상으로 찾기"><label class="tick"><input type="checkbox" id="free">무료만 보기</label></div>
 <div class="chips" data-chips></div>
 <label id="cityb" hidden style="display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:700">시·군·구<select id="city" style="min-height:48px;min-width:180px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;font:inherit;font-weight:500;color:inherit"></select></label>
@@ -290,6 +291,27 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 </style>
 <h1>제보하기</h1><p class="sub">불편했던 점, 고장 난 곳, 틀린 정보를 알려주세요. 운영자가 직접 읽고 답변을 남겨요.</p><p id="rpgift" style="font-weight:700;color:var(--green);margin-top:6px"></p>
 <div class="rpg"><div id="rpbox"></div><div><h2>내 제보와 답변</h2><div id="rplist"></div></div></div>
+</section>
+<section class="view in page" id="v-sick" hidden>
+<style>
+.s119{background:#ffe0d8;border-radius:22px;padding:18px 22px;display:flex;gap:14px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0 20px}.s119 p{flex:1 1 300px;line-height:1.65}.s119 b{color:#b3300f}.s119 .btn{background:#b3300f}.s119 .btn:hover{background:#8f2409!important}
+.skf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}.skf select{min-height:52px;flex:1 1 130px;max-width:230px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:#fff;font:inherit;font-size:16px;color:inherit}
+.skt{display:flex;flex-wrap:wrap;gap:2px 24px}
+.sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.ski{border:2px solid var(--line);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}.ski.moon{border-color:var(--yellow);background:#fffbe9}.ski h3{font-size:22px}.ski p{font-size:15px;color:var(--soft)}.ski .st{font-weight:700;font-size:16px;color:var(--green)}.ski .st.off{color:var(--soft)}.ski .st.soon{color:var(--orange)}
+.ski .mb{align-self:flex-start;background:var(--yellow);border-radius:99px;font-weight:700;font-size:14px;padding:2px 12px}.ski .go{display:flex;gap:8px;margin-top:auto;padding-top:8px}.ski .go a{flex:1;min-height:48px;padding:6px 10px;font-size:16px}
+.skno{background:var(--mint);border-radius:20px;padding:22px}.skno p+p{margin-top:8px}
+@media(max-width:820px){.sk{grid-template-columns:1fr}.skf select{max-width:none}.skf .btn{width:100%}.s119 .btn{width:100%}}
+</style>
+<h1>아이가 아플 때</h1><p class="sub">지금 문 연 소아과와 약국, 밤과 휴일에 여는 달빛어린이병원을 찾아요.</p>
+<div class="s119"><p><b>이럴 땐 바로 119에 전화하세요.</b><br>숨쉬기 힘들어할 때, 불러도 반응이 없을 때, 경련이 멈추지 않을 때. 생후 3개월이 안 된 아기가 38도 이상이면 바로 응급실로 가세요.</p><a class="btn" href="tel:119">119 전화하기</a></div>
+<div class="chips" role="group" aria-label="무엇을 찾나요"><button type="button" data-sk="h" aria-pressed="true">소아과</button><button type="button" data-sk="p" aria-pressed="false">약국</button></div>
+<div class="skf"><select id="skr" aria-label="지역"></select><select id="skc" aria-label="시·군·구"></select><button type="button" class="btn line" id="skn">내 주변 찾기</button></div>
+<div class="skt"><label class="tick"><input type="checkbox" id="sko" checked>지금 문 연 곳만</label><label class="tick" id="skal"><input type="checkbox" id="ska">아이도 보는 다른 병원까지</label></div>
+<p class="fine" id="skm" role="status" style="margin-top:8px"></p>
+<div class="sk" id="skl"></div>
+<p style="text-align:center;margin-top:18px"><button type="button" class="btn line" id="skmore" hidden>더 보기</button></p>
+<div class="skno" style="margin-top:26px"><p><b>가기 전에 꼭 전화하세요.</b> 병원과 약국이 등록한 시간으로 보여드려서 실제와 다를 수 있어요. 접수는 보통 진료가 끝나기 전에 마감돼요.</p><p>찾는 곳이 없으면 <a href="https://www.e-gen.or.kr" target="_blank" rel="noopener">응급의료포털</a>에서 찾거나 119에 물어보세요. 문 연 병원과 약국을 알려줘요.</p><p class="fine" id="sku"></p></div>
 </section>
 <section class="view in page" id="v-privacy" hidden><div class="art"><h1>개인정보처리방침</h1><p class="sub">슬맘생(운영: 유디에이치)이 회원 정보를 어떻게 다루는지 알려드려요. 2026년 12월 31일부터 적용해요.</p>
 <h2>모으는 정보와 쓰는 곳</h2><p>가입할 때 카카오 회원번호, 닉네임, 이름, 휴대폰 번호, 생년월일을 받아요. 이용하는 동안 출석, 뽑기, 포인트, 교환권, 후기, 게임 점수 기록이 쌓여요. 육아정보에서 아이 정보를 저장하면 아이 이름(태명), 몇째인지, 출산예정일이나 생일, 사는 지역도 보관해요. 저장하기 전에 따로 동의를 받고, 시기에 맞는 정보와 혜택을 안내하는 데만 써요. 저장하지 않아도 다른 기능은 그대로 쓸 수 있어요. 불편이나 오류를 제보하면 적은 내용과 기기 종류, 브라우저 이름을 저장해 문제를 고치고 답변하는 데만 써요. 게임 순위에는 닉네임과 점수가 공개돼요.</p><p>본인을 구분하고 중복 가입을 막는 일, 만 14세 이상인지 확인하는 일, 게임 순위를 매기고 보상을 주는 일, 교환권을 보내고 문의에 답하는 일에만 써요. 만 14세 미만은 가입할 수 없어요.</p>
@@ -590,6 +612,55 @@ const RP=(()=>{
   const read=()=>{if(!S?.member||location.hash!=='#report'||!S.reports.some(r=>r.fresh)||busy)return;api({action:'report.seen'})};
   const sync=()=>{const n=S?.member&&location.hash!=='#report'?S.reports.filter(r=>r.fresh).length:0;$('#rpnew').hidden=!n;const m=S?!!S.member:null;if(m!==who){who=m;form()}list();setTimeout(read)};
   return{open:()=>{form();sync()},sync,wrong:t=>{store.set('slmam-rp',t.slice(0,80));hide();location.hash==='#report'?form():location.hash='report'}};
+})();
+
+/* 아플 때: 지금 문 연 소아과와 약국 ------------------------------------------- */
+const SK=(()=>{
+  const REG=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+  // 2027년 월력요항의 공휴일. 해가 바뀌면 새 달력을 더해야 한다. 없는 해는 날짜가 정해진 공휴일만 본다.
+  const OFF={2027:'0101 0206 0207 0208 0209 0301 0501 0503 0505 0513 0606 0717 0719 0815 0816 0914 0915 0916 1003 1004 1009 1011 1225 1227'},FIX='0101 0301 0501 0505 0606 0717 0815 1003 1009 1225';
+  const box={},H=36e5;let kind='h',pos=null,info=null,n=20,on=false,bad='',last='',seq=0;
+  const kst=t=>{const d=new Date(t+9*H);return{idx:((OFF[d.getUTCFullYear()]||FIX).includes(d.toISOString().slice(5,10).replace('-',''))?7:(d.getUTCDay()+6)%7),m:d.getUTCHours()*60+d.getUTCMinutes(),d}};
+  const rng=(x,i)=>(x[6].split(',')[i]||'').split('/').filter(Boolean).map(v=>{const a=+v.slice(0,2)*60+ +v.slice(2,4);let b=+v.slice(4,6)*60+ +v.slice(6,8);if(b<=a)b+=1440;return[a,b]});
+  const hh=m=>{const t=m%1440,h=Math.floor(t/60),p=t%60;return(m===1440?'밤 12시':(h<6?'새벽 ':h<12?'오전 ':'오후 ')+((h+11)%12+1)+'시')+(p&&m!==1440?' '+p+'분':'')};
+  // 지금 열었는지, 언제까지인지, 오늘 다시 여는지
+  const state=(x,now)=>{const a=kst(now),y=kst(now-24*H);for(const[s,e]of rng(x,y.idx))if(e>1440&&a.m+1440<e)return{open:1,left:e-1440-a.m,t:hh(e-1440)+'까지'};
+    const T=rng(x,a.idx);for(const[s,e]of T)if(a.m>=s&&a.m<e)return{open:1,left:e-a.m,t:s===0&&e===1440?'24시간':(e>1440?'내일 ':'')+hh(e>1440?e-1440:e)+'까지'};
+    if(!T.length)return{open:0,t:a.idx===7?'공휴일 진료는 전화로 확인하세요':x[6]?'오늘은 쉬어요':'시간 정보가 없어요. 전화로 확인하세요'};
+    const nx=T.find(r=>r[0]>a.m);return{open:0,t:nx?'오늘 '+hh(nx[0])+'에 열어요':'오늘 끝났어요'}};
+  const far=(x,p)=>{const r=Math.PI/180,a=(x[4]-p[0])*r,b=(x[5]-p[1])*r*Math.cos(p[0]*r);return 6371*Math.hypot(a,b)};
+  const get=async r=>box[r]??=await fetch(TOWN+'med/'+encodeURIComponent(r)+'.json').then(x=>{if(!x.ok)throw 0;return x.json()}).then(d=>{for(const k of'hp')d[k].forEach(x=>x.r=r);return d});
+  const meta=async()=>info??=await fetch(TOWN+'med/status.json').then(x=>x.json());
+  const card=({x,s,d})=>{const q=[x.r,x[1],x[0]].join(' ');return`<div class="ski${x[7]===2?' moon':''}">${x[7]===2?'<span class="mb">달빛어린이병원</span>':''}<h3>${esc(x[0])}</h3><p class="st${s.open?s.left<=30?' soon':'':' off'}">${s.open?(kind==='h'?'진료 중':'문 열었어요')+' · '+s.t+(s.left<=30?' (곧 끝나요)':''):esc(s.t)}</p><p>${d!=null?`<b>${d<1?Math.round(d*100)*10+'m':d.toFixed(1)+'km'}</b> · `:''}${esc(x.r+' '+x[2])}</p><div class="go">${x[3]?`<a class="btn" href="tel:${x[3]}" aria-label="${esc(x[0])}에 전화하기">전화하기</a>`:''}<a class="btn line" href="https://map.naver.com/p/search/${encodeURIComponent(q)}" target="_blank" rel="noopener" aria-label="${esc(x[0])} 길찾기">길찾기</a></div></div>`};
+  const near=()=>{const S0=info.c.map(c=>[c[0],far([0,0,0,0,c[2],c[3]],pos)]).sort((a,b)=>a[1]-b[1]);return[...new Set([S0[0][0],...S0.filter(c=>c[1]<15).map(c=>c[0])])].slice(0,3)};
+  async function draw(){
+    if(location.hash!=='#sick')return;
+    const R=$('#skr').value,me=++seq;let L;$$('[data-sk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sk===kind)));$('#skal').hidden=kind==='p';
+    try{await meta();if(!pos&&!R){$('#skc').hidden=true;$('#skl').innerHTML='';$('#skmore').hidden=true;$('#skm').textContent=bad||'지역을 고르거나 내 주변 찾기를 눌러 주세요.';return}
+      if(!Object.keys(box).length)$('#skm').textContent='불러오는 중이에요.';
+      L=(await Promise.all((pos?near():[R]).map(get))).flatMap(d=>d[kind])}
+    catch{$('#skm').textContent='병원 정보를 불러오지 못했어요. 급하면 119에 전화하거나 아래 응급의료포털에서 찾아보세요.';$('#skl').innerHTML='';return}
+    if(location.hash!=='#sick'||me!==seq)return;
+    const c0=$('#skc').value;if(!pos){const C=[...new Set(box[R].p.map(x=>x[1]))].sort((a,b)=>a.localeCompare(b,'ko'));$('#skc').hidden=C.length<2;$('#skc').innerHTML='<option value="">시·군·구 전체</option>'+C.map(c=>`<option${c===(c0||$('#skc').dataset.v)?' selected':''}>${esc(c)}</option>`).join('');$('#skc').dataset.v=''}else $('#skc').hidden=true;
+    const city=pos?'':$('#skc').value,only=$('#sko').checked,all=$('#ska').checked,now=Date.now(),k=kst(now);
+    L=L.filter(x=>(!city||x[1]===city)&&(kind==='p'||all||x[7])).map(x=>({x,s:state(x,now),d:pos&&x[4]?far(x,pos):null})).filter(o=>!pos||o.d!=null&&o.d<=(o.x[7]===2?30:10));
+    const moon=kind==='h'?L.filter(o=>o.x[7]===2):[],opn=L.filter(o=>o.s.open),V=only?opn:L;
+    V.sort((a,b)=>b.s.open-a.s.open||(pos?a.d-b.d:(b.x[7]===2)-(a.x[7]===2)||(b.s.left||0)-(a.s.left||0))||a.x[0].localeCompare(b.x[0],'ko'));
+    const w=['월','화','수','목','금','토','일'][(k.d.getUTCDay()+6)%7];
+    $('#skm').textContent=`${k.d.getUTCMonth()+1}월 ${k.d.getUTCDate()}일 ${k.idx===7?'공휴일':w+'요일'} ${hh(k.m)} 기준 · ${pos?'내 주변 10km':R+(city?' '+city:'')} `+(only?V.length?won(V.length)+'곳이 열려 있어요':'문 연 곳을 찾지 못했어요':won(V.length)+'곳');
+    let h=V.slice(0,n).map(card).join('');
+    if(!V.length){const m=moon.filter(o=>!o.s.open).sort((a,b)=>pos?a.d-b.d:0).slice(0,4);h=`<div class="skno" style="grid-column:1/-1"><p><b>지금 문 연 ${kind==='h'?'소아과를':'약국을'} 찾지 못했어요.</b></p><p>${kind==='h'&&!all?'“아이도 보는 다른 병원까지”를 켜거나 ':''}${city?'시·군·구를 전체로 바꿔 ':'옆 지역으로 바꿔 '}찾아보세요. 많이 아파하면 가까운 응급실로 가세요.</p></div>`+m.map(card).join('')}
+    if(h!==last||!$('#skl').firstChild)$('#skl').innerHTML=last=h;$('#skmore').hidden=V.length<=n;$('#skmore').textContent=`더 보기 (${Math.min(n,V.length)} / ${V.length})`;
+    $('#sku').textContent=`자료: 국립중앙의료원 · ${Number(info.updated.slice(5,7))}월 ${Number(info.updated.slice(8))}일에 받은 정보예요. 내 위치는 거리 계산에만 쓰고 저장하거나 보내지 않아요.`;
+  }
+  const again=()=>{n=20;draw()};
+  const init=()=>{on=true;const k=S?.member&&S.kids?.[0],r=k?.region||region||'';$('#skr').innerHTML='<option value="">지역 선택</option>'+REG.map(x=>`<option${x===r?' selected':''}>${x}</option>`).join('');$('#skc').dataset.v=k?.city||city||'';
+    $('#skr').onchange=()=>{pos=null;bad='';$('#skc').innerHTML='';$('#skn').textContent='내 주변 찾기';again()};$('#skc').onchange=again;$('#sko').onchange=again;$('#ska').onchange=again;$('#skmore').onclick=()=>{n+=20;draw()};
+    $$('[data-sk]').forEach(b=>b.onclick=()=>{kind=b.dataset.sk;again()});
+    $('#skn').onclick=()=>{if(!navigator.geolocation){$('#skm').textContent='이 브라우저에서는 위치를 쓸 수 없어요. 지역을 골라 주세요.';return}
+      $('#skm').textContent='내 위치를 확인하고 있어요.';navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];bad='';$('#skr').value='';$('#skn').textContent='내 주변 다시 찾기';again()},()=>{$('#skm').textContent=bad='위치를 확인하지 못했어요. 브라우저에서 위치를 허용하거나 지역을 골라 주세요.'},{timeout:12000,maximumAge:6e4})};
+    setInterval(()=>{if(!document.hidden)draw()},6e4)};
+  return{open:()=>{if(!on)init();draw()},state,rng};
 })();
 
 /* 우리동네 데이터 -------------------------------------------------------
@@ -1084,10 +1155,10 @@ const BB=(()=>{
 
 /* 화면 전환 */
 function route(first){
-  const h=location.hash.slice(1),v=h.startsWith('info')?'info':h==='game'||h.startsWith('game-')?'game':['town','game','review','shop','admin','privacy','partner','report'].includes(h)?h:'home';
+  const h=location.hash.slice(1),v=h.startsWith('info')?'info':h==='game'||h.startsWith('game-')?'game':['town','game','review','shop','admin','privacy','partner','report','sick'].includes(h)?h:'home';
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
-  $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(v==='home'&&care){care=false;town()}v==='game'?GP.show(h.slice(5)):GP.stop();if(v==='info')info(h.slice(5));if(v==='report')RP.open();else if(S)RP.sync();if(first!==true)scrollTo(0,0);if(v==='admin'&&S){adminPaint(true);if(LIVE&&!S.A)api()}
+  $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+(v==='sick'?'town':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='home'&&care){care=false;town()}v==='game'?GP.show(h.slice(5)):GP.stop();if(v==='info')info(h.slice(5));if(v==='sick')SK.open();if(v==='report')RP.open();else if(S)RP.sync();if(first!==true)scrollTo(0,0);if(v==='admin'&&S){adminPaint(true);if(LIVE&&!S.A)api()}
 }
 addEventListener('hashchange',route);
 $('#pt_go').onclick=e=>{e.preventDefault();$('#fpt')?.scrollIntoView({behavior:'smooth',block:'start'});$('#pt_company')?.focus({preventScroll:true})};
