@@ -1,5 +1,5 @@
 """병원·약국 운영시간을 공공데이터(국립중앙의료원)에서 받아 지역별 파일로 저장한다. GitHub Actions 에서만 돈다."""
-import json,re,time
+import json,os,re,socket,time
 import xml.etree.ElementTree as ET
 from collections import Counter
 from urllib.parse import urlencode
@@ -24,7 +24,7 @@ def call(url,params):
             if code in ("00","0"):return root
             last="응답 코드 "+(code or clean(root.findtext(".//returnAuthMsg")) or "없음")
         except HTTPError as e:last="HTTP "+str(e.code)+reason(e)
-        except Exception as e:last=type(e).__name__
+        except Exception as e:last=type(e).__name__+" "+str(getattr(e,"reason",""))[:80]
         print("  다시 시도:",last,flush=True);time.sleep(5*(n+1))
     raise RuntimeError(last)
 def rows(name,url,extra=None,size=1000):
@@ -122,7 +122,14 @@ def main():
     print("::notice::병원·약국 저장:",", ".join(f"{p} 병원 {len(d['h'])} 약국 {len(d['p'])}" for p,d in sorted(data.items())))
     print("::notice::시간 있음",sum(bool(x[6]) for x in every),"좌표 있음",sum(bool(x[4]) for x in every),"전체",len(every),"달빛",sum(x[7]==2 for x in every),"공휴일 시간",sum(x[6].count(",")==7 for x in every),"지역 모름",dict(miss.most_common(5)))
 if __name__=="__main__":
+    # 서버에 연결이 안 되는 날은 오래 기다리지 않고 끝낸다. 예비 시간에 다시 받는다
+    for n in range(4):
+        try:socket.create_connection(("apis.data.go.kr",443),15).close();break
+        except OSError as e:print("연결 확인 실패:",type(e).__name__,flush=True);time.sleep(10)
+    else:print("::warning::공공데이터 서버에 연결되지 않아 병원·약국 자료를 어제 것으로 유지");raise SystemExit(0)
     # 하나가 실패해도 나머지는 저장하고, 실패한 것은 어제 자료를 그대로 쓴다
+    DONE=OUT/"done.json";done=json.loads(DONE.read_text()) if DONE.exists() else {}
     for label,job in(("응급실",emergency),("소아과·약국",main),("다른 과",others)):
-        try:job()
+        if os.environ.get("SKIP_DONE") and done.get(label)==str(TODAY):print(label,"오늘 이미 받음");continue
+        try:job();done[label]=str(TODAY);DONE.write_text(json.dumps(done,ensure_ascii=False)+"\n")
         except Exception as e:print("::warning::"+label+" 수집 실패:",str(e) if isinstance(e,RuntimeError) else type(e).__name__,flush=True)

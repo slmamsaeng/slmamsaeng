@@ -6,6 +6,8 @@ on:
     branches: [main]
   schedule:
     - cron: '17 21 * * *'
+    # 병원·약국을 못 받은 날만 다시 받는 예비 시간
+    - cron: '47 22 * * *'
 
 permissions:
   contents: write
@@ -28,7 +30,7 @@ jobs:
           python-version: '3.12'
 
       - name: 공공데이터 자동 수집
-        if: ${{ !(github.event_name == 'push' && !contains(github.event.head_commit.message, '[수집]')) }}
+        if: ${{ !(github.event_name == 'push' && !contains(github.event.head_commit.message, '[수집]')) && github.event.schedule != '47 22 * * *' }}
         env:
           DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
         run: |
@@ -39,6 +41,7 @@ jobs:
         if: ${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[수집]') || contains(github.event.head_commit.message, '[병원]') }}
         env:
           DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          SKIP_DONE: ${{ github.event_name == 'schedule' && '1' || '' }}
         run: python scripts/sync_medical.py
 
       - name: 데이터 저장
