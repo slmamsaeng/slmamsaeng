@@ -31,7 +31,7 @@ export const SCHEMA = [
 `CREATE TABLE IF NOT EXISTS sm_left(h TEXT PRIMARY KEY, at INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS sm_settings(k TEXT PRIMARY KEY, v INTEGER NOT NULL)`
 ];
-const DEFAULTS = { join: 100, att: 10, streak: 50, game: 10, review: 100, lose: 10, dayMax: 30000, auto: 0, r1: 1000, r2: 500, r3: 100 };
+const DEFAULTS = { join: 100, att: 10, streak: 50, game: 10, review: 100, lose: 10, report: 300, dayMax: 30000, auto: 0, r1: 1000, r2: 500, r3: 100 };
 
 /* 게임별로 그 시간에 낼 수 있는 점수의 넉넉한 한계. 넘으면 조작으로 보고 받지 않는다. [기본, 초당, 최소 초, 최대 초] */
 const GAMES = { merge: [300, 40, 3, 86400], toy: [2500, 0, 25, 86400], hush: [60, 30, 1, 86400], block: [400, 150, 1, 86400] };
@@ -358,6 +358,13 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         if (b.remove) await run('DELETE FROM sm_reports WHERE id=?', id);
         else {
           if (!['new', 'look', 'done'].includes(b.status) || reply.length > 1000) no('답변은 1,000자까지 적을 수 있어요.');
+          // 승인한 제보에는 한 번만 포인트를 준다
+          if (b.reward) {
+            const r = await one('SELECT uid, at FROM sm_reports WHERE id=?', id); if (!r) no('제보를 찾지 못했어요.');
+            if (!set.report) no('설정에서 제보 보상 포인트를 먼저 정해 주세요.');
+            if (!(await earn(r.uid, set.report, '제보 보상', `rpt:${id}:${r.at}`).run()).meta.changes) no('이미 포인트를 준 제보예요.');
+            await run("UPDATE sm_reports SET status='done', fresh=1, reply=? WHERE id=?", reply, id);
+          } else
           // 답변이 새로 달리거나 바뀌었을 때만 회원에게 알린다
           await run(`UPDATE sm_reports SET status=?, fresh=CASE WHEN ?<>'' AND reply<>? THEN 1 WHEN ?='' THEN 0 ELSE fresh END, reply=? WHERE id=?`, b.status, reply, reply, reply, reply, id);
         }
@@ -368,7 +375,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         else await run('UPDATE sm_partners SET status=? WHERE id=?', ['new', 'talk', 'done'].includes(b.status) ? b.status : no('잘못된 요청이에요.'), id);
       }
       else if (a === 'settings') {
-        const lim = { join: 5000, att: 1000, streak: 5000, game: 1000, review: 5000, lose: 1000, dayMax: 1e7, auto: 1, r1: 100000, r2: 100000, r3: 100000 };
+        const lim = { join: 5000, att: 1000, streak: 5000, game: 1000, review: 5000, lose: 1000, report: 5000, dayMax: 1e7, auto: 1, r1: 100000, r2: 100000, r3: 100000 };
         await db.batch(Object.keys(lim).map(k => q('INSERT INTO sm_settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', k, int(b[k], 0, lim[k], '설정값'))));
         Object.keys(lim).forEach(k => set[k] = Number(b[k]));
       }
@@ -388,7 +395,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
       if (m) {
         const t = day(now);
         S.kids = await all('SELECT ord, name, kind, date, region, city FROM sm_kids WHERE uid=? ORDER BY ord', uid);
-        S.reports = await all('SELECT id, kind, page, body, status, reply, fresh, at FROM sm_reports WHERE uid=? ORDER BY id DESC LIMIT 30', uid);
+        S.reports = await all('SELECT r.id, r.kind, r.page, r.body, r.status, r.reply, r.fresh, r.at, (SELECT amt FROM sm_ledger WHERE k=\'rpt:\'||r.id||\':\'||r.at) paid FROM sm_reports r WHERE r.uid=? ORDER BY r.id DESC LIMIT 30', uid);
         S.points = await balance(); S.week = await week();
         for (const x of await all('SELECT k FROM sm_ledger WHERE k IN (?,?)', `att:${uid}:${t}`, `game:${uid}:${t}`)) S.did[x.k.split(':')[0]] = 1;
         S.ledger = await all('SELECT amt, why, at FROM sm_ledger WHERE uid=? ORDER BY id DESC LIMIT 30', uid);
@@ -401,7 +408,7 @@ export async function handle(request, { db, user, env = {}, now = Date.now(), se
         orders: await all(`SELECT o.id, m.nick, o.name, o.code, o.cost, o.price, o.phone, o.status, o.err, o.at, o.sent_at, o.gift<>'' viaApi, o.review, o.published FROM sm_orders o JOIN sm_members m ON m.uid=o.uid ORDER BY o.status IN ('wait','check','sending') DESC, o.at DESC LIMIT 200`),
         products: await all('SELECT * FROM sm_products ORDER BY id'),
         rank: { month, prev, paid: !!await one('SELECT 1 x FROM sm_awards WHERE month=?', prev), ...Object.fromEntries(await Promise.all([['now', month], ['last', prev]].map(async ([k, m]) => { const t = await table(m); return [k, t.all.slice(0, 10).map(w => ({ nick: w.nick, total: w.total, games: Object.fromEntries(Object.keys(GAMES).map(g => [g, t.boards[g]?.find(r => r.uid === w.uid)?.score || 0])) }))] }))) },
-        reports: await all(`SELECT r.id, r.kind, r.page, r.body, r.device, r.status, r.reply, r.at, m.nick FROM sm_reports r LEFT JOIN sm_members m ON m.uid=r.uid ORDER BY r.status='done', r.id DESC LIMIT 300`),
+        reports: await all(`SELECT r.id, r.kind, r.page, r.body, r.device, r.status, r.reply, r.at, (SELECT amt FROM sm_ledger WHERE k='rpt:'||r.id||':'||r.at) paid, m.nick FROM sm_reports r LEFT JOIN sm_members m ON m.uid=r.uid ORDER BY r.status='done', r.id DESC LIMIT 300`),
         partners: await all(`SELECT id,company,person,phone,email,kind,area,link,body,status,at FROM sm_partners ORDER BY status='new' DESC, at DESC LIMIT 300`),
         members: (await all(`SELECT m.nick, m.blocked, m.at, p.name, p.phone, (SELECT COALESCE(SUM(amt),0) FROM sm_ledger WHERE uid=m.uid) points, (SELECT COUNT(*) FROM sm_orders WHERE uid=m.uid AND status='sent') got FROM sm_members m LEFT JOIN sm_profiles p ON p.uid=m.uid ORDER BY m.at DESC LIMIT 500`)).map(({ name, phone, ...x }) => ({ ...x, name: name ? hideName(name) : '', tel: (phone || '').slice(-4) })),
         rounds: await all(`SELECT r.id, r.capacity, r.prizes, p.name, (SELECT COUNT(*) FROM sm_entries WHERE round=r.id) total, (SELECT COALESCE(SUM(won),0) FROM sm_entries WHERE round=r.id) wins FROM sm_rounds r JOIN sm_products p ON p.id=r.product ORDER BY r.id DESC LIMIT 30`),
