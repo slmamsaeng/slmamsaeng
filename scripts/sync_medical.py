@@ -43,6 +43,15 @@ def times(r):
         s,c=hm(r.get(f"dutyTime{d}s")),hm(r.get(f"dutyTime{d}c"));t.append(s+c if s and c and s!=c else "")
     while t and not t[-1]:t.pop()
     return ",".join(t)
+def merge(a,b):
+    """낮 진료시간과 달빛(밤·휴일) 진료시간을 하루씩 합친다. 떨어져 있으면 / 로 나눈다."""
+    A,B=(a.split(",")+[""]*8)[:8],(b.split(",")+[""]*8)[:8];out=[]
+    for x,y in zip(A,B):
+        t=sorted({v for v in (x,y) if v})
+        if len(t)==2 and t[1][:4]<=t[0][4:] and t[0][:4]<t[0][4:] and t[1][:4]<t[1][4:]:t=[t[0][:4]+max(t[0][4:],t[1][4:])]
+        out.append("/".join(t))
+    while out and not out[-1]:out.pop()
+    return ",".join(out)
 def num(v):
     try:return round(float(v),5)
     except (TypeError,ValueError):return 0
@@ -55,6 +64,7 @@ def main():
     moon=rows("달빛어린이병원",MOON);ids={r.get("hpid") for r in moon}
     hosp=rows("소아청소년과",HOSP,{"QD":"D002"});phar=rows("약국",PHAR)
     if len(hosp)<1000 or len(phar)<10000 or len(moon)<50:raise RuntimeError(f"건수가 너무 적어 저장하지 않음: 병원 {len(hosp)}, 약국 {len(phar)}, 달빛 {len(moon)}")
+    day={r.get("hpid"):times(r) for r in hosp}
     data={};seen=set();miss=Counter()
     for src,box,kind in ((moon,"h",2),(hosp,"h",None),(phar,"p",0)):
         for r in src:
@@ -62,12 +72,19 @@ def main():
             k=kind if kind is not None else (2 if r.get("hpid") in ids else 1 if re.search("소아|아동|어린이|키즈|아이",r.get("dutyName","")) else 0)
             x=record(r,k)
             if not x:miss[clean(r.get("dutyAddr")).split(" ")[0][:12]]+=1;continue
+            if k==2:x[1][6]=merge(day.get(r.get("hpid"),""),x[1][6])
+            if k==0 and box=="h" and re.search("한방|한의|치과|요양|정신",x[1][0]):continue
             seen.add((box,r.get("hpid")));data.setdefault(x[0],{"h":[],"p":[]})[box].append(x[1])
     OUT.mkdir(parents=True,exist_ok=True)
     for p,d in data.items():
         for b in d.values():b.sort(key=lambda x:(x[1],x[0],x[2]))
         (OUT/(p+".json")).write_text('{"h":[\n'+",\n".join(json.dumps(x,ensure_ascii=False,separators=(",",":")) for x in d["h"])+'\n],"p":[\n'+",\n".join(json.dumps(x,ensure_ascii=False,separators=(",",":")) for x in d["p"])+"\n]}\n")
-    (OUT/"status.json").write_text(json.dumps({"updated":str(TODAY)}))
+    # 내 주변 찾기에서 어느 지역 파일을 열지 고르는 데 쓰는 시군구 중심
+    mid=lambda v:round(sorted(v)[len(v)//2],3);spot={}
+    for p,d in data.items():
+        for x in d["p"]:
+            if x[4]:spot.setdefault((p,x[1]),[]).append(x)
+    (OUT/"status.json").write_text(json.dumps({"updated":str(TODAY),"c":[[p,c,mid([x[4] for x in v]),mid([x[5] for x in v])] for (p,c),v in sorted(spot.items())]},ensure_ascii=False,separators=(",",":")))
     every=[x for d in data.values() for b in d.values() for x in b]
     print("::notice::병원·약국 저장:",", ".join(f"{p} 병원 {len(d['h'])} 약국 {len(d['p'])}" for p,d in sorted(data.items())))
     print("::notice::시간 있음",sum(bool(x[6]) for x in every),"좌표 있음",sum(bool(x[4]) for x in every),"전체",len(every),"달빛",sum(x[7]==2 for x in every),"공휴일 시간",sum(x[6].count(",")==7 for x in every),"지역 모름",dict(miss.most_common(5)))
